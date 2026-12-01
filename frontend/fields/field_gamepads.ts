@@ -795,11 +795,6 @@ export function createEventField(): Blockly.Field {
     )
 }
 
-/** Returns the type of the gamepad configured on the given port. */
-export function getGamepadType(gamepad: number): GamepadType {
-    return GamepadTypeUtils.getGamepad(gamepad, currentGamepadConfig);
-}
-
 /** Returns the name of the robot attribute that holds the controller on the given port. */
 export function getGamepadAttributeName(gamepad: number): string {
     return 'gamepad_' + gamepad;

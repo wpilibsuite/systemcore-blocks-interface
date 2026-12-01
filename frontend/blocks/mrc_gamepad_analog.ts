@@ -10,7 +10,8 @@
  */
 
 import * as Blockly from 'blockly/core';
-import { Order, PythonGenerator } from 'blockly/python';
+import { Order } from 'blockly/python';
+import { ExtendedPythonGenerator } from '../editor/extended_python_generator';
 import { MRC_STYLE_DRIVER_STATION } from '../themes/styles';
 import * as Gamepad from '../fields/field_gamepads';
 import { GamepadTypeUtils } from '../types/GamepadType';
@@ -33,21 +34,23 @@ export const setup = function() {
 
 export const pythonFromBlock = function(
     block: Blockly.Block,
-    _: PythonGenerator,
+    generator: ExtendedPythonGenerator,
 ) {
   return [methodForAxis(
+    generator,
     block.getFieldValue(Gamepad.PORT_FIELD_NAME),
     block.getFieldValue(Gamepad.AXIS_FIELD_NAME)), Order.ATOMIC];
 };
 
-function methodForAxis(gamepad: number, axis: string): string {
-  const gamepadType = Gamepad.getGamepadType(gamepad);
+function methodForAxis(generator: ExtendedPythonGenerator, gamepad: number, axis: string): string {
+  const gamepadType = generator.getGamepadType(gamepad);
+  const config = GamepadTypeUtils.getAxisConfig(gamepadType)?.get(axis);
 
-  // Get the axis configuration for this gamepad type
-  const axisConfig = GamepadTypeUtils.getAxisConfig(gamepadType);
+  // There is no controller on this port, or it doesn't have this axis, so use a centered axis.
+  if (config === undefined) {
+    return '0.0';
+  }
 
-  const config = axisConfig?.get(axis);
-
-  return Gamepad.getPythonForGamepad(gamepad) + '.' +
-      (config?.method ?? '') + '(' + (config?.args ?? '') + ')';
+  return Gamepad.getPythonForGamepad(gamepad) + '.' + config.method +
+      '(' + (config.args ?? '') + ')';
 }

@@ -11,6 +11,7 @@ import { ExtendedPythonGenerator } from '../editor/extended_python_generator';
 import { MRC_STYLE_DRIVER_STATION } from '../themes/styles';
 import { getAllowedTypesForSetCheck } from './utils/python';
 import * as Gamepad from '../fields/field_gamepads';
+import { GamepadTypeUtils } from '../types/GamepadType';
 
 export const BLOCK_NAME = 'mrc_gamepad_leds';
 
@@ -51,6 +52,10 @@ export const pythonFromBlock = function(
 
 function methodForLeds(
     generator: ExtendedPythonGenerator, gamepad: number, colorCode: string): string {
+  if (GamepadTypeUtils.getLEDConfig(generator.getGamepadType(gamepad)) === null) {
+    return '# There is no controller with LEDs on this port, so this line does nothing.\n';
+  }
+
   // set_leds takes red, green, and blue values from 0 to 255, but a wpiutil.Color has values
   // from 0 to 1. The conversion is done in a helper function so that the color expression is
   // only evaluated once.

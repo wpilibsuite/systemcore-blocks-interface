@@ -21,6 +21,9 @@ export const GAMEPAD_TYPE_NONE: GamepadType = 'None';
 /** The type used when the saved type is not one that we know. */
 const GAMEPAD_TYPE_GENERIC_GAMEPAD: GamepadType = 'Generic Gamepad';
 
+/** The type of the ports that have a controller in a new project. */
+const DEFAULT_GAMEPAD_TYPE: GamepadType = 'Logitech F310';
+
 interface GamepadConfigModule {
   getButtonConfig: () => Map<string, GenericGamepad.ConfigEntry> | null;
   getAxisConfig: () => Map<string, GenericGamepad.ConfigEntry> | null;
@@ -54,7 +57,7 @@ function makeHidInfo(type: GamepadType, hidClassName: string): GamepadTypeInfo {
 const GAMEPAD_TYPES: GamepadTypeInfo[] = [
   { type: GAMEPAD_TYPE_NONE, icon: '❌', wpilibClassName: null, config: None },
   { type: GAMEPAD_TYPE_GENERIC_GAMEPAD, icon: '🎮', wpilibClassName: 'Gamepad', config: GenericGamepad },
-  makeHidInfo('Logitech F310', 'LogitechF310'),
+  makeHidInfo(DEFAULT_GAMEPAD_TYPE, 'LogitechF310'),
   makeHidInfo('XBOX Gamepad', 'Xbox'),
   makeHidInfo('PlayStation 4 Gamepad', 'DualShock4'),
   makeHidInfo('PlayStation 5 Gamepad', 'DualSense'),
@@ -112,9 +115,21 @@ export const GamepadTypeUtils = {
   getDefaultGamepadConfig(): storageProject.GamepadConfig {
     const config: storageProject.GamepadConfig = {};
 
-    config[0] = 'Logitech F310'; // Default to Logitech F310 on port 0
-    config[1] = 'Logitech F310'; // Default to Logitech F310 on port 1
+    config[0] = DEFAULT_GAMEPAD_TYPE;
+    config[1] = DEFAULT_GAMEPAD_TYPE;
     return config;
+  },
+
+  /**
+   * Returns the config that is used for a project with the given saved config: the saved config,
+   * or the default config if nothing is saved. The blocks and the generated robot must both use
+   * this, so that the blocks only use the controllers that the robot creates.
+   */
+  getEffectiveGamepadConfig(
+      gamepadConfig: storageProject.GamepadConfig | undefined): storageProject.GamepadConfig {
+    return gamepadConfig && Object.keys(gamepadConfig).length > 0
+        ? gamepadConfig
+        : GamepadTypeUtils.getDefaultGamepadConfig();
   },
 
   getPortsWithControllers(gamepadConfig: storageProject.GamepadConfig): number[] {

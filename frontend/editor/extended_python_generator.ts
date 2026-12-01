@@ -37,7 +37,7 @@ import {
 } from '../blocks/utils/python';
 import * as storageModule from '../storage/module';
 import * as storageProject from '../storage/project';
-import { GamepadTypeUtils } from '../types/GamepadType';
+import { GAMEPAD_TYPE_NONE, GamepadType, GamepadTypeUtils } from '../types/GamepadType';
 import { getGamepadAttributeName } from '../fields/field_gamepads';
 
 type BlockExecutionDetails = {
@@ -280,8 +280,7 @@ export class ExtendedPythonGenerator extends PythonGenerator {
         // Instantiate the controller for each port the user has configured. The gamepad blocks
         // access them as self.robot.gamepad_<port>.
         for (const port of GamepadTypeUtils.getPortsWithControllers(this.gamepadConfig)) {
-          const wpilibClass = GamepadTypeUtils.getWpilibClassName(
-              GamepadTypeUtils.getGamepad(port, this.gamepadConfig));
+          const wpilibClass = GamepadTypeUtils.getWpilibClassName(this.getGamepadType(port));
           if (!wpilibClass) {
             continue;
           }
@@ -678,9 +677,21 @@ export class ExtendedPythonGenerator extends PythonGenerator {
     this.allOpModeDetails = details;
   }
 
-  /** Sets the controllers that the robot should instantiate. */
+  /** Sets the project's saved gamepad config, which says which controllers the robot creates. */
   setGamepadConfig(gamepadConfig: storageProject.GamepadConfig) {
-    this.gamepadConfig = gamepadConfig;
+    this.gamepadConfig = GamepadTypeUtils.getEffectiveGamepadConfig(gamepadConfig);
+  }
+
+  /**
+   * Returns the type of the controller that the robot creates on the given port, or
+   * GAMEPAD_TYPE_NONE if it doesn't create one there. The gamepad blocks use this rather than the
+   * config shown in the editor, so that they never generate code for a controller that doesn't
+   * exist (for example, a block whose port was changed to None after it was added, or whose port
+   * field shows '---').
+   */
+  getGamepadType(port: number | string): GamepadType {
+    const type = GamepadTypeUtils.getGamepad(Number(port), this.gamepadConfig);
+    return GamepadTypeUtils.getWpilibClassName(type) ? type : GAMEPAD_TYPE_NONE;
   }
 
   /** Sets the usage report (as JSON) for the robot to report, or null to not report usage. */
