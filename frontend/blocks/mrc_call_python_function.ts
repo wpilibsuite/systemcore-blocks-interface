@@ -1804,6 +1804,52 @@ function createConstructorBlock(
 }
 
 /**
+ * Adds blocks that call the instance methods of the given class on an object plugged into a self
+ * socket, for the methods that include returns true. This is for methods that are also wanted
+ * without a variable, for example called on the result of another block. Most instance methods
+ * use the blocks of addInstanceVariableMethodBlocks instead.
+ */
+export function addInstanceMethodBlocks(
+    classData: ClassData,
+    commonContents: toolboxItems.ContentsType[],
+    moreContents: toolboxItems.ContentsType[],
+    showSimpleClassNames: boolean,
+    include: (functionData: FunctionData) => boolean = () => true) {
+  const functions = classData.instanceMethods.filter(include);
+  withShortFunctions(functions, showSimpleClassNames).forEach(functionData => {
+    const block = createInstanceMethodBlock(functionData, showSimpleClassNames);
+    if (functionData.isCommon) {
+      commonContents.push(block);
+    } else {
+      moreContents.push(block);
+    }
+  });
+}
+
+function createInstanceMethodBlock(
+    functionData: FunctionData,
+    showSimpleClassNames: boolean): toolboxItems.Block {
+  if (!functionData.declaringClassName) {
+    throw new Error('functionData.declaringClassName is missing');
+  }
+  const extraState: CallPythonFunctionExtraState = {
+    functionKind: FunctionKind.INSTANCE,
+    moduleOrClassName: functionData.declaringClassName,
+    returnType: functionData.returnType,
+    args: [],
+    tooltip: functionData.tooltip,
+  };
+  const fields: {[key: string]: any} = {};
+  fields[FIELD_MODULE_OR_CLASS_NAME] = classNameToShowOnBlocks(functionData.declaringClassName, showSimpleClassNames);
+  fields[FIELD_FUNCTION_NAME] = functionData.functionName;
+  const inputs: {[key: string]: any} = {};
+  // We include the arg for the self argument for INSTANCE methods because we want a socket that
+  // the user can plug the object into.
+  processArgs(functionData.args, extraState, inputs, showSimpleClassNames, functionData.declaringClassName);
+  return createBlock(extraState, fields, inputs);
+}
+
+/**
  * Adds blocks that call the instance methods of the given class on a variable. Each block has a
  * dropdown of the variables in the module whose type is the class.
  * If defaultModuleData is given, methods that match a function in that module (same name and
