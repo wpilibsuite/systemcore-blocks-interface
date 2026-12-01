@@ -11,8 +11,17 @@
  * The key of each button and axis is its index, which is what is saved in blocks. The same index
  * is the same physical position on every controller (index 0 is the face button closest to the
  * user, which is A on an XBOX controller and Cross on a PlayStation controller), so changing the
- * type of a port keeps the blocks working. The names shown to the user are the names in the json.
+ * type of a port keeps the blocks working.
+ *
+ * The name shown to the user is the translation of the name in the json, if there is one, and
+ * otherwise the name in the json split into words. The translation of a button named leftBumper is
+ * Blockly.Msg['GAMEPAD_BUTTON_LEFT_BUMPER'], and of an axis named leftTrigger is
+ * Blockly.Msg['GAMEPAD_AXIS_LEFT_TRIGGER'] (see MESSAGE_ALIASES for names that use another
+ * message). To translate a new name, add its message to blocks/tokens.ts and the locales. Names
+ * that are printed on the controller and are the same in every language (such as L1, ZR, and Xbox)
+ * don't need a message.
  */
+import * as Blockly from 'blockly';
 import * as Generic from './gamepad_generic';
 import hidsJson from './first_ds_hids.json';
 
@@ -51,31 +60,75 @@ function toMethodPart(name: string): string {
   return splitName(name).join('_').toLowerCase();
 }
 
-/** Converts a name from the json to the name shown to the user. */
+/** Converts a name from the json to the name shown when there is no translation. */
 function toDisplayName(name: string): string {
   return splitName(name).map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
 }
 
+type Kind = 'BUTTON' | 'AXIS';
+
+/**
+ * The names in the json whose translation is the message of an existing name that is written
+ * differently, by the end of the message name. For example, the axis named leftX is translated by
+ * GAMEPAD_AXIS_LEFT_STICK_X, which is also used by the generic gamepad.
+ */
+const MESSAGE_ALIASES: Record<Kind, Record<string, string>> = {
+  BUTTON: {
+    LEFT_PADDLE1: 'LEFT_PADDLE_1',
+    LEFT_PADDLE2: 'LEFT_PADDLE_2',
+    RIGHT_PADDLE1: 'RIGHT_PADDLE_1',
+    RIGHT_PADDLE2: 'RIGHT_PADDLE_2',
+  },
+  AXIS: {
+    LEFT_X: 'LEFT_STICK_X',
+    LEFT_Y: 'LEFT_STICK_Y',
+    RIGHT_X: 'RIGHT_STICK_X',
+    RIGHT_Y: 'RIGHT_STICK_Y',
+  },
+};
+
+/** Returns the name of the Blockly message that translates the given name from the json. */
+export function getMessageName(kind: Kind, name: string): string {
+  const suffix = splitName(name).join('_').toUpperCase();
+  return 'GAMEPAD_' + kind + '_' + (MESSAGE_ALIASES[kind][suffix] ?? suffix);
+}
+
+/** Returns the name shown to the user for the given name from the json. */
+function getDisplayName(kind: Kind, name: string): string {
+  return Blockly.Msg[getMessageName(kind, name)] || toDisplayName(name);
+}
+
 /** Makes a config from the buttons or axes in the json, in order of their indexes. */
 function makeConfig(
+    kind: Kind,
     indexes: Record<string, number>,
     toMethod: (name: string) => string): Map<string, Generic.ConfigEntry> {
   return new Map(Object.entries(indexes)
       .sort((a, b) => a[1] - b[1])
       .map(([name, index]) => [String(index), {
-        display: () => toDisplayName(name),
+        display: () => getDisplayName(kind, name),
         method: toMethod(name),
       }]));
 }
 
 /** Returns the button configuration for the controller with the given ClassName. */
 export function getButtonConfig(className: string): Map<string, Generic.ConfigEntry> {
-  return makeConfig(getHid(className).buttons, (name) => 'get_' + toMethodPart(name) + '_button');
+  return makeConfig(
+      'BUTTON', getHid(className).buttons, (name) => 'get_' + toMethodPart(name) + '_button');
 }
 
 /** Returns the axis configuration for the controller with the given ClassName. */
 export function getAxisConfig(className: string): Map<string, Generic.ConfigEntry> {
-  return makeConfig(getHid(className).axes, (name) => 'get_' + toMethodPart(name));
+  return makeConfig('AXIS', getHid(className).axes, (name) => 'get_' + toMethodPart(name));
+}
+
+/** Returns the names of the buttons and axes of the controller with the given ClassName. */
+export function getNames(className: string): { kind: Kind, name: string }[] {
+  const hid = getHid(className);
+  return [
+    ...Object.keys(hid.buttons).map((name) => ({ kind: 'BUTTON' as Kind, name })),
+    ...Object.keys(hid.axes).map((name) => ({ kind: 'AXIS' as Kind, name })),
+  ];
 }
 
 /** Returns the rumble configuration for the controller, or null if it has no rumble motors. */
