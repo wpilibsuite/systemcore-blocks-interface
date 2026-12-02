@@ -7,11 +7,8 @@
  * @author alan@porpoiseful.com (Alan Smith)
  */
 
-import {
-    BLOCK_NAME as CALL_PYTHON_FUNCTION_BLOCK_NAME,
-    FunctionKind } from '../blocks/mrc_call_python_function';
+import { plugComponentArgsInBlock } from '../blocks/mrc_call_python_function';
 import { getComponentReferenceBlock } from '../blocks/mrc_component_reference';
-import { getAllowedTypesForSetCheck } from '../blocks/utils/python';
 import { Editor } from '../editor/editor';
 import * as storageModule from '../storage/module';
 import * as storageModuleContent from '../storage/module_content';
@@ -57,49 +54,4 @@ export function plugComponentArgsForEditor(
   const showSimpleClassNames = editor.getShowSimpleClassNames();
   plugComponentArgs(contents, components,
       component => getComponentReferenceBlock(component, showSimpleClassNames));
-}
-
-function plugComponentArgsInBlock(
-    block: toolboxItems.Block,
-    components: Component[],
-    createComponentReferenceBlock: (component: Component) => toolboxItems.Block,
-    selfComponent?: Component) {
-  // Blocks can be plugged into other blocks, for example a constructor block is plugged into a
-  // block that sets a variable.
-  for (const input of Object.values(block.inputs || {})) {
-    for (const child of [input?.block, input?.shadow]) {
-      if (child) {
-        plugComponentArgsInBlock(child, components, createComponentReferenceBlock, selfComponent);
-      }
-    }
-  }
-
-  if (block.type !== CALL_PYTHON_FUNCTION_BLOCK_NAME) {
-    return;
-  }
-  const args = block.extraState?.args as {name: string, type: string}[] | undefined;
-  const usedComponentIds = new Set<string>(selfComponent ? [selfComponent.componentId] : []);
-  args?.forEach((arg, i) => {
-    if (i === 0 && block.extraState?.functionKind === FunctionKind.INSTANCE) {
-      // The first argument is self, the object whose method is called.
-      return;
-    }
-    const allowedTypes = getAllowedTypesForSetCheck(arg.type);
-    if (!allowedTypes) {
-      // Any value can be used, so don't choose a component for it.
-      return;
-    }
-    const matchingComponents = components.filter(c => allowedTypes.includes(c.className));
-    const component =
-        matchingComponents.find(c => !usedComponentIds.has(c.componentId)) ??
-        matchingComponents.find(c => c.componentId !== selfComponent?.componentId) ??
-        matchingComponents[0];
-    if (component) {
-      usedComponentIds.add(component.componentId);
-      block.inputs = block.inputs ?? {};
-      block.inputs['ARG' + i] = {
-        block: createComponentReferenceBlock(component),
-      };
-    }
-  });
 }
