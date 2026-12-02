@@ -7,7 +7,9 @@
  * @author alan@porpoiseful.com (Alan Smith)
  */
 
-import { plugComponentArgsInBlock } from '../blocks/mrc_call_python_function';
+import {
+    BLOCK_NAME as CALL_PYTHON_FUNCTION_BLOCK_NAME,
+    plugComponentArgsInCallBlock } from '../blocks/mrc_call_python_function';
 import { getComponentReferenceBlock } from '../blocks/mrc_component_reference';
 import { Editor } from '../editor/editor';
 import * as storageModule from '../storage/module';
@@ -54,4 +56,29 @@ export function plugComponentArgsForEditor(
   const showSimpleClassNames = editor.getShowSimpleClassNames();
   plugComponentArgs(contents, components,
       component => getComponentReferenceBlock(component, showSimpleClassNames));
+}
+
+/**
+ * Plugs component references into the given toolbox block and the blocks plugged into it. The
+ * blocks can be of any type, but only mrc_call_python_function blocks have arguments that take a
+ * component, so the others are only looked through for the blocks plugged into them.
+ */
+function plugComponentArgsInBlock(
+    block: toolboxItems.Block,
+    components: Component[],
+    createComponentReferenceBlock: (component: Component) => toolboxItems.Block,
+    selfComponent?: Component) {
+  // Blocks can be plugged into other blocks, for example a constructor block is plugged into a
+  // block that sets a variable.
+  for (const input of Object.values(block.inputs || {})) {
+    for (const child of [input?.block, input?.shadow]) {
+      if (child) {
+        plugComponentArgsInBlock(child, components, createComponentReferenceBlock, selfComponent);
+      }
+    }
+  }
+
+  if (block.type === CALL_PYTHON_FUNCTION_BLOCK_NAME) {
+    plugComponentArgsInCallBlock(block, components, createComponentReferenceBlock, selfComponent);
+  }
 }

@@ -2164,29 +2164,16 @@ function createFireEventBlock(
 }
 
 /**
- * Plugs a reference to one of the given components into each argument of the given toolbox block
- * (and the blocks plugged into it) that takes a component. A different component is chosen for
+ * Plugs a reference to one of the given components into each argument of the given toolbox
+ * mrc_call_python_function block that takes a component. A different component is chosen for
  * each argument if there are enough, and selfComponent (the component whose method the block
  * calls) is only chosen if no other component fits.
  */
-export function plugComponentArgsInBlock(
+export function plugComponentArgsInCallBlock(
     block: toolboxItems.Block,
     components: storageModuleContent.Component[],
     createComponentReferenceBlock: (component: storageModuleContent.Component) => toolboxItems.Block,
     selfComponent?: storageModuleContent.Component) {
-  // Blocks can be plugged into other blocks, for example a constructor block is plugged into a
-  // block that sets a variable.
-  for (const input of Object.values(block.inputs || {})) {
-    for (const child of [input?.block, input?.shadow]) {
-      if (child) {
-        plugComponentArgsInBlock(child, components, createComponentReferenceBlock, selfComponent);
-      }
-    }
-  }
-
-  if (block.type !== BLOCK_NAME) {
-    return;
-  }
   const args = block.extraState?.args as FunctionArg[] | undefined;
   const usedComponentIds = new Set<string>(selfComponent ? [selfComponent.componentId] : []);
   args?.forEach((arg, i) => {
