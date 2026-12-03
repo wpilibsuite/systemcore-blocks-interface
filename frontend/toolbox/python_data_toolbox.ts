@@ -12,12 +12,22 @@ import {
 import {
     addConstructorBlocks,
     addInstanceMethodBlocks,
+    addInstanceVariableMethodBlocks,
     addModuleFunctionBlocks,
     addStaticMethodBlocks } from '../blocks/mrc_call_python_function';
 import { ClassData, ModuleData, PythonData } from '../blocks/utils/python_json_types';
 import * as toolboxItems from './items';
 import * as Blockly from 'blockly/core';
 
+/**
+ * The instance methods that get a block with a socket for the object (see addInstanceMethodBlocks)
+ * as well as the usual block with a dropdown of variables, keyed by the full class name, for
+ * example {'wpimath.Pose2d': ['transform_by', 'relative_to']}. The socket block lets the
+ * method be called on the result of another block without storing it in a variable first.
+ */
+const INSTANCE_METHODS_WITH_SOCKET_BLOCKS: {[className: string]: string[]} = {
+  'wpiutil.Color': ['hex_string'],
+};
 
 export function getToolboxCategories(
     pythonData: PythonData,
@@ -97,7 +107,7 @@ function addModuleBlocks(
   addModuleVariableBlocks(moduleData, commonContents, moreContents);
 
   // Module function blocks
-  addModuleFunctionBlocks(moduleData, commonContents, moreContents);
+  addModuleFunctionBlocks(moduleData, commonContents, moreContents, showSimpleClassNames);
 
   // Enum blocks
   addEnumBlocks(moduleData.enums, commonContents, moreContents, showSimpleClassNames);
@@ -111,7 +121,16 @@ function addClassBlocks(
   // Function blocks (constructors, instance methods, static methods)
   if (!classData.isComponent) {
     addConstructorBlocks(classData, commonContents, moreContents, showSimpleClassNames);
-    addInstanceMethodBlocks(classData, commonContents, moreContents, showSimpleClassNames);
+    // Instance methods are called on a variable chosen from a dropdown, like the methods of a
+    // component are called on a component chosen from a dropdown.
+    addInstanceVariableMethodBlocks(classData, commonContents, moreContents, showSimpleClassNames);
+    // Some methods also get a block with a socket for the object, see
+    // INSTANCE_METHODS_WITH_SOCKET_BLOCKS.
+    const socketMethodNames = INSTANCE_METHODS_WITH_SOCKET_BLOCKS[classData.className];
+    if (socketMethodNames) {
+      addInstanceMethodBlocks(classData, commonContents, moreContents, showSimpleClassNames,
+          functionData => socketMethodNames.includes(functionData.functionName));
+    }
   }
   addStaticMethodBlocks(classData, commonContents, moreContents, showSimpleClassNames);
 
