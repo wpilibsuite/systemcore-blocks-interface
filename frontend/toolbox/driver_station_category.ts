@@ -15,23 +15,10 @@ import { BLOCK_NAME as MRC_GAMEPAD_LEDS, INPUT_COLOR as MRC_GAMEPAD_LEDS_INPUT_C
 import { BLOCK_NAME as MRC_WHEN, INPUT_BOOL as MRC_WHEN_INPUT_BOOL } from '../blocks/mrc_when';
 import * as Gamepad from '../fields/field_gamepads';
 
-export function getDriverStationCategory(editor: Editor): toolboxItems.Category {
-    return new toolboxItems.Category(
-              Blockly.Msg['MRC_CATEGORY_DRIVER_STATION'],
-              [
-                getDriverStationDisplayCategory(editor, Blockly.Msg['MRC_CATEGORY_DISPLAY']),
-                getDriverStationGamepadsCategory(editor),
-              ],
-              toolboxItems.ExpandedState.EXPANDED);
-}
-
 // The display blocks (Add Data / Add Line) are just calls to the static
 // methods of wpilib_blocks.DriverStationDisplay, generated via the generic
-// mrc_call_python_function block. The category is named Driver Station Display, unless another
-// name is given (it is just Display when it is inside the Driver Station category).
-export function getDriverStationDisplayCategory(
-    editor: Editor,
-    name: string = Blockly.Msg['MRC_CATEGORY_DRIVER_STATION_DISPLAY']): toolboxItems.Category {
+// mrc_call_python_function block.
+export function getDriverStationDisplayCategory(editor: Editor): toolboxItems.Category {
     const commonContents: toolboxItems.ContentsType[] = [];
     const moreContents: toolboxItems.ContentsType[] = [];
     const classData = getClassData(CLASS_NAME_DRIVER_STATION_DISPLAY);
@@ -40,7 +27,7 @@ export function getDriverStationDisplayCategory(
         plugDefaultColorBlocks([...commonContents, ...moreContents], editor.getShowSimpleClassNames());
     }
     const category = new toolboxItems.Category(
-        name,
+        Blockly.Msg['MRC_CATEGORY_DRIVER_STATION_DISPLAY'],
         makeOneContents(commonContents, moreContents),
         toolboxItems.ExpandedState.EXPANDED
     );
@@ -61,18 +48,18 @@ function plugDefaultColorBlocks(blocks: toolboxItems.ContentsType[], showSimpleC
         }
         const colorArgIndex = args.findIndex(arg => arg.type === 'wpiutil.Color');
         if (colorArgIndex !== -1) {
-            // Plug in a real (non-shadow) block.
+            // Plug in a shadow block, so the color input is never empty.
             const colorBlock = createWhiteColorBlock(showSimpleClassNames);
             if (colorBlock) {
-                block.inputs['ARG' + colorArgIndex] = { block: colorBlock };
+                block.inputs['ARG' + colorArgIndex] = { shadow: colorBlock };
             }
         }
     });
 }
 
-// Creates a wpiutil.Color.WHITE class variable getter, to plug into color inputs, so users can
-// just change the color using the dropdown rather than needing to find and attach the block
-// themselves.
+// Creates a wpiutil.Color.WHITE class variable getter, to plug into color inputs as a shadow, so
+// users can just change the color using the dropdown or drop another color block over it,
+// rather than needing to find and attach the block themselves.
 function createWhiteColorBlock(showSimpleClassNames: boolean): toolboxItems.Block | null {
     const classData = getClassData('wpiutil.Color');
     if (classData) {
@@ -84,7 +71,7 @@ function createWhiteColorBlock(showSimpleClassNames: boolean): toolboxItems.Bloc
     return null;
 }
 
-function getDriverStationGamepadsCategory(editor: Editor): toolboxItems.Category {
+export function getGamepadsCategory(editor: Editor): toolboxItems.Category {
     return new toolboxItems.Category(
               Blockly.Msg['MRC_CATEGORY_DRIVER_STATION_GAMEPADS'],
               [

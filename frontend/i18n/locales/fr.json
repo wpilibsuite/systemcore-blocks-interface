@@ -585,8 +585,6 @@
       "METHODS": "Méthodes",
       "ADD_MECHANISM": "+ Mécanisme",
       "ADD_COMPONENT": "+ Composant",
-      "DRIVER_STATION": "Station de pilotage",
-      "DISPLAY": "Affichage",
       "DRIVER_STATION_DISPLAY": "Affichage de la station de pilotage",
       "DRIVER_STATION_DISPLAY_TOOLTIP": "Affichez des informations sur l'écran de la station de pilotage.",
       "OBSERVABILITY": "Observabilité",
