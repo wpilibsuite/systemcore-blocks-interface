@@ -53,15 +53,12 @@ export const pythonFromBlock = function(
 
 function methodForRumble(
     generator: ExtendedPythonGenerator, gamepad: number, rumble: string, value : number): string {
-  const gamepadType = Gamepad.getGamepadType(gamepad);
+  const gamepadType = generator.getGamepadType(gamepad);
+  const config = GamepadTypeUtils.getRumbleConfig(gamepadType)?.get(rumble);
 
-  // Get the rumble configuration for this gamepad type
-  const rumbleConfig = GamepadTypeUtils.getRumbleConfig(gamepadType);
-  const config = rumbleConfig?.get(rumble);
-
-  // There is no gamepad with rumble on this port (the port field shows '---').
   if (config === undefined) {
-    return '# This controller has no rumble motors, so this line does nothing.\n';
+    return '# There is no controller with this rumble motor on this port, so this line does ' +
+        'nothing.\n';
   }
 
   generator.importModule(RUMBLE_MODULE);

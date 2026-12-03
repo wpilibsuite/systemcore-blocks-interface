@@ -418,9 +418,7 @@ const AppContent: React.FC<AppContentProps> = ({ project, setProject }): React.J
     }
 
     // Load from project, use default for any missing config
-    const config = Object.keys(project.projectInfo.gamepadConfig).length > 0 
-      ? project.projectInfo.gamepadConfig 
-      : GamepadTypeUtils.getDefaultGamepadConfig();
+    const config = GamepadTypeUtils.getEffectiveGamepadConfig(project.projectInfo.gamepadConfig);
     setGamepadConfig(config);
     fieldGamepads.updateGamepadConfig(config);
   };

@@ -11,7 +11,7 @@
 
 import * as Blockly from 'blockly/core';
 import {Order} from 'blockly/python';
-import { PythonGenerator } from 'blockly/python';
+import { ExtendedPythonGenerator } from '../editor/extended_python_generator';
 import { MRC_STYLE_DRIVER_STATION } from '../themes/styles';
 import * as Gamepad from '../fields/field_gamepads';
 import { GamepadTypeUtils } from '../types/GamepadType';
@@ -21,8 +21,8 @@ export const BLOCK_NAME = 'mrc_gamepad_boolean';
 /** The suffix added to the button's method for each value of the action field. */
 const ACTION_SUFFIXES: Record<Gamepad.GamepadAction, string> = {
   [Gamepad.GamepadAction.IS_DOWN]: '',
-  [Gamepad.GamepadAction.WAS_PRESSED]: 'Pressed',
-  [Gamepad.GamepadAction.WAS_RELEASED]: 'Released',
+  [Gamepad.GamepadAction.WAS_PRESSED]: '_pressed',
+  [Gamepad.GamepadAction.WAS_RELEASED]: '_released',
 };
 
 export const setup = function() {
@@ -42,26 +42,28 @@ export const setup = function() {
 
 export const pythonFromBlock = function(
     block: Blockly.Block,
-    _: PythonGenerator,
+    generator: ExtendedPythonGenerator,
 ) {
   return [methodForButton(
+    generator,
     block.getFieldValue(Gamepad.PORT_FIELD_NAME),
     block.getFieldValue(Gamepad.BUTTON_FIELD_NAME),
     block.getFieldValue(Gamepad.ACTION_FIELD_NAME)), Order.ATOMIC];
 }
 
 function methodForButton(
-    gamepad: number, button: string, action: Gamepad.GamepadAction): string {
-  const gamepadType = Gamepad.getGamepadType(gamepad);
-
-  // Get the button configuration for this gamepad type
-  const buttonConfig = GamepadTypeUtils.getButtonConfig(gamepadType);
-  const config = buttonConfig?.get(button);
+    generator: ExtendedPythonGenerator,
+    gamepad: number,
+    button: string,
+    action: Gamepad.GamepadAction): string {
+  const gamepadType = generator.getGamepadType(gamepad);
+  const config = GamepadTypeUtils.getButtonConfig(gamepadType)?.get(button);
   const suffix: string | undefined = ACTION_SUFFIXES[action];
 
+  // There is no controller on this port, or it doesn't have this button, so it is never down.
   if (config === undefined || suffix === undefined) {
-    return '';
+    return 'False';
   }
 
-  return Gamepad.getPythonForGamepad(gamepad) + '.' + config.method + suffix + '()';
+  return Gamepad.getPythonForGamepad(gamepad) + '.' + config.method + suffix + '(' + (config.args ?? '') + ')';
 }
