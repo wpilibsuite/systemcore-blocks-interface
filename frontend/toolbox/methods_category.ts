@@ -29,7 +29,7 @@ import { createWhenBlock } from '../blocks/mrc_when';
 import { Editor } from '../editor/editor';
 
 
-const CUSTOM_CATEGORY_BUILT_IN_METHODS = 'MRC_BUILT_IN_METHODS';
+const CUSTOM_CATEGORY_INHERITED_METHODS = 'MRC_INHERITED_METHODS';
 const CUSTOM_CATEGORY_CUSTOM_METHODS = 'MRC_CUSTOM_METHODS';
 
 /**
@@ -40,10 +40,10 @@ export function getCategories(editor: Editor): toolboxItems.Category[] {
   const blocklyWorkspace = editor.getBlocklyWorkspace();
 
   // If these categories haven't been registered yet, do it now.
-  if (!blocklyWorkspace.getToolboxCategoryCallback(CUSTOM_CATEGORY_BUILT_IN_METHODS)) {
+  if (!blocklyWorkspace.getToolboxCategoryCallback(CUSTOM_CATEGORY_INHERITED_METHODS)) {
     const category = new MethodsCategory();
     blocklyWorkspace.registerToolboxCategoryCallback(
-        CUSTOM_CATEGORY_BUILT_IN_METHODS, category.builtInMethodsFlyout.bind(category));
+        CUSTOM_CATEGORY_INHERITED_METHODS, category.builtInMethodsFlyout.bind(category));
     blocklyWorkspace.registerToolboxCategoryCallback(
         CUSTOM_CATEGORY_CUSTOM_METHODS, category.customMethodsFlyout.bind(category));
   }
@@ -52,7 +52,7 @@ export function getCategories(editor: Editor): toolboxItems.Category[] {
       kind: 'category',
       categorystyle: MRC_CATEGORY_STYLE_METHODS,
       name: getBuiltInMethodsCategoryName(editor.getModuleType()),
-      custom: CUSTOM_CATEGORY_BUILT_IN_METHODS,
+      custom: CUSTOM_CATEGORY_INHERITED_METHODS,
     },
     {
       kind: 'category',
