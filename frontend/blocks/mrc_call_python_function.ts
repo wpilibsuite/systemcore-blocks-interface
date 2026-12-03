@@ -38,7 +38,7 @@ import { isLibraryPythonModule } from '../libraries/library_registry';
 import * as storageModule from '../storage/module';
 import * as storageModuleContent from '../storage/module_content';
 import { makeOneContents } from '../toolbox/python_data_toolbox';
-import { disableBlockBecauseEventsWereRemoved } from './utils/events_removed';
+import { disableBlockBecauseEventsWereRemoved } from './utils/obsolete';
 
 
 // A block to call a python function.

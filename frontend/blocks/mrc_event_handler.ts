@@ -17,7 +17,7 @@ import { createFieldNonEditableText } from '../fields/FieldNonEditableText';
 import { MRC_STYLE_EVENT_HANDLER } from '../themes/styles';
 import { NONCOPYABLE_BLOCK } from './noncopyable_block';
 import { NONDISABLEABLE_BLOCK } from './nondisableable_block';
-import { disableBlockBecauseEventsWereRemoved } from './utils/events_removed';
+import { disableBlockBecauseEventsWereRemoved } from './utils/obsolete';
 
 export const BLOCK_NAME = 'mrc_event_handler';
 

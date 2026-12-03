@@ -1,7 +1,8 @@
 // Copyright (c) FIRST and other WPILib contributors.
 
 /**
- * @fileoverview Support for blocks that used events, which are no longer supported.
+ * @fileoverview Support for blocks that use obsolete features, which are no longer supported but
+ * still need to load in older projects and versions. The obsolete features include events.
  */
 
 import * as Blockly from 'blockly';
