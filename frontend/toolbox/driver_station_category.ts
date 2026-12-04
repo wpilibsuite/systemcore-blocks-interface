@@ -15,8 +15,6 @@ import { BLOCK_NAME as MRC_GAMEPAD_LEDS, INPUT_COLOR as MRC_GAMEPAD_LEDS_INPUT_C
 import { BLOCK_NAME as MRC_WHEN, INPUT_BOOL as MRC_WHEN_INPUT_BOOL } from '../blocks/mrc_when';
 import * as Gamepad from '../fields/field_gamepads';
 
-// import { BLOCK_NAME as MRC_GAMEPAD_BOOLEAN_EVENT  } from '../blocks/mrc_gamepad_boolean_event';
-
 // The display blocks (Add Data / Add Line) are just calls to the static
 // methods of wpilib_blocks.DriverStationDisplay, generated via the generic
 // mrc_call_python_function block.
@@ -87,9 +85,6 @@ export function getGamepadsCategory(editor: Editor): toolboxItems.Category {
                 new toolboxItems.Block(MRC_GAMEPAD_RUMBLE, null, null, null),
                 createGamepadLedsBlock(editor.getShowSimpleClassNames()),
                 createSampleWhenGamepadButtonBlock(),
-                // TODO: Add events back here when we figure out how the code will be generated
-                //new toolboxItems.Label("Events"),
-                //new toolboxItems.Block(MRC_GAMEPAD_BOOLEAN_EVENT, null, null, null),
               ],
               toolboxItems.ExpandedState.EXPANDED);
 }
