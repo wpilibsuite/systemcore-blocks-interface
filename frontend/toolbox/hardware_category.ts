@@ -7,7 +7,6 @@
 import * as Blockly from 'blockly/core';
 import * as storageModule from '../storage/module';
 import * as toolboxItems from './items';
-import { getRobotEventHandlersCategory, getMechanismEventHandlersCategory } from './event_handlers_category';
 import { createMechanismBlock } from '../blocks/mrc_mechanism';
 import { getAllPossibleComponents } from '../blocks/mrc_component';
 import {
@@ -21,6 +20,7 @@ import {
     getMechanismComponentReferenceBlock
 } from '../blocks/mrc_component_reference';
 import { Editor } from '../editor/editor';
+import { plugComponentArgs } from './component_args';
 
 export function getHardwareCategory(
     editor: Editor): toolboxItems.Category {
@@ -49,11 +49,6 @@ export function getHardwareCategory(
       const methodsCategory = getRobotMethodsCategory(editor);
       if (methodsCategory.contents && methodsCategory.contents.length > 0) {
         robotCategoryContents.push(methodsCategory);
-      }
-      // Event handler categories are dynamic, so we can't create the category and 
-      // then check the contents like we do above for the Components and Methods categories.
-      if (editor.getEventsFromRobot().length > 0) {
-        robotCategoryContents.push(getRobotEventHandlersCategory(editor));
       }
       if (robotCategoryContents.length === 0) {
         robotCategoryContents.push(new toolboxItems.Label(Blockly.Msg['NO_ROBOT_CONTENTS']));
@@ -97,7 +92,7 @@ function getRobotMechanismsCategory(editor: Editor): toolboxItems.Category {
   }
 
   editor.getMechanismsFromRobot().forEach(mechanismInRobot => {
-    // Add the blocks for this mechanism's methods and events.
+    // Add the blocks for this mechanism's methods.
     const mechanism = editor.getMechanism(mechanismInRobot);
     if (mechanism) {
       const mechanismCategories: toolboxItems.ContentsType[] = [];
@@ -105,7 +100,9 @@ function getRobotMechanismsCategory(editor: Editor): toolboxItems.Category {
       // Get the list of methods from the mechanism and add the blocks for calling the methods.
       const mechanismMethodBlocks: toolboxItems.Item[] = [];
       const methodsFromMechanism = editor.getMethodsFromMechanism(mechanism);
-      addMechanismMethodBlocks(mechanismInRobot, methodsFromMechanism, mechanismMethodBlocks);
+      addMechanismMethodBlocks(
+          mechanismInRobot, methodsFromMechanism, mechanismMethodBlocks,
+          editor.getShowSimpleClassNames());
       if (mechanismMethodBlocks.length > 0) {
         mechanismCategories.push({
           kind: 'category',
@@ -123,7 +120,13 @@ function getRobotMechanismsCategory(editor: Editor): toolboxItems.Category {
           // Get the blocks for this specific component.
           const blocks: toolboxItems.ContentsType[] = [];
           blocks.push(getMechanismComponentReferenceBlock(component, mechanismInRobot, editor.getShowSimpleClassNames()));
-          blocks.push(...getMechanismComponentMethodBlocks(component, mechanismInRobot));
+          const methodBlocks = getMechanismComponentMethodBlocks(
+              component, mechanismInRobot, editor.getShowSimpleClassNames());
+          plugComponentArgs(methodBlocks, componentsFromMechanism,
+              c => getMechanismComponentReferenceBlock(
+                  c, mechanismInRobot, editor.getShowSimpleClassNames()),
+              component);
+          blocks.push(...methodBlocks);
           componentBlocks.push({
             kind: 'category',
             name: component.name,
@@ -135,10 +138,6 @@ function getRobotMechanismsCategory(editor: Editor): toolboxItems.Category {
           name: Blockly.Msg['MRC_CATEGORY_COMPONENTS'],
           contents: componentBlocks,
         });
-      }
-
-      if (editor.getEventsFromMechanism(mechanism).length > 0) {
-        mechanismCategories.push(getMechanismEventHandlersCategory(editor, mechanismInRobot));
       }
 
       if (mechanismCategories.length === 0) {
@@ -168,11 +167,15 @@ function getRobotComponentsCategory(editor: Editor): toolboxItems.Category {
 
   // Get the list of components from the robot and add the blocks for calling the
   // component functions.
-  editor.getComponentsFromRobot().forEach(component => {
+  const componentsFromRobot = editor.getComponentsFromRobot();
+  componentsFromRobot.forEach(component => {
     // Get the blocks for this specific component.
     const blocks: toolboxItems.ContentsType[] = [];
     blocks.push(getComponentReferenceBlock(component, editor.getShowSimpleClassNames()));
-    blocks.push(...getComponentMethodBlocks(component));
+    const methodBlocks = getComponentMethodBlocks(component, editor.getShowSimpleClassNames());
+    plugComponentArgs(methodBlocks, componentsFromRobot,
+        c => getComponentReferenceBlock(c, editor.getShowSimpleClassNames()), component);
+    blocks.push(...methodBlocks);
     contents.push({
       kind: 'category',
       name: component.name,
@@ -196,7 +199,7 @@ function getRobotMethodsCategory(editor: Editor): toolboxItems.Category {
   // Get the list of methods from the robot and add the blocks for calling the
   // robot functions.
   const methodsFromRobot = editor.getMethodsFromRobot();
-  addRobotMethodBlocks(methodsFromRobot, contents);
+  addRobotMethodBlocks(methodsFromRobot, contents, editor.getShowSimpleClassNames());
 
   return {
     kind: 'category',
@@ -238,11 +241,15 @@ function getComponentsCategory(
   // simpler to just call getAllComponentsFromWorkspace for both robot and mechanism modules. Since
   // robot modules don't have private components, getAllComponentsFromWorkspace is equivalent to
   // getComponentsFromWorkspace for a robot module.
-  editor.getAllComponentsFromWorkspace().forEach(component => {
+  const componentsFromWorkspace = editor.getAllComponentsFromWorkspace();
+  componentsFromWorkspace.forEach(component => {
     // Get the blocks for this specific component
     const blocks: toolboxItems.ContentsType[] = [];
     blocks.push(getComponentReferenceBlock(component, editor.getShowSimpleClassNames()));
-    blocks.push(...getComponentMethodBlocks(component));
+    const methodBlocks = getComponentMethodBlocks(component, editor.getShowSimpleClassNames());
+    plugComponentArgs(methodBlocks, componentsFromWorkspace,
+        c => getComponentReferenceBlock(c, editor.getShowSimpleClassNames()), component);
+    blocks.push(...methodBlocks);
     contents.push({
       kind: 'category',
       name: component.name,
