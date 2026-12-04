@@ -33,7 +33,7 @@ const CUSTOM_CATEGORY_INHERITED_METHODS = 'MRC_INHERITED_METHODS';
 const CUSTOM_CATEGORY_CUSTOM_METHODS = 'MRC_CUSTOM_METHODS';
 
 /**
- * Returns the categories for methods: one for the built-in methods of the
+ * Returns the categories for methods: one for the inherited methods of the
  * current module (named for the module type) and one for custom methods.
  */
 export function getCategories(editor: Editor): toolboxItems.Category[] {
@@ -43,7 +43,7 @@ export function getCategories(editor: Editor): toolboxItems.Category[] {
   if (!blocklyWorkspace.getToolboxCategoryCallback(CUSTOM_CATEGORY_INHERITED_METHODS)) {
     const category = new MethodsCategory();
     blocklyWorkspace.registerToolboxCategoryCallback(
-        CUSTOM_CATEGORY_INHERITED_METHODS, category.builtInMethodsFlyout.bind(category));
+        CUSTOM_CATEGORY_INHERITED_METHODS, category.inheritedMethodsFlyout.bind(category));
     blocklyWorkspace.registerToolboxCategoryCallback(
         CUSTOM_CATEGORY_CUSTOM_METHODS, category.customMethodsFlyout.bind(category));
   }
@@ -51,7 +51,7 @@ export function getCategories(editor: Editor): toolboxItems.Category[] {
     {
       kind: 'category',
       categorystyle: MRC_CATEGORY_STYLE_METHODS,
-      name: getBuiltInMethodsCategoryName(editor.getModuleType()),
+      name: getInheritedMethodsCategoryName(editor.getModuleType()),
       custom: CUSTOM_CATEGORY_INHERITED_METHODS,
     },
     {
@@ -63,7 +63,7 @@ export function getCategories(editor: Editor): toolboxItems.Category[] {
   ];
 }
 
-function getBuiltInMethodsCategoryName(moduleType: storageModule.ModuleType): string {
+function getInheritedMethodsCategoryName(moduleType: storageModule.ModuleType): string {
   switch (moduleType) {
     case storageModule.ModuleType.ROBOT:
       return Blockly.Msg['MRC_CATEGORY_ROBOT_METHODS'];
@@ -76,7 +76,7 @@ function getBuiltInMethodsCategoryName(moduleType: storageModule.ModuleType): st
 }
 
 class MethodsCategory {
-  public builtInMethodsFlyout(workspace: Blockly.WorkspaceSvg) {
+  public inheritedMethodsFlyout(workspace: Blockly.WorkspaceSvg) {
     const editor = Editor.getEditorForBlocklyWorkspace(workspace);
     if (!editor) {
       throw new Error('No editor for blockly workspace');
