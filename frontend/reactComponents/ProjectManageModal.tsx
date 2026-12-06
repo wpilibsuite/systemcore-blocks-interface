@@ -69,6 +69,15 @@ export default function ProjectManageModal(props: ProjectManageModalProps): Reac
   const [conflictUploadedFiles, setConflictUploadedFiles] = React.useState<{[fileName: string]: string}>({});
   const [conflictPreferredName, setConflictPreferredName] = React.useState('');
 
+  /**
+   * Makes the project the current project, and dismisses the error alert, which could be about a
+   * project that couldn't be opened.
+   */
+  const openProject = (project: storageProject.Project): void => {
+    props.setAlertErrorMessage('');
+    props.setCurrentProject(project);
+  };
+
   /** Loads project names from storage and sorts them alphabetically. */
   const loadProjectNames = async (storage: commonStorage.Storage): Promise<void> => {
     const projectNames = await storageProject.listProjectNames(storage);
@@ -87,7 +96,7 @@ export default function ProjectManageModal(props: ProjectManageModalProps): Reac
       // Set the first project as the current project
       try {
         const project = await storageProject.fetchProject(storage, projectNames[0]);
-        props.setCurrentProject(project);
+        openProject(project);
         props.onCancel(); // Close the modal after selecting
       } catch (e) {
         console.error('Failed to open project:', e);
@@ -213,7 +222,7 @@ export default function ProjectManageModal(props: ProjectManageModalProps): Reac
       props.setAlertErrorMessage(getProjectErrorMessage(t, e, 'FAILED_TO_OPEN_PROJECT'));
       return;
     }
-    props.setCurrentProject(project);
+    openProject(project);
     props.onCancel();
   };
 
@@ -345,7 +354,7 @@ export default function ProjectManageModal(props: ProjectManageModalProps): Reac
             await storageProject.uploadProjectFiles(props.storage, name, uploadedFiles);
             await loadProjectNames(props.storage);
             const project = await storageProject.fetchProject(props.storage, name);
-            props.setCurrentProject(project);
+            openProject(project);
             messageApi.success(t('UPLOAD_SUCCESS', { projectName: name }));
             props.onCancel();
           };
@@ -402,7 +411,7 @@ export default function ProjectManageModal(props: ProjectManageModalProps): Reac
     setConflictOpen(false);
     await loadProjectNames(props.storage);
     const project = await storageProject.fetchProject(props.storage, projectName);
-    props.setCurrentProject(project);
+    openProject(project);
     messageApi.success(t('UPLOAD_SUCCESS', { projectName }));
     props.onCancel();
   };
