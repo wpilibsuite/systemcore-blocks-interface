@@ -150,7 +150,7 @@ export default function ImportMechanismDialog(props: ImportMechanismDialogProps)
             message={errorMessage}
             closable
             onClose={() => setErrorMessage('')}
-            style={{ marginBottom: 16 }}
+            style={{ marginBottom: 16, whiteSpace: 'pre-line' }}
           />
         )}
         <Antd.Spin spinning={loading}>

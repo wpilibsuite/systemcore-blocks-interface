@@ -156,7 +156,7 @@ export default function CopyModuleDialog(props: CopyModuleDialogProps) {
           message={errorMessage}
           closable
           onClose={() => setErrorMessage('')}
-          style={{ marginBottom: 16 }}
+          style={{ marginBottom: 16, whiteSpace: 'pre-line' }}
         />
       )}
 
