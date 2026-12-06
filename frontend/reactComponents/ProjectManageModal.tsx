@@ -78,6 +78,15 @@ export default function ProjectManageModal(props: ProjectManageModalProps): Reac
     props.setCurrentProject(project);
   };
 
+  /**
+   * Closes the modal without opening a project, and dismisses the error alert, which could be
+   * about a project that couldn't be opened.
+   */
+  const handleCancel = (): void => {
+    props.setAlertErrorMessage('');
+    props.onCancel();
+  };
+
   /** Loads project names from storage and sorts them alphabetically. */
   const loadProjectNames = async (storage: commonStorage.Storage): Promise<void> => {
     const projectNames = await storageProject.listProjectNames(storage);
@@ -496,7 +505,7 @@ export default function ProjectManageModal(props: ProjectManageModalProps): Reac
       <Antd.Modal
         title={t('PROJECT_MANAGEMENT')}
         open={props.isOpen}
-        onCancel={props.onCancel}
+        onCancel={handleCancel}
         footer={null}
         width={MODAL_WIDTH}
       >
