@@ -12,6 +12,7 @@ import * as storageProject from '../storage/project';
 import { TabType, TabTypeUtils } from '../types/TabType';
 import { Editor } from '../editor/editor';
 import ClassNameComponent from './ClassNameComponent';
+import { getProjectErrorMessage } from './project_error_message';
 
 /** The module being copied. */
 export interface ModuleToCopy {
@@ -115,7 +116,7 @@ export default function CopyModuleDialog(props: CopyModuleDialogProps) {
       props.onCopiedToOtherProject(mechanism, destProject);
     } catch (error) {
       console.error('Error copying mechanism to project:', error);
-      setErrorMessage(t('FAILED_TO_COPY_MECHANISM'));
+      setErrorMessage(getProjectErrorMessage(t, error, 'FAILED_TO_COPY_MECHANISM'));
     } finally {
       setLoading(false);
     }

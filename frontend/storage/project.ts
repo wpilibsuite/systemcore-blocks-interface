@@ -12,7 +12,9 @@ import * as storageModule from './module';
 import * as storageModuleContent from './module_content';
 import * as storageNames from './names';
 import * as userSettings from './user_settings';
-import { upgradeProjectIfNecessary, CURRENT_VERSION } from './upgrade_project';
+import {
+  upgradeProjectIfNecessary, checkProjectVersionIsNotTooNew, CURRENT_VERSION,
+} from './upgrade_project';
 import { GamepadTypeUtils } from '../types/GamepadType';
 import { mrcAddMechanismBlockToRobotContent } from '../blocks/mrc_mechanism_component_holder';
 
@@ -195,6 +197,12 @@ export async function createProjectFromSample(
     storage: commonStorage.Storage,
     sampleFiles: { [fileName: string]: string },
     newProjectName: string): Promise<void> {
+  // Don't create a project from a sample saved by a newer version of Blocks.
+  for (const fileName in sampleFiles) {
+    if (storageNames.isValidProjectInfoFileName(fileName)) {
+      checkProjectVersionIsNotTooNew(parseProjectInfoContentText(sampleFiles[fileName]).version);
+    }
+  }
   await uploadProjectFiles(storage, newProjectName, sampleFiles);
 
   // Give the new project its own projectId so it's distinct from the sample.
@@ -692,8 +700,9 @@ async function processUploadedBlob(blobUrl: string): Promise<{ [fileName: string
   const fileNameToFileContentText: { [fileName: string]: string } = {}; // value is file content text
   for (const fileName in files) {
     if (storageNames.isValidProjectInfoFileName(fileName)) {
-      // Make sure we can parse the content.
-      parseProjectInfoContentText(files[fileName]);
+      // Make sure we can parse the content, and that the project isn't from a newer version.
+      const projectInfo = parseProjectInfoContentText(files[fileName]);
+      checkProjectVersionIsNotTooNew(projectInfo.version);
     } else if (storageNames.isValidModuleFileName(fileName)) {
       const moduleType = storageNames.getModuleType(fileName);
       if (moduleType === storageModule.ModuleType.ROBOT) {

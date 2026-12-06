@@ -11,6 +11,7 @@ import * as commonStorage from '../storage/common_storage';
 import * as storageModule from '../storage/module';
 import * as storageProject from '../storage/project';
 import { Editor } from '../editor/editor';
+import { getProjectErrorMessage } from './project_error_message';
 
 /** Props for the ImportMechanismDialog component. */
 interface ImportMechanismDialogProps {
@@ -70,7 +71,7 @@ export default function ImportMechanismDialog(props: ImportMechanismDialogProps)
       setSelectedProjectName(projectName);
     } catch (error) {
       console.error('Error fetching project:', error);
-      setErrorMessage(t('FAILED_TO_COPY_MECHANISM'));
+      setErrorMessage(getProjectErrorMessage(t, error, 'FAILED_TO_COPY_MECHANISM'));
     } finally {
       setLoading(false);
     }

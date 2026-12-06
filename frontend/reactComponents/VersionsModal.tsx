@@ -53,6 +53,7 @@ import {
 } from './VersionDescription';
 import CleanUpVersionsModal from './CleanUpVersionsModal';
 import VersionPickerModal, { VersionChoice } from './VersionPickerModal';
+import { getProjectErrorMessage } from './project_error_message';
 
 /** Props for the VersionsModal component. */
 interface VersionsModalProps {
@@ -354,7 +355,7 @@ export default function VersionsModal(props: VersionsModalProps): React.JSX.Elem
       setDetailsModuleId(moduleDiffs.length ? moduleDiffs[0].moduleId : '');
     } catch (e) {
       console.error('Failed to load version:', e);
-      props.setAlertErrorMessage(t('VERSIONS.LOAD_VERSION_FAILED'));
+      props.setAlertErrorMessage(getProjectErrorMessage(t, e, 'VERSIONS.LOAD_VERSION_FAILED'));
     } finally {
       setBusy(false);
     }
@@ -429,7 +430,7 @@ export default function VersionsModal(props: VersionsModalProps): React.JSX.Elem
           : moduleDiffs.length ? moduleDiffs[0].moduleId : '');
     } catch (e) {
       console.error('Failed to compare with version:', e);
-      props.setAlertErrorMessage(t('VERSIONS.COMPARE_FAILED'));
+      props.setAlertErrorMessage(getProjectErrorMessage(t, e, 'VERSIONS.COMPARE_FAILED'));
     } finally {
       setBusy(false);
     }
@@ -500,13 +501,13 @@ export default function VersionsModal(props: VersionsModalProps): React.JSX.Elem
       restored = true;
     } catch (e) {
       console.error('Failed to restore version:', e);
-      props.setAlertErrorMessage(t('VERSIONS.RESTORE_FAILED'));
+      props.setAlertErrorMessage(getProjectErrorMessage(t, e, 'VERSIONS.RESTORE_FAILED'));
     }
     try {
       props.setCurrentProject(await storageProject.fetchProject(storage, projectName));
     } catch (e) {
       console.error('Failed to reopen the project after restoring a version:', e);
-      props.setAlertErrorMessage(t('VERSIONS.RESTORE_FAILED'));
+      props.setAlertErrorMessage(getProjectErrorMessage(t, e, 'VERSIONS.RESTORE_FAILED'));
       return;
     }
     if (restored) {
@@ -549,7 +550,7 @@ export default function VersionsModal(props: VersionsModalProps): React.JSX.Elem
       props.onClose();
     } catch (e) {
       console.error('Failed to restore version as a new project:', e);
-      props.setAlertErrorMessage(t('VERSIONS.RESTORE_FAILED'));
+      props.setAlertErrorMessage(getProjectErrorMessage(t, e, 'VERSIONS.RESTORE_FAILED'));
     } finally {
       setBusy(false);
     }

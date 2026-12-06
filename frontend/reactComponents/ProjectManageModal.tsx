@@ -11,6 +11,7 @@ import * as commonStorage from '../storage/common_storage';
 import * as storageNames from '../storage/names';
 import * as storageProject from '../storage/project';
 import ProjectNameComponent from './ProjectNameComponent';
+import { getProjectErrorMessage } from './project_error_message';
 import ManageTable from './ManageTable';
 import UploadConflictDialog from './UploadConflictDialog';
 import { useCreateVersionPrompt } from './CreateVersionPrompt';
@@ -84,9 +85,14 @@ export default function ProjectManageModal(props: ProjectManageModalProps): Reac
 
     if (projectNames.length > 0 && props.noProjects) {
       // Set the first project as the current project
-      const project = await storageProject.fetchProject(storage, projectNames[0]);
-      props.setCurrentProject(project);
-      props.onCancel(); // Close the modal after selecting
+      try {
+        const project = await storageProject.fetchProject(storage, projectNames[0]);
+        props.setCurrentProject(project);
+        props.onCancel(); // Close the modal after selecting
+      } catch (e) {
+        console.error('Failed to open project:', e);
+        props.setAlertErrorMessage(getProjectErrorMessage(t, e, 'FAILED_TO_OPEN_PROJECT'));
+      }
     }
   };
 
@@ -167,11 +173,16 @@ export default function ProjectManageModal(props: ProjectManageModalProps): Reac
 
     let projectToSelect: storageProject.Project | null = null;
     if (props.currentProject && props.currentProject.projectName === projectToDelete.name) {
-      // Find another project to set as current
+      // Find another project to set as current, skipping any that can't be opened (for example,
+      // because they are from a newer version of Blocks).
       for (const projectName of allProjectNames) {
         if (projectName !== projectToDelete.name) {
-          projectToSelect = await storageProject.fetchProject(props.storage, projectName);
-          break;
+          try {
+            projectToSelect = await storageProject.fetchProject(props.storage, projectName);
+            break;
+          } catch (e) {
+            console.error(`Failed to open project ${projectName}:`, e);
+          }
         }
       }
     }
@@ -194,7 +205,14 @@ export default function ProjectManageModal(props: ProjectManageModalProps): Reac
       return;
     }
 
-    const project = await storageProject.fetchProject(props.storage, projectRecord.name);
+    let project: storageProject.Project;
+    try {
+      project = await storageProject.fetchProject(props.storage, projectRecord.name);
+    } catch (e) {
+      console.error('Failed to open project:', e);
+      props.setAlertErrorMessage(getProjectErrorMessage(t, e, 'FAILED_TO_OPEN_PROJECT'));
+      return;
+    }
     props.setCurrentProject(project);
     props.onCancel();
   };
@@ -291,7 +309,7 @@ export default function ProjectManageModal(props: ProjectManageModalProps): Reac
             uploadedFiles = await storageProject.getUploadedFiles(dataUrl);
           } catch (error) {
             console.error('Error parsing uploaded file:', error);
-            props.setAlertErrorMessage(t('UPLOAD_FAILED'));
+            props.setAlertErrorMessage(getProjectErrorMessage(t, error, 'UPLOAD_FAILED'));
             return;
           }
 
