@@ -15,11 +15,15 @@ import { renameSteps as updateJumpToStepBlocks, BLOCK_NAME as MRC_JUMP_TO_STEP }
 import * as stepContainer from './mrc_step_container'
 import { findConnectedBlocksOfType } from './utils/find_connected_blocks';
 import { createBooleanShadowValue } from './utils/value';
+import { scrollToBlock } from './utils/scroll_to_block';
+import { createAlreadyOnWorkspaceButton } from './mrc_class_method_def';
 import * as toolboxItems from '../toolbox/items';
 
 export const BLOCK_NAME = 'mrc_steps';
 
 export const STEPS_METHOD_NAME = '_steps';
+
+const BUTTON_CALLBACK_KEY = 'STEPS_ALREADY_ON_WORKSPACE';
 
 /**
  * The attribute that records whether the steps have been initialized. Robots and mechanisms
@@ -276,7 +280,28 @@ export const pythonFromBlock = function (
   return ''
 }
 
-export function createStepsBlock(): toolboxItems.Block {
+/**
+ * Returns the block for defining steps, or, if a steps block is already in the workspace, a
+ * button that scrolls the workspace to it.
+ */
+export function getStepsBlockOrButton(workspace: Blockly.WorkspaceSvg): toolboxItems.ContentsType {
+  if (isStepsInWorkspace(workspace)) {
+    return createAlreadyOnWorkspaceButton(workspace, Blockly.Msg.STEPS, BUTTON_CALLBACK_KEY);
+  }
+  return createStepsBlock();
+}
+
+export function registerToolboxButton(workspace: Blockly.WorkspaceSvg) {
+  workspace.registerButtonCallback(BUTTON_CALLBACK_KEY, function (button) {
+    const targetWorkspace = button.getTargetWorkspace();
+    const block = targetWorkspace.getBlocksByType(BLOCK_NAME)[0];
+    if (block) {
+      scrollToBlock(targetWorkspace, block);
+    }
+  });
+}
+
+function createStepsBlock(): toolboxItems.Block {
   const extraState: StepsExtraState = {
     stepNames: ['0'],
   };
