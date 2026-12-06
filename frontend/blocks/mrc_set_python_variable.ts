@@ -18,7 +18,7 @@ import * as variable from './utils/variable';
 import { Editor } from '../editor/editor';
 import { ExtendedPythonGenerator } from '../editor/extended_python_generator';
 import { createFieldDropdown } from '../fields/FieldDropdown';
-import { createFieldNonEditableText } from '../fields/FieldNonEditableText';
+import { createFieldNonEditableText, replaceNonEditableTextField } from '../fields/FieldNonEditableText';
 import { MRC_STYLE_VARIABLES } from '../themes/styles';
 import * as toolboxItems from '../toolbox/items';
 import { replaceTokens } from './tokens';
@@ -252,6 +252,17 @@ const SET_PYTHON_VARIABLE = {
    * workspace.
    */
   mrcOnLoad: function(this: SetPythonVariableBlock, _editor: Editor): void {
+    this.checkBlock();
+  },
+  /**
+   * mrcOnModuleCurrent is called for each SetPythonVariableBlock when the module becomes the
+   * current module. The module, class, or variable may have been added or removed by installing
+   * or removing a library.
+   */
+  mrcOnModuleCurrent: function(this: SetPythonVariableBlock, _editor: Editor): void {
+    const varNames = PythonVariableSetterNames[this.mrcKey];
+    replaceNonEditableTextField(
+        this, FIELD_VARIABLE_NAME, varNames, () => createFieldDropdown(varNames));
     this.checkBlock();
   },
   checkBlock: function(this: SetPythonVariableBlock): void {
