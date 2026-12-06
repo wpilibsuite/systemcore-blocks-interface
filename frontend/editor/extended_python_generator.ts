@@ -8,7 +8,7 @@ import * as Blockly from 'blockly/core';
 import { Order, PythonGenerator } from 'blockly/python';
 import { createGeneratorContext, GeneratorContext } from './generator_context';
 import * as mechanismContainerHolder from '../blocks/mrc_mechanism_component_holder';
-import { STEPS_METHOD_NAME } from '../blocks/mrc_steps';
+import { STEPS_INITIALIZED_ATTRIBUTE, STEPS_METHOD_NAME } from '../blocks/mrc_steps';
 import { OPMODE_TYPE_AUTO, OPMODE_TYPE_TELEOP, OPMODE_TYPE_UTILITY } from '../blocks/mrc_opmode_details';
 import { pascalCaseToSnakeCase } from '../storage/names';
 
@@ -443,6 +443,7 @@ export class ExtendedPythonGenerator extends PythonGenerator {
         // Define methods that we use for blocks, but are not in wpilib.OpModeRobot.
         const opmodeStartMethod = ROBOT_OPMODE_START_METHOD;
         const opmodeStartCode = (
+            this.getStepsResetCode() +
             this.INDENT + 'for mechanism in self.mechanisms:\n' +
             this.INDENT.repeat(2) + 'mechanism.opmode_start()\n'
         );
@@ -461,7 +462,7 @@ export class ExtendedPythonGenerator extends PythonGenerator {
             this.INDENT + 'DriverStationDisplay.update_lines()\n'
         );
         this.classMethods[opmodePeriodicMethod.functionName] = this.insertCodeIntoMethod(
-            opmodePeriodicMethod, opmodePeriodicCode);
+            opmodePeriodicMethod, opmodePeriodicCode) + this.getStepsCall();
         const opmodeEndMethod = ROBOT_OPMODE_END_METHOD;
         const opmodeEndCode = (
             this.INDENT + 'for mechanism in self.mechanisms:\n' +
@@ -474,14 +475,26 @@ export class ExtendedPythonGenerator extends PythonGenerator {
       if (this.getModuleType() === storageModule.ModuleType.MECHANISM) {
         // Generate code to call each when_ method, at the top of opmode_periodic, so that the
         // when conditions are checked before anything else happens on this tick.
+        // The steps method is called after the user's code.
         const whenCalls = this.getWhenCalls();
-        if (whenCalls) {
+        const stepsCall = this.getStepsCall();
+        if (whenCalls || stepsCall) {
           const opmodePeriodicMethod = getInstanceMethod(CLASS_NAME_MECHANISM, OPMODE_PERIODIC_METHOD_NAME);
           if (!opmodePeriodicMethod) {
             throw new Error(`Could not find method ${OPMODE_PERIODIC_METHOD_NAME} in class ${CLASS_NAME_MECHANISM}`);
           }
           this.classMethods[opmodePeriodicMethod.functionName] = this.insertCodeIntoMethod(
-              opmodePeriodicMethod, whenCalls);
+              opmodePeriodicMethod, whenCalls) + stepsCall;
+        }
+        // Restart the steps at the start of each opmode, since the mechanism isn't recreated.
+        const stepsResetCode = this.getStepsResetCode();
+        if (stepsResetCode) {
+          const opmodeStartMethod = getInstanceMethod(CLASS_NAME_MECHANISM, OPMODE_START_METHOD_NAME);
+          if (!opmodeStartMethod) {
+            throw new Error(`Could not find method ${OPMODE_START_METHOD_NAME} in class ${CLASS_NAME_MECHANISM}`);
+          }
+          this.classMethods[opmodeStartMethod.functionName] = this.insertCodeIntoMethod(
+              opmodeStartMethod, stepsResetCode);
         }
       }
 
@@ -501,13 +514,9 @@ export class ExtendedPythonGenerator extends PythonGenerator {
         if (!periodicMethod) {
           throw new Error(`Could not find method ${PERIODIC_METHOD_NAME} in class ${CLASS_NAME_OPMODE}`);
         }
-        let periodicCode = this.insertCodeIntoMethod(
-            periodicMethod, this.getWhenCalls(), OPMODE_PERIODIC_METHOD_NAME);
-        if (STEPS_METHOD_NAME in this.classMethods) {
-          // Generate code to call the steps method after the user's code.
-          periodicCode += this.INDENT + `self.${STEPS_METHOD_NAME}()\n`;
-        }
-        this.classMethods[periodicMethod.functionName] = periodicCode;
+        // The steps method is called after the user's code.
+        this.classMethods[periodicMethod.functionName] = this.insertCodeIntoMethod(
+            periodicMethod, this.getWhenCalls(), OPMODE_PERIODIC_METHOD_NAME) + this.getStepsCall();
 
         // Add code to the End method to call robot.opmode_end.
         const endMethod = getInstanceMethod(CLASS_NAME_OPMODE, END_METHOD_NAME);
@@ -571,6 +580,25 @@ export class ExtendedPythonGenerator extends PythonGenerator {
       whenCalls += this.INDENT + `self.${whenMethodName}()\n`;
     }
     return whenCalls;
+  }
+
+  /**
+   * Returns code to call the steps method, indented one level, or '' if there is no steps block.
+   */
+  private getStepsCall(): string {
+    return (STEPS_METHOD_NAME in this.classMethods)
+        ? this.INDENT + `self.${STEPS_METHOD_NAME}()\n`
+        : '';
+  }
+
+  /**
+   * Returns code, indented one level, that makes the steps start over from the first step the
+   * next time the steps method is called, or '' if there is no steps block.
+   */
+  private getStepsResetCode(): string {
+    return (STEPS_METHOD_NAME in this.classMethods)
+        ? this.INDENT + `self.${STEPS_INITIALIZED_ATTRIBUTE} = False\n`
+        : '';
   }
 
   /**
