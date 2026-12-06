@@ -200,7 +200,8 @@ export async function createProjectFromSample(
   // Don't create a project from a sample saved by a newer version of Blocks.
   for (const fileName in sampleFiles) {
     if (storageNames.isValidProjectInfoFileName(fileName)) {
-      checkProjectVersionIsNotTooNew(parseProjectInfoContentText(sampleFiles[fileName]).version);
+      checkProjectVersionIsNotTooNew(
+          newProjectName, parseProjectInfoContentText(sampleFiles[fileName]).version);
     }
   }
   await uploadProjectFiles(storage, newProjectName, sampleFiles);
@@ -217,7 +218,8 @@ export async function createProjectFromSample(
  */
 export async function peekUploadedProjectId(blobUrl: string): Promise<string> {
   try {
-    const files = await processUploadedBlob(blobUrl);
+    // The project name is only used in errors, which are ignored here.
+    const files = await processUploadedBlob(blobUrl, '');
     for (const fileName in files) {
       if (storageNames.isValidProjectInfoFileName(fileName)) {
         const info = parseProjectInfoContentText(files[fileName]);
@@ -264,8 +266,9 @@ export async function findProjectNameByProjectId(
  * Parses and validates an uploaded blob, returning a map of fileName → content.
  * Throws if the blob is invalid.
  */
-export async function getUploadedFiles(blobUrl: string): Promise<{[fileName: string]: string}> {
-  return processUploadedBlob(blobUrl);
+export async function getUploadedFiles(
+    blobUrl: string, projectName: string): Promise<{[fileName: string]: string}> {
+  return processUploadedBlob(blobUrl, projectName);
 }
 
 /**
@@ -660,7 +663,7 @@ export async function makeProjectBlobUrl(
 export async function uploadProject(
     storage: commonStorage.Storage, projectName: string, blobUrl: string): Promise<void> {
   // Process the uploaded blob to get the file names and contents.
-  const fileNameToFileContentText = await processUploadedBlob(blobUrl);
+  const fileNameToFileContentText = await processUploadedBlob(blobUrl, projectName);
 
   // Save each file.
   for (const fileName in fileNameToFileContentText) {
@@ -673,7 +676,8 @@ export async function uploadProject(
 /**
  * Process the uploaded blob to get the file names and file contents.
  */
-async function processUploadedBlob(blobUrl: string): Promise<{ [fileName: string]: string }> {
+async function processUploadedBlob(
+    blobUrl: string, projectName: string): Promise<{ [fileName: string]: string }> {
 
   const prefix = 'data:application/octet-stream;base64,';
   if (!blobUrl.startsWith(prefix)) {
@@ -702,7 +706,7 @@ async function processUploadedBlob(blobUrl: string): Promise<{ [fileName: string
     if (storageNames.isValidProjectInfoFileName(fileName)) {
       // Make sure we can parse the content, and that the project isn't from a newer version.
       const projectInfo = parseProjectInfoContentText(files[fileName]);
-      checkProjectVersionIsNotTooNew(projectInfo.version);
+      checkProjectVersionIsNotTooNew(projectName, projectInfo.version);
     } else if (storageNames.isValidModuleFileName(fileName)) {
       const moduleType = storageNames.getModuleType(fileName);
       if (moduleType === storageModule.ModuleType.ROBOT) {

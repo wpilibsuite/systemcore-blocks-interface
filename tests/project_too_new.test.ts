@@ -41,6 +41,8 @@ describe('A project from a newer version of Blocks', () => {
     const projectInfoContent = await setProjectVersion(storage, newerVersion);
 
     await expect(storageProject.fetchProject(storage, PROJECT_NAME))
+        .rejects.toMatchObject({ projectName: PROJECT_NAME, projectVersion: newerVersion });
+    await expect(storageProject.fetchProject(storage, PROJECT_NAME))
         .rejects.toThrow(ProjectTooNewError);
     expect(await storage.fetchFileContentText(storageNames.makeProjectInfoPath(PROJECT_NAME)))
         .toBe(projectInfoContent);

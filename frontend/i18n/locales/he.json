@@ -51,7 +51,7 @@
   "UPLOAD_FILE_NOT_BLOCKS": "{{filename}} אינו קובץ בלוקים.",
   "UPLOAD_FAILED": "העלאת הפרויקט נכשלה.",
   "FAILED_TO_OPEN_PROJECT": "פתיחת הפרויקט נכשלה.",
-  "PROJECT_TOO_NEW": "פרויקט זה נשמר בגרסה חדשה יותר של Blocks ({{projectVersion}}) ולא ניתן לפתוח אותו בגרסה זו ({{appVersion}}).\nעדכנו את Blocks כדי לפתוח אותו.",
+  "PROJECT_TOO_NEW": "הפרויקט '{{projectName}}' נשמר בגרסה חדשה יותר של Blocks ({{projectVersion}}) ולא ניתן לפתוח אותו בגרסה זו ({{appVersion}}).\nעדכנו את Blocks כדי לפתוח אותו.",
   "PROJECT_NAME_CONFLICT": "התנגשות בשם הפרויקט",
   "PROJECT_NAME_EXISTS": "פרויקט בשם '{{projectName}}' כבר קיים. אנא בחר שם אחר.",
   "UPLOAD_SUCCESS": "הפרויקט הועלה בהצלחה בשם '{{projectName}}'.",

@@ -11,6 +11,7 @@ import { CURRENT_VERSION, ProjectTooNewError } from '../storage/upgrade_project'
 export function getProjectErrorMessage(t: TFunction, error: unknown, fallbackKey: string): string {
   if (error instanceof ProjectTooNewError) {
     return t('PROJECT_TOO_NEW', {
+      projectName: error.projectName,
       projectVersion: error.projectVersion,
       appVersion: CURRENT_VERSION,
     });

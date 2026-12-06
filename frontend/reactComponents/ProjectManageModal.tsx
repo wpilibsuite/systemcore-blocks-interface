@@ -315,7 +315,7 @@ export default function ProjectManageModal(props: ProjectManageModalProps): Reac
           // Parse and validate the uploaded files upfront.
           let uploadedFiles: {[fileName: string]: string};
           try {
-            uploadedFiles = await storageProject.getUploadedFiles(dataUrl);
+            uploadedFiles = await storageProject.getUploadedFiles(dataUrl, preferredName);
           } catch (error) {
             console.error('Error parsing uploaded file:', error);
             props.setAlertErrorMessage(getProjectErrorMessage(t, error, 'UPLOAD_FAILED'));
