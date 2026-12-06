@@ -68,3 +68,29 @@ export function matchBorderToText(
 export function createFieldNonEditableText(label: string): Blockly.Field {
   return new FieldNonEditableText(label);
 }
+
+/**
+ * Replaces the given field of the given block with the field made by createField, if the field is
+ * a non-editable text field (used in place of a drop-down when the drop-down's values aren't known
+ * yet) and its value is one of the given values. The new field is given the old field's value.
+ * This is used when a library that provides the values has been installed after the block was
+ * loaded.
+ */
+export function replaceNonEditableTextField(
+    block: Blockly.Block, fieldName: string, values: string[] | undefined,
+    createField: () => Blockly.Field): void {
+  const field = block.getField(fieldName);
+  if (!(field instanceof FieldNonEditableText) || !values) {
+    return;
+  }
+  const value = field.getValue();
+  if (value === null || !values.includes(value)) {
+    return;
+  }
+  const input = field.getParentInput();
+  const index = input.fieldRow.indexOf(field);
+  input.removeField(fieldName);
+  const newField = createField();
+  input.insertFieldAt(index, newField, fieldName);
+  newField.setValue(value);
+}

@@ -28,7 +28,7 @@ import { Editor } from '../editor/editor';
 import { ExtendedPythonGenerator } from '../editor/extended_python_generator';
 import { createFieldDropdown } from '../fields/FieldDropdown';
 import { createFieldColorDropdown } from '../fields/field_colors';
-import { createFieldNonEditableText } from '../fields/FieldNonEditableText';
+import { createFieldNonEditableText, replaceNonEditableTextField } from '../fields/FieldNonEditableText';
 import { MRC_STYLE_VARIABLES } from '../themes/styles';
 import * as toolboxItems from '../toolbox/items';
 import { replaceTokens } from './tokens';
@@ -268,6 +268,19 @@ const GET_PYTHON_VARIABLE = {
    * workspace.
    */
   mrcOnLoad: function(this: GetPythonVariableBlock, _editor: Editor): void {
+    this.checkBlock();
+  },
+  /**
+   * mrcOnModuleCurrent is called for each GetPythonVariableBlock when the module becomes the
+   * current module. The module, class, or variable may have been added or removed by installing
+   * or removing a library.
+   */
+  mrcOnModuleCurrent: function(this: GetPythonVariableBlock, _editor: Editor): void {
+    const varNames = PythonVariableGetterNames[this.mrcKey];
+    replaceNonEditableTextField(
+        this, FIELD_VARIABLE_NAME, varNames,
+        () => this.isColorVariable()
+            ? createFieldColorDropdown(varNames) : createFieldDropdown(varNames));
     this.checkBlock();
   },
   checkBlock: function(this: GetPythonVariableBlock): void {

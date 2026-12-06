@@ -13,7 +13,7 @@ import { EnumData } from './utils/python_json_types';
 import { Editor } from '../editor/editor';
 import { ExtendedPythonGenerator } from '../editor/extended_python_generator';
 import { createFieldDropdown } from '../fields/FieldDropdown';
-import { createFieldNonEditableText } from '../fields/FieldNonEditableText';
+import { createFieldNonEditableText, replaceNonEditableTextField } from '../fields/FieldNonEditableText';
 import { MRC_STYLE_ENUM } from '../themes/styles'
 import * as toolboxItems from '../toolbox/items';
 import { replaceTokens } from './tokens';
@@ -137,6 +137,16 @@ const GET_PYTHON_ENUM_VALUE = {
    * workspace.
    */
   mrcOnLoad: function(this: GetPythonEnumValueBlock, _editor: Editor): void {
+    this.checkBlock();
+  },
+  /**
+   * mrcOnModuleCurrent is called for each GetPythonEnumValueBlock when the module becomes the
+   * current module. The enum may have been added or removed by installing or removing a library.
+   */
+  mrcOnModuleCurrent: function(this: GetPythonEnumValueBlock, _editor: Editor): void {
+    replaceNonEditableTextField(
+        this, FIELD_ENUM_VALUE, getEnumData(this.mrcEnumType)?.enumValues,
+        () => createFieldDropdown(PythonEnumValues[this.mrcEnumType]));
     this.checkBlock();
   },
   checkBlock: function(this: GetPythonEnumValueBlock): void {
