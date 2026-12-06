@@ -50,6 +50,8 @@
   "DOWNLOAD_CURRENT_PROJECT": "Télécharger le projet actuel",
   "UPLOAD_FILE_NOT_BLOCKS": "{{filename}} n'est pas un fichier de blocs.",
   "UPLOAD_FAILED": "Échec de l'envoi du projet.",
+  "FAILED_TO_OPEN_PROJECT": "Impossible d'ouvrir le projet.",
+  "PROJECT_TOO_NEW": "Le projet '{{projectName}}' a été enregistré avec une version plus récente de Blocks ({{projectVersion}}) et ne peut pas être ouvert avec cette version ({{appVersion}}).\nMettez Blocks à jour pour l'ouvrir.",
   "PROJECT_NAME_CONFLICT": "Conflit de nom de projet",
   "PROJECT_NAME_EXISTS": "Un projet nommé '{{projectName}}' existe déjà. Veuillez choisir un nom différent.",
   "UPLOAD_SUCCESS": "Projet envoyé avec succès sous le nom '{{projectName}}'.",

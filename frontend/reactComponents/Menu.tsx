@@ -23,6 +23,7 @@ import {
 } from '@ant-design/icons';
 import FileManageModal from './FileManageModal';
 import ProjectManageModal from './ProjectManageModal';
+import { getProjectErrorMessage } from './project_error_message';
 import AboutDialog from './AboutModal';
 import SamplesModal from './SamplesModal';
 import VersionsModal from './VersionsModal';
@@ -167,8 +168,15 @@ export function Component(props: MenuProps): React.JSX.Element {
         projectNameToFetch = projectNames[0];
       }
       if (projectNameToFetch) {
-        const project = await storageProject.fetchProject(props.storage, projectNameToFetch);
-        props.setCurrentProject(project);
+        try {
+          const project = await storageProject.fetchProject(props.storage, projectNameToFetch);
+          props.setCurrentProject(project);
+        } catch (e) {
+          // For example, the project is from a newer version of Blocks. Let the user pick another.
+          console.error('Failed to open the most recent project:', e);
+          props.setAlertErrorMessage(getProjectErrorMessage(t, e, 'FAILED_TO_OPEN_PROJECT'));
+          setProjectModalOpen(true);
+        }
       }
     }
   };

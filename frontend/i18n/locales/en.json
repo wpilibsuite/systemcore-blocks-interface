@@ -49,6 +49,8 @@
   "DOWNLOAD_CURRENT_PROJECT": "Download Current Project",
   "UPLOAD_FILE_NOT_BLOCKS": "{{filename}} is not a blocks file.",
   "UPLOAD_FAILED": "Failed to upload project.",
+  "FAILED_TO_OPEN_PROJECT": "Failed to open the project.",
+  "PROJECT_TOO_NEW": "The project '{{projectName}}' was saved by a newer version of Blocks ({{projectVersion}}) and can't be opened by this version ({{appVersion}}).\nUpdate Blocks to open it.",
   "PROJECT_NAME_CONFLICT": "Project Name Conflict",
   "PROJECT_NAME_EXISTS": "A project named '{{projectName}}' already exists. Please choose a different name.",
   "UPLOAD_SUCCESS": "Project uploaded successfully as '{{projectName}}'.",

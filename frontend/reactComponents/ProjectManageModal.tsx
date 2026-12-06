@@ -11,6 +11,7 @@ import * as commonStorage from '../storage/common_storage';
 import * as storageNames from '../storage/names';
 import * as storageProject from '../storage/project';
 import ProjectNameComponent from './ProjectNameComponent';
+import { getProjectErrorMessage } from './project_error_message';
 import ManageTable from './ManageTable';
 import UploadConflictDialog from './UploadConflictDialog';
 import { useCreateVersionPrompt } from './CreateVersionPrompt';
@@ -68,6 +69,24 @@ export default function ProjectManageModal(props: ProjectManageModalProps): Reac
   const [conflictUploadedFiles, setConflictUploadedFiles] = React.useState<{[fileName: string]: string}>({});
   const [conflictPreferredName, setConflictPreferredName] = React.useState('');
 
+  /**
+   * Makes the project the current project, and dismisses the error alert, which could be about a
+   * project that couldn't be opened.
+   */
+  const openProject = (project: storageProject.Project): void => {
+    props.setAlertErrorMessage('');
+    props.setCurrentProject(project);
+  };
+
+  /**
+   * Closes the modal without opening a project, and dismisses the error alert, which could be
+   * about a project that couldn't be opened.
+   */
+  const handleCancel = (): void => {
+    props.setAlertErrorMessage('');
+    props.onCancel();
+  };
+
   /** Loads project names from storage and sorts them alphabetically. */
   const loadProjectNames = async (storage: commonStorage.Storage): Promise<void> => {
     const projectNames = await storageProject.listProjectNames(storage);
@@ -84,9 +103,14 @@ export default function ProjectManageModal(props: ProjectManageModalProps): Reac
 
     if (projectNames.length > 0 && props.noProjects) {
       // Set the first project as the current project
-      const project = await storageProject.fetchProject(storage, projectNames[0]);
-      props.setCurrentProject(project);
-      props.onCancel(); // Close the modal after selecting
+      try {
+        const project = await storageProject.fetchProject(storage, projectNames[0]);
+        openProject(project);
+        props.onCancel(); // Close the modal after selecting
+      } catch (e) {
+        console.error('Failed to open project:', e);
+        props.setAlertErrorMessage(getProjectErrorMessage(t, e, 'FAILED_TO_OPEN_PROJECT'));
+      }
     }
   };
 
@@ -167,11 +191,16 @@ export default function ProjectManageModal(props: ProjectManageModalProps): Reac
 
     let projectToSelect: storageProject.Project | null = null;
     if (props.currentProject && props.currentProject.projectName === projectToDelete.name) {
-      // Find another project to set as current
+      // Find another project to set as current, skipping any that can't be opened (for example,
+      // because they are from a newer version of Blocks).
       for (const projectName of allProjectNames) {
         if (projectName !== projectToDelete.name) {
-          projectToSelect = await storageProject.fetchProject(props.storage, projectName);
-          break;
+          try {
+            projectToSelect = await storageProject.fetchProject(props.storage, projectName);
+            break;
+          } catch (e) {
+            console.error(`Failed to open project ${projectName}:`, e);
+          }
         }
       }
     }
@@ -194,8 +223,15 @@ export default function ProjectManageModal(props: ProjectManageModalProps): Reac
       return;
     }
 
-    const project = await storageProject.fetchProject(props.storage, projectRecord.name);
-    props.setCurrentProject(project);
+    let project: storageProject.Project;
+    try {
+      project = await storageProject.fetchProject(props.storage, projectRecord.name);
+    } catch (e) {
+      console.error('Failed to open project:', e);
+      props.setAlertErrorMessage(getProjectErrorMessage(t, e, 'FAILED_TO_OPEN_PROJECT'));
+      return;
+    }
+    openProject(project);
     props.onCancel();
   };
 
@@ -288,10 +324,10 @@ export default function ProjectManageModal(props: ProjectManageModalProps): Reac
           // Parse and validate the uploaded files upfront.
           let uploadedFiles: {[fileName: string]: string};
           try {
-            uploadedFiles = await storageProject.getUploadedFiles(dataUrl);
+            uploadedFiles = await storageProject.getUploadedFiles(dataUrl, preferredName);
           } catch (error) {
             console.error('Error parsing uploaded file:', error);
-            props.setAlertErrorMessage(t('UPLOAD_FAILED'));
+            props.setAlertErrorMessage(getProjectErrorMessage(t, error, 'UPLOAD_FAILED'));
             return;
           }
 
@@ -327,7 +363,7 @@ export default function ProjectManageModal(props: ProjectManageModalProps): Reac
             await storageProject.uploadProjectFiles(props.storage, name, uploadedFiles);
             await loadProjectNames(props.storage);
             const project = await storageProject.fetchProject(props.storage, name);
-            props.setCurrentProject(project);
+            openProject(project);
             messageApi.success(t('UPLOAD_SUCCESS', { projectName: name }));
             props.onCancel();
           };
@@ -384,7 +420,7 @@ export default function ProjectManageModal(props: ProjectManageModalProps): Reac
     setConflictOpen(false);
     await loadProjectNames(props.storage);
     const project = await storageProject.fetchProject(props.storage, projectName);
-    props.setCurrentProject(project);
+    openProject(project);
     messageApi.success(t('UPLOAD_SUCCESS', { projectName }));
     props.onCancel();
   };
@@ -469,7 +505,7 @@ export default function ProjectManageModal(props: ProjectManageModalProps): Reac
       <Antd.Modal
         title={t('PROJECT_MANAGEMENT')}
         open={props.isOpen}
-        onCancel={props.onCancel}
+        onCancel={handleCancel}
         footer={null}
         width={MODAL_WIDTH}
       >

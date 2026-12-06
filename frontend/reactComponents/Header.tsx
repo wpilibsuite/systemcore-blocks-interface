@@ -319,6 +319,7 @@ export default function Header(props: HeaderProps): React.JSX.Element {
         type="error"
         title={props.alertErrorMessage}
         closable={{ closeIcon: true, onClose: handleClearError }}
+        style={{ whiteSpace: 'pre-line' }}
       />
     );
   };

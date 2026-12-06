@@ -25,9 +25,36 @@ declare const __APP_VERSION__: string;
 
 export const CURRENT_VERSION: string = __APP_VERSION__;
 
+/**
+ * Thrown when a project was saved by a newer major.minor version of Blocks than this one. Its
+ * files may use blocks or formats this version doesn't know, so it isn't loaded.
+ */
+export class ProjectTooNewError extends Error {
+  constructor(readonly projectName: string, readonly projectVersion: string) {
+    super(`The project ${projectName} was saved by Blocks ${projectVersion}, which is newer than ` +
+        `this version (${CURRENT_VERSION}).`);
+    this.name = 'ProjectTooNewError';
+  }
+}
+
+/**
+ * Throws a ProjectTooNewError if the given project version has a newer major.minor than this
+ * version of Blocks. A newer patch version is fine, since patch versions don't change the format.
+ */
+export function checkProjectVersionIsNotTooNew(projectName: string, projectVersion: string): void {
+  // ~X.Y.Z is every version with the same major.minor as this one, so gtr is true only if the
+  // project's major.minor is newer.
+  if (semver.gtr(projectVersion, `~${CURRENT_VERSION}`)) {
+    throw new ProjectTooNewError(projectName, projectVersion);
+  }
+}
+
 export async function upgradeProjectIfNecessary(
     storage: commonStorage.Storage, projectName: string): Promise<void> {
   const projectInfo = await storageProject.fetchProjectInfo(storage, projectName);
+
+  // Don't load (or change) a project saved by a newer version of Blocks.
+  checkProjectVersionIsNotTooNew(projectName, projectInfo.version);
 
   // If only the patch version changed (same major.minor), no migration needed.
   const sameMajorMinor =
