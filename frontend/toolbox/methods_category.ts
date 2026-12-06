@@ -98,6 +98,11 @@ class MethodsCategory {
     // Mechanism, its when_ methods are called from opmode_periodic; in an OpMode, from periodic.
     contents.push(createWhenBlock());
 
+    // The steps block is allowed in the Robot, Mechanism, and OpMode modules, but only once.
+    if (!editor.isStepsInWorkspace()) {
+      contents.push(createStepsBlock());
+    }
+
     switch (editor.getModuleType()) {
       case storageModule.ModuleType.ROBOT:
         // Add the methods for a Robot.
@@ -114,10 +119,6 @@ class MethodsCategory {
             MECHANISM_METHOD_NAMES_OVERRIDEABLE, methodNamesAlreadyOverridden, contents);
         break;
       case storageModule.ModuleType.OPMODE:
-        const hasSteps = editor.isStepsInWorkspace();
-        if (!hasSteps) {
-          contents.push(createStepsBlock());
-        }
         // Add the methods for an OpMode.
         this.addBaseClassBlocksForCurrentModule(
             workspace, Blockly.Msg['MORE_OPMODE_METHODS_LABEL'], CLASS_NAME_OPMODE,

@@ -21,6 +21,12 @@ export const BLOCK_NAME = 'mrc_steps';
 
 export const STEPS_METHOD_NAME = '_steps';
 
+/**
+ * The attribute that records whether the steps have been initialized. Robots and mechanisms
+ * are not recreated for each opmode, so their opmode_start sets it to False to restart the steps.
+ */
+export const STEPS_INITIALIZED_ATTRIBUTE = '_initialized_steps';
+
 const INPUT_CONDITION_PREFIX = 'CONDITION_';
 const INPUT_STATEMENT_PREFIX = 'STATEMENT_';
 
@@ -242,9 +248,9 @@ export const pythonFromBlock = function (
   generator: ExtendedPythonGenerator,
 ) {
   let code = 'def ' + STEPS_METHOD_NAME + '(self):\n';
-  code += generator.INDENT + 'if not hasattr(self, \'_initialized_steps\'):\n';
+  code += generator.INDENT + 'if not getattr(self, \'' + STEPS_INITIALIZED_ATTRIBUTE + '\', False):\n';
   code += generator.INDENT.repeat(2) + 'self._current_step = \'' + block.mrcStepNames[0] + '\'\n';
-  code += generator.INDENT.repeat(2) + 'self._initialized_steps = True\n\n';
+  code += generator.INDENT.repeat(2) + 'self.' + STEPS_INITIALIZED_ATTRIBUTE + ' = True\n\n';
   code += generator.INDENT + 'if self._current_step == None:\n';
   code += generator.INDENT.repeat(2) + 'return\n';
 
