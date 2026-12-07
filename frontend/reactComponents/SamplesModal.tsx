@@ -22,6 +22,7 @@ import * as storageProject from '../storage/project';
 import * as samplesRegistry from '../samples/samples_registry';
 import ProjectNameComponent from './ProjectNameComponent';
 import ReadOnlyBlocklyPreview from './ReadOnlyBlocklyPreview';
+import { getProjectErrorMessage } from './project_error_message';
 
 /** Props for the SamplesModal component. */
 interface SamplesModalProps {
@@ -168,7 +169,7 @@ export default function SamplesModal(props: SamplesModalProps): React.JSX.Elemen
       props.onClose();
     } catch (e) {
       console.error('Failed to create project from sample:', e);
-      props.setAlertErrorMessage(t('SAMPLES.FAILED_TO_CREATE_FROM_SAMPLE'));
+      props.setAlertErrorMessage(getProjectErrorMessage(t, e, 'SAMPLES.FAILED_TO_CREATE_FROM_SAMPLE'));
     } finally {
       setCreating(false);
     }

@@ -14,8 +14,8 @@ import * as componentBlock from '../blocks/mrc_component';
 import * as fieldGamepads from '../fields/field_gamepads';
 import * as gamepadAnalogBlock from '../blocks/mrc_gamepad_analog';
 import * as gamepadBooleanBlock from '../blocks/mrc_gamepad_boolean';
-import * as gamepadBooleanEventBlock from '../blocks/mrc_gamepad_boolean_event';
 import * as mechanismBlock from '../blocks/mrc_mechanism';
+import * as mechanismComponentHolderBlock from '../blocks/mrc_mechanism_component_holder';
 import * as opModeDetailsBlock from '../blocks/mrc_opmode_details';
 import * as portBlock from '../blocks/mrc_port';
 import * as storageModule from './module';
@@ -29,9 +29,36 @@ declare const __APP_VERSION__: string;
 
 export const CURRENT_VERSION: string = __APP_VERSION__;
 
+/**
+ * Thrown when a project was saved by a newer major.minor version of Blocks than this one. Its
+ * files may use blocks or formats this version doesn't know, so it isn't loaded.
+ */
+export class ProjectTooNewError extends Error {
+  constructor(readonly projectName: string, readonly projectVersion: string) {
+    super(`The project ${projectName} was saved by Blocks ${projectVersion}, which is newer than ` +
+        `this version (${CURRENT_VERSION}).`);
+    this.name = 'ProjectTooNewError';
+  }
+}
+
+/**
+ * Throws a ProjectTooNewError if the given project version has a newer major.minor than this
+ * version of Blocks. A newer patch version is fine, since patch versions don't change the format.
+ */
+export function checkProjectVersionIsNotTooNew(projectName: string, projectVersion: string): void {
+  // ~X.Y.Z is every version with the same major.minor as this one, so gtr is true only if the
+  // project's major.minor is newer.
+  if (semver.gtr(projectVersion, `~${CURRENT_VERSION}`)) {
+    throw new ProjectTooNewError(projectName, projectVersion);
+  }
+}
+
 export async function upgradeProjectIfNecessary(
     storage: commonStorage.Storage, projectName: string): Promise<void> {
   const projectInfo = await storageProject.fetchProjectInfo(storage, projectName);
+
+  // Don't load (or change) a project saved by a newer version of Blocks.
+  checkProjectVersionIsNotTooNew(projectName, projectInfo.version);
 
   // If only the patch version changed (same major.minor), no migration needed.
   const sameMajorMinor =
@@ -43,6 +70,16 @@ export async function upgradeProjectIfNecessary(
   }
 
   // Major or minor version changed — add migration functions here for future transitions.
+  if (semver.lt(projectInfo.version, '0.9.0')) {
+    // Events were removed in 0.9.0. This is done before the other upgrades because some of them
+    // load the blocks into a workspace, which fails if the blocks have mrc_event blocks or
+    // mrc_mechanism_component_holder blocks with an EVENTS input.
+    await upgradeBlocksFiles(
+        storage, projectName,
+        anyModuleType, upgradeTo_0_9_0,
+        noModuleTypes, noUpgrade);
+    projectInfo.gamepadConfig = upgradeGamepadConfigTo_0_9_0(projectInfo.gamepadConfig);
+  }
   if (semver.lt(projectInfo.version, '0.3.0')) {
     await upgradeBlocksFiles(
         storage, projectName,
@@ -76,14 +113,6 @@ export async function upgradeProjectIfNecessary(
         storage, projectName,
         isOpMode, upgradeTo_0_8_0,
         noModuleTypes, noUpgrade);
-  }
-
-  if (semver.lt(projectInfo.version, '0.9.0')) {
-    await upgradeBlocksFiles(
-        storage, projectName,
-        anyModuleType, upgradeTo_0_9_0,
-        noModuleTypes, noUpgrade);
-    projectInfo.gamepadConfig = upgradeGamepadConfigTo_0_9_0(projectInfo.gamepadConfig);
   }
 
   projectInfo.version = CURRENT_VERSION;
@@ -466,10 +495,16 @@ function upgradeTo_0_8_0(moduleContentText: string): string {
 }
 
 // Upgrade from before 0.9.0:
+// Events were removed. The events in the module content, the mrc_event blocks that defined them,
+// and the EVENTS input of mrc_mechanism_component_holder blocks are removed.
+// mrc_event_handler blocks and mrc_call_python_function blocks that fired events are kept, so that
+// the blocks in them aren't lost, but they are disabled and don't generate any code.
 // The buttons and axes of gamepad blocks are now saved as their indexes (the same for the same
 // physical position on every controller) instead of names like SOUTH_FACE.
 
-// The old names, in the order of their indexes.
+const OBSOLETE_EVENT_BLOCK_NAME = 'mrc_event';
+
+// The old gamepad names, in the order of their indexes.
 const OLD_GAMEPAD_BUTTON_NAMES = [
   'SOUTH_FACE', 'EAST_FACE', 'WEST_FACE', 'NORTH_FACE', 'BACK', 'GUIDE', 'START',
   'LEFT_STICK', 'RIGHT_STICK', 'LEFT_BUMPER', 'RIGHT_BUMPER',
@@ -498,11 +533,27 @@ export function upgradeTo_0_9_0(moduleContentText: string): string {
   const parsedContent = JSON.parse(moduleContentText);
   let changed = false;
 
+  if ('events' in parsedContent) {
+    delete parsedContent.events;
+    changed = true;
+  }
+
+  // Remove mrc_event blocks that weren't in a mrc_mechanism_component_holder block.
+  const topLevelBlocks = storageModuleContent.getTopLevelBlocksJson(parsedContent.blocks);
+  const remainingTopLevelBlocks = topLevelBlocks.filter(
+      blockJson => blockJson.type !== OBSOLETE_EVENT_BLOCK_NAME);
+  if (remainingTopLevelBlocks.length !== topLevelBlocks.length) {
+    parsedContent.blocks.blocks.blocks = remainingTopLevelBlocks;
+    changed = true;
+  }
+
   // Update the blocks.
   const visitBlockJson = (blockJson: {[key: string]: any}): void => {
     switch (blockJson.type) {
+      case mechanismComponentHolderBlock.BLOCK_NAME:
+        changed = mechanismComponentHolderBlock.upgradeBlockJsonTo_0_9_0(blockJson) || changed;
+        break;
       case gamepadBooleanBlock.BLOCK_NAME:
-      case gamepadBooleanEventBlock.BLOCK_NAME:
         changed = upgradeGamepadField(
             blockJson, fieldGamepads.BUTTON_FIELD_NAME, OLD_GAMEPAD_BUTTON_NAMES) || changed;
         break;

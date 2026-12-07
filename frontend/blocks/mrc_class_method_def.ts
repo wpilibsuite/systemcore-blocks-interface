@@ -605,11 +605,20 @@ function createClassMethodDefBlock(functionData: FunctionData): toolboxItems.Blo
 
 function createButton(
     workspace: Blockly.WorkspaceSvg, methodName: string): toolboxItems.Button {
+  return createAlreadyOnWorkspaceButton(workspace, methodName, BUTTON_CALLBACK_KEY);
+}
+
+/**
+ * Returns a toolbox button, styled like a method definition block, for a block that is already
+ * on the workspace. The callback for callbackKey should scroll the workspace to that block; the
+ * button text it gets is the given text surrounded by non-breakable spaces, which trim removes.
+ */
+export function createAlreadyOnWorkspaceButton(
+    workspace: Blockly.WorkspaceSvg, text: string, callbackKey: string): toolboxItems.Button {
   // Use non-breakable spaces so it looks more like an class method def block.
   const spaces = '\u00A0\u00A0';
-  const text = spaces + methodName + spaces;
   const style = BUTTON_STYLE_PREFIX + workspace.getTheme().name;
-  return new toolboxItems.Button(text, BUTTON_CALLBACK_KEY, style);
+  return new toolboxItems.Button(spaces + text + spaces, callbackKey, style);
 }
 
 // Misc

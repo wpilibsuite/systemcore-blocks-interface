@@ -138,12 +138,10 @@ describe('upgradeTo_0_9_0', () => {
         fields: { GAMEPAD_PORT: '0', GAMEPAD_BUTTON: 'LEFT_BUMPER', GAMEPAD_ACTION: 'IS_DOWN' },
       },
       { type: 'mrc_gamepad_analog', fields: { GAMEPAD_PORT: '0', GAMEPAD_AXIS: 'RIGHT_TRIGGER' } },
-      { type: 'mrc_gamepad_boolean_event', fields: { GAMEPAD_BUTTON: 'MISC6' } },
     ])));
     const blocks = upgraded.blocks.blocks.blocks;
     expect(blocks[0].fields.GAMEPAD_BUTTON).toBe('9');
     expect(blocks[1].fields.GAMEPAD_AXIS).toBe('5');
-    expect(blocks[2].fields.GAMEPAD_BUTTON).toBe('25');
   });
 
   test('leaves generic HID button numbers and other blocks alone', () => {

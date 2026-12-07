@@ -15,11 +15,21 @@ import { renameSteps as updateJumpToStepBlocks, BLOCK_NAME as MRC_JUMP_TO_STEP }
 import * as stepContainer from './mrc_step_container'
 import { findConnectedBlocksOfType } from './utils/find_connected_blocks';
 import { createBooleanShadowValue } from './utils/value';
+import { scrollToBlock } from './utils/scroll_to_block';
+import { createAlreadyOnWorkspaceButton } from './mrc_class_method_def';
 import * as toolboxItems from '../toolbox/items';
 
 export const BLOCK_NAME = 'mrc_steps';
 
 export const STEPS_METHOD_NAME = '_steps';
+
+const BUTTON_CALLBACK_KEY = 'STEPS_ALREADY_ON_WORKSPACE';
+
+/**
+ * The attribute that records whether the steps have been initialized. Robots and mechanisms
+ * are not recreated for each opmode, so their opmode_start sets it to False to restart the steps.
+ */
+export const STEPS_INITIALIZED_ATTRIBUTE = '_initialized_steps';
 
 const INPUT_CONDITION_PREFIX = 'CONDITION_';
 const INPUT_STATEMENT_PREFIX = 'STATEMENT_';
@@ -242,9 +252,9 @@ export const pythonFromBlock = function (
   generator: ExtendedPythonGenerator,
 ) {
   let code = 'def ' + STEPS_METHOD_NAME + '(self):\n';
-  code += generator.INDENT + 'if not hasattr(self, \'_initialized_steps\'):\n';
+  code += generator.INDENT + 'if not getattr(self, \'' + STEPS_INITIALIZED_ATTRIBUTE + '\', False):\n';
   code += generator.INDENT.repeat(2) + 'self._current_step = \'' + block.mrcStepNames[0] + '\'\n';
-  code += generator.INDENT.repeat(2) + 'self._initialized_steps = True\n\n';
+  code += generator.INDENT.repeat(2) + 'self.' + STEPS_INITIALIZED_ATTRIBUTE + ' = True\n\n';
   code += generator.INDENT + 'if self._current_step == None:\n';
   code += generator.INDENT.repeat(2) + 'return\n';
 
@@ -270,7 +280,28 @@ export const pythonFromBlock = function (
   return ''
 }
 
-export function createStepsBlock(): toolboxItems.Block {
+/**
+ * Returns the block for defining steps, or, if a steps block is already in the workspace, a
+ * button that scrolls the workspace to it.
+ */
+export function getStepsBlockOrButton(workspace: Blockly.WorkspaceSvg): toolboxItems.ContentsType {
+  if (isStepsInWorkspace(workspace)) {
+    return createAlreadyOnWorkspaceButton(workspace, Blockly.Msg.STEPS, BUTTON_CALLBACK_KEY);
+  }
+  return createStepsBlock();
+}
+
+export function registerToolboxButton(workspace: Blockly.WorkspaceSvg) {
+  workspace.registerButtonCallback(BUTTON_CALLBACK_KEY, function (button) {
+    const targetWorkspace = button.getTargetWorkspace();
+    const block = targetWorkspace.getBlocksByType(BLOCK_NAME)[0];
+    if (block) {
+      scrollToBlock(targetWorkspace, block);
+    }
+  });
+}
+
+function createStepsBlock(): toolboxItems.Block {
   const extraState: StepsExtraState = {
     stepNames: ['0'],
   };
