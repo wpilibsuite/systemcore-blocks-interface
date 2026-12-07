@@ -6,7 +6,7 @@ import en from '../frontend/i18n/locales/en.json';
 import { customTokens } from '../frontend/blocks/tokens';
 import { extendedPythonGenerator } from '../frontend/editor/extended_python_generator';
 import * as Gamepad from '../frontend/fields/field_gamepads';
-import { upgradeGamepadConfigTo_0_9_0 } from '../frontend/storage/upgrade_project';
+import { upgradeGamepadConfigTo_0_10_0 } from '../frontend/storage/upgrade_project';
 import { GAMEPAD_TYPE_NONE, GamepadTypeUtils } from '../frontend/types/GamepadType';
 import * as GamepadAnalog from '../frontend/blocks/mrc_gamepad_analog';
 import * as GamepadBoolean from '../frontend/blocks/mrc_gamepad_boolean';
@@ -169,9 +169,9 @@ describe('gamepad blocks in the editor', () => {
   });
 });
 
-describe('upgradeGamepadConfigTo_0_9_0', () => {
+describe('upgradeGamepadConfigTo_0_10_0', () => {
   test('an empty config, which used to mean the default config, becomes the default', () => {
-    expect(upgradeGamepadConfigTo_0_9_0({})).toEqual(GamepadTypeUtils.getDefaultGamepadConfig());
-    expect(upgradeGamepadConfigTo_0_9_0({ 3: 'XBOX Gamepad' })).toEqual({ 3: 'XBOX Gamepad' });
+    expect(upgradeGamepadConfigTo_0_10_0({})).toEqual(GamepadTypeUtils.getDefaultGamepadConfig());
+    expect(upgradeGamepadConfigTo_0_10_0({ 3: 'XBOX Gamepad' })).toEqual({ 3: 'XBOX Gamepad' });
   });
 });

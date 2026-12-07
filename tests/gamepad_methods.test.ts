@@ -7,7 +7,7 @@ import en from '../frontend/i18n/locales/en.json';
 import { customTokens } from '../frontend/blocks/tokens';
 import { GAMEPAD_TYPE_NONE, GamepadTypeUtils } from '../frontend/types/GamepadType';
 import * as FirstDsHids from '../frontend/types/hid_devices/first_ds_hids';
-import { upgradeTo_0_9_0 } from '../frontend/storage/upgrade_project';
+import { upgradeTo_0_10_0 } from '../frontend/storage/upgrade_project';
 
 type ClassData = { className: string, instanceMethods: { functionName: string }[] };
 
@@ -126,13 +126,13 @@ describe('gamepad translations', () => {
   });
 });
 
-describe('upgradeTo_0_9_0', () => {
+describe('upgradeTo_0_10_0', () => {
   const makeContent = (blocks: object[]) => JSON.stringify({
     blocks: { blocks: { blocks: blocks } },
   });
 
   test('replaces old button and axis names with indexes', () => {
-    const upgraded = JSON.parse(upgradeTo_0_9_0(makeContent([
+    const upgraded = JSON.parse(upgradeTo_0_10_0(makeContent([
       {
         type: 'mrc_gamepad_boolean',
         fields: { GAMEPAD_PORT: '0', GAMEPAD_BUTTON: 'LEFT_BUMPER', GAMEPAD_ACTION: 'IS_DOWN' },
@@ -152,6 +152,6 @@ describe('upgradeTo_0_9_0', () => {
       },
       { type: 'logic_boolean', fields: { BOOL: 'TRUE' } },
     ]);
-    expect(upgradeTo_0_9_0(text)).toBe(text);
+    expect(upgradeTo_0_10_0(text)).toBe(text);
   });
 });

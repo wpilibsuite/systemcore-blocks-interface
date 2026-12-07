@@ -78,7 +78,6 @@ export async function upgradeProjectIfNecessary(
         storage, projectName,
         anyModuleType, upgradeTo_0_9_0,
         noModuleTypes, noUpgrade);
-    projectInfo.gamepadConfig = upgradeGamepadConfigTo_0_9_0(projectInfo.gamepadConfig);
   }
   if (semver.lt(projectInfo.version, '0.3.0')) {
     await upgradeBlocksFiles(
@@ -113,6 +112,13 @@ export async function upgradeProjectIfNecessary(
         storage, projectName,
         isOpMode, upgradeTo_0_8_0,
         noModuleTypes, noUpgrade);
+  }
+  if (semver.lt(projectInfo.version, '0.10.0')) {
+    await upgradeBlocksFiles(
+        storage, projectName,
+        anyModuleType, upgradeTo_0_10_0,
+        noModuleTypes, noUpgrade);
+    projectInfo.gamepadConfig = upgradeGamepadConfigTo_0_10_0(projectInfo.gamepadConfig);
   }
 
   projectInfo.version = CURRENT_VERSION;
@@ -499,10 +505,44 @@ function upgradeTo_0_8_0(moduleContentText: string): string {
 // and the EVENTS input of mrc_mechanism_component_holder blocks are removed.
 // mrc_event_handler blocks and mrc_call_python_function blocks that fired events are kept, so that
 // the blocks in them aren't lost, but they are disabled and don't generate any code.
-// The buttons and axes of gamepad blocks are now saved as their indexes (the same for the same
-// physical position on every controller) instead of names like SOUTH_FACE.
 
 const OBSOLETE_EVENT_BLOCK_NAME = 'mrc_event';
+
+function upgradeTo_0_9_0(moduleContentText: string): string {
+  const parsedContent = JSON.parse(moduleContentText);
+  let changed = false;
+
+  if ('events' in parsedContent) {
+    delete parsedContent.events;
+    changed = true;
+  }
+
+  // Remove mrc_event blocks that weren't in a mrc_mechanism_component_holder block.
+  const topLevelBlocks = storageModuleContent.getTopLevelBlocksJson(parsedContent.blocks);
+  const remainingTopLevelBlocks = topLevelBlocks.filter(
+      blockJson => blockJson.type !== OBSOLETE_EVENT_BLOCK_NAME);
+  if (remainingTopLevelBlocks.length !== topLevelBlocks.length) {
+    parsedContent.blocks.blocks.blocks = remainingTopLevelBlocks;
+    changed = true;
+  }
+
+  // Update the blocks.
+  const visitBlockJson = (blockJson: {[key: string]: any}): void => {
+    if (blockJson.type === mechanismComponentHolderBlock.BLOCK_NAME) {
+      if (mechanismComponentHolderBlock.upgradeBlockJsonTo_0_9_0(blockJson)) {
+        changed = true;
+      }
+    }
+  };
+
+  storageModuleContent.visitAllBlockJson(parsedContent.blocks, visitBlockJson);
+
+  return changed ? JSON.stringify(parsedContent, null, 2) : moduleContentText;
+}
+
+// Upgrade from before 0.10.0:
+// The buttons and axes of gamepad blocks are now saved as their indexes (the same for the same
+// physical position on every controller) instead of names like SOUTH_FACE.
 
 // The old gamepad names, in the order of their indexes.
 const OLD_GAMEPAD_BUTTON_NAMES = [
@@ -529,30 +569,13 @@ function upgradeGamepadField(blockJson: any, fieldName: string, oldNames: string
   return true;
 }
 
-export function upgradeTo_0_9_0(moduleContentText: string): string {
+export function upgradeTo_0_10_0(moduleContentText: string): string {
   const parsedContent = JSON.parse(moduleContentText);
   let changed = false;
-
-  if ('events' in parsedContent) {
-    delete parsedContent.events;
-    changed = true;
-  }
-
-  // Remove mrc_event blocks that weren't in a mrc_mechanism_component_holder block.
-  const topLevelBlocks = storageModuleContent.getTopLevelBlocksJson(parsedContent.blocks);
-  const remainingTopLevelBlocks = topLevelBlocks.filter(
-      blockJson => blockJson.type !== OBSOLETE_EVENT_BLOCK_NAME);
-  if (remainingTopLevelBlocks.length !== topLevelBlocks.length) {
-    parsedContent.blocks.blocks.blocks = remainingTopLevelBlocks;
-    changed = true;
-  }
 
   // Update the blocks.
   const visitBlockJson = (blockJson: {[key: string]: any}): void => {
     switch (blockJson.type) {
-      case mechanismComponentHolderBlock.BLOCK_NAME:
-        changed = mechanismComponentHolderBlock.upgradeBlockJsonTo_0_9_0(blockJson) || changed;
-        break;
       case gamepadBooleanBlock.BLOCK_NAME:
         changed = upgradeGamepadField(
             blockJson, fieldGamepads.BUTTON_FIELD_NAME, OLD_GAMEPAD_BUTTON_NAMES) || changed;
@@ -570,11 +593,11 @@ export function upgradeTo_0_9_0(moduleContentText: string): string {
 }
 
 /**
- * Before 0.9.0, the editor used the default gamepad config when the saved config was empty. Now an
+ * Before 0.10.0, the editor used the default gamepad config when the saved config was empty. Now an
  * empty config means that there are no controllers, so an empty config is replaced with the
  * default to keep the controllers the project had.
  */
-export function upgradeGamepadConfigTo_0_9_0(
+export function upgradeGamepadConfigTo_0_10_0(
     gamepadConfig: storageProject.GamepadConfig): storageProject.GamepadConfig {
   return Object.keys(gamepadConfig).length === 0
       ? GamepadTypeUtils.getDefaultGamepadConfig()
