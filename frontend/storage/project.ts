@@ -310,6 +310,21 @@ export async function uploadProjectFiles(
 }
 
 /**
+ * Replaces a project's files with the given map of fileName → content. Modules that aren't in the
+ * map are deleted; the project info file is only changed if it is in the map. Versions are kept.
+ */
+export async function replaceProjectFiles(
+    storage: commonStorage.Storage, projectName: string,
+    files: {[fileName: string]: string}): Promise<void> {
+  for (const fileName of await listProjectFileNames(storage, projectName)) {
+    if (storageNames.isValidModuleFileName(fileName) && !(fileName in files)) {
+      await storage.delete(storageNames.makeFilePath(projectName, fileName));
+    }
+  }
+  await uploadProjectFiles(storage, projectName, files);
+}
+
+/**
  * Deletes a project.
  * @param storage The storage interface to use for deleting the project.
  * @param projectName The name of the project to delete.
