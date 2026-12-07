@@ -544,7 +544,10 @@
       "RELEASED": "Released",
       "EVENT_PRESSED": "On Pressed",
       "EVENT_RELEASED": "On Released",
-      "EVENT_CHANGED": "On Changed"
+      "EVENT_CHANGED": "On Changed",
+      "PORT_HAS_NO_CONTROLLER": "There is no controller on gamepad port {{port}}, so this block does nothing. Use Configure Gamepads to add one.",
+      "PORT_HAS_NO_RUMBLE": "The controller on gamepad port {{port}} has no rumble motors, so this block does nothing.",
+      "PORT_HAS_NO_LEDS": "The controller on gamepad port {{port}} has no LEDs, so this block does nothing."
     },
     "TOOLTIP":{
       "GAMEPAD_SET_LEDS": "Sets the color of the LEDs on the gamepad. Gamepads with only one LED color use the brightest of red, green, and blue.",

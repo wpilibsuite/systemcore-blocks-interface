@@ -23,6 +23,46 @@ let currentGamepadConfig: storageProject.GamepadConfig = GamepadTypeUtils.getDef
  */
 export function updateGamepadConfig(config: storageProject.GamepadConfig): void {
     currentGamepadConfig = config;
+
+    // Let the gamepad blocks in every workspace update their warnings.
+    for (const workspace of Blockly.common.getAllWorkspaces()) {
+        for (const block of workspace.getAllBlocks(false)) {
+            if (MRC_ON_GAMEPAD_CONFIG_CHANGE in block &&
+                typeof block[MRC_ON_GAMEPAD_CONFIG_CHANGE] === 'function') {
+                block[MRC_ON_GAMEPAD_CONFIG_CHANGE]();
+            }
+        }
+    }
+}
+
+/** The method that gamepad blocks have to update themselves when the gamepad config changes. */
+const MRC_ON_GAMEPAD_CONFIG_CHANGE = 'mrcOnGamepadConfigChange';
+
+/** Returns whether the given value of a port field is a gamepad port. */
+function isGamepadPort(value: string): boolean {
+    const port = Number(value);
+    return value !== '' && Number.isInteger(port) &&
+        port >= MIN_GAMEPAD_PORT && port <= MAX_GAMEPAD_PORT;
+}
+
+/**
+ * Returns the warning for a gamepad block whose port field has the given value, or null if the
+ * port has a controller that has the given output (if one is given). The robot only creates the
+ * controllers in the gamepad config, so a block on any other port does nothing.
+ */
+export function getPortWarning(portValue: string, output?: GamepadOutput): string | null {
+    if (!isGamepadPort(portValue)) {
+        return null; // The port field shows '---' because there are no ports to choose.
+    }
+    const gamepadType = GamepadTypeUtils.getGamepad(Number(portValue), currentGamepadConfig);
+    let messageName: string | null = null;
+    if (gamepadType === GAMEPAD_TYPE_NONE) {
+        messageName = 'GAMEPAD_PORT_HAS_NO_CONTROLLER';
+    } else if (output !== undefined && !supportsOutput(gamepadType, output)) {
+        messageName = output === GamepadOutput.RUMBLE
+            ? 'GAMEPAD_PORT_HAS_NO_RUMBLE' : 'GAMEPAD_PORT_HAS_NO_LEDS';
+    }
+    return messageName ? Blockly.Msg[messageName].replace('{{port}}', portValue) : null;
 }
 
 export const PORT_FIELD_NAME = 'GAMEPAD_PORT';
@@ -52,6 +92,28 @@ const EVENT_CONFIG = new Map([
 ]);
 
 
+/**
+ * Returns the methods that a gamepad block needs to keep its warning (see getPortWarning) and the
+ * options of its fields up to date. output is the output that the block uses, if any.
+ */
+export function makeGamepadBlockMethods(output?: GamepadOutput) {
+    const updateWarning = function(this: Blockly.Block): void {
+        this.setWarningText(getPortWarning(this.getFieldValue(PORT_FIELD_NAME) ?? '', output));
+    };
+    return {
+        mrcOnLoad: updateWarning,
+        mrcOnCreate: updateWarning,
+        mrcOnChange: updateWarning,
+        [MRC_ON_GAMEPAD_CONFIG_CHANGE]: function(this: Blockly.Block): void {
+            // Setting the port to itself updates the options of the button, axis, or rumble field
+            // for the new config.
+            const portField = this.getField(PORT_FIELD_NAME);
+            portField?.setValue(portField.getValue());
+            updateWarning.call(this);
+        },
+    };
+}
+
 export function createTitleField(): Blockly.Field {
     return new Blockly.FieldLabel(Blockly.Msg['GAMEPAD']);   
 }
@@ -72,11 +134,26 @@ function supportsOutput(gamepadType: GamepadType, output: GamepadOutput): boolea
 }
 
 /**
+ * A dropdown of gamepad ports that keeps a port that isn't one of its options (because it has no
+ * controller, or its controller doesn't have the block's output), so that a block whose port's
+ * controller was removed keeps its port and shows a warning (see getPortWarning), instead of
+ * silently switching to another port when it is loaded.
+ */
+class FieldGamepadPortDropdown extends FieldDropdownWithBorderRect {
+    protected override doClassValidation_(newValue?: string): string | null {
+        return newValue !== undefined && isGamepadPort(newValue)
+            ? newValue : super.doClassValidation_(newValue);
+    }
+}
+
+/**
  * Creates a dropdown of the ports that have gamepads configured. If output is given, only the
- * ports whose gamepad type supports that output are shown.
+ * ports whose gamepad type supports that output are shown. The port of the block is also shown if
+ * it isn't one of those.
  */
 export function createPortField(output?: GamepadOutput): Blockly.FieldDropdown {
-    return new FieldDropdownWithBorderRect(function(this: Blockly.FieldDropdown): Blockly.MenuOption[] {
+    return new FieldGamepadPortDropdown(function(
+        this: Blockly.FieldDropdown): Blockly.MenuOption[] {
         const options: Blockly.MenuOption[] = [];
 
         // Only show ports that have gamepads configured (not NONE)
@@ -89,6 +166,14 @@ export function createPortField(output?: GamepadOutput): Blockly.FieldDropdown {
                 const portStr = port.toString();
                 options.push([portStr, portStr]);
             }
+        }
+
+        // Keep the block's port, so that it is shown, even if it isn't configured.
+        const currentValue = this.getValue();
+        if (currentValue && isGamepadPort(currentValue) &&
+            !options.some((option) => option[1] === currentValue)) {
+            options.push([currentValue, currentValue]);
+            options.sort((a, b) => Number(a[1]) - Number(b[1]));
         }
 
         // If no ports have gamepads, show disabled placeholder
@@ -118,6 +203,18 @@ interface DependencyData {
    * value of the parent field.
    */
   derivedOptions?: Blockly.MenuOption[];
+}
+
+/** The value and text of the only option of a dropdown that has nothing to choose. */
+const NO_OPTIONS = '---';
+
+/**
+ * Returns whether the child field has only the NO_OPTIONS placeholder. (dependencyData is
+ * undefined while the field's superclass constructor sets its first value.)
+ */
+function hasNoOptions(dependencyData: DependencyData | undefined): boolean {
+  const options = dependencyData?.derivedOptions;
+  return options !== undefined && options.length === 1 && options[0][1] === NO_OPTIONS;
 }
 
 /**
@@ -204,6 +301,15 @@ export class FieldGamepadButtonDropdown extends FieldDropdownWithBorderRect {
   }
 
   /**
+   * Accepts any value while the port has no options (see updateOptionsBasedOnNewValue), so that
+   * the saved value of a block whose port has no controller is kept.
+   */
+  protected override doClassValidation_(newValue?: string): string | null {
+    return newValue !== undefined && hasNoOptions(this.dependencyData)
+        ? newValue : super.doClassValidation_(newValue);
+  }
+
+  /**
    * Attach this field to a block.
    *
    * @param block The block containing this field.
@@ -283,16 +389,18 @@ export class FieldGamepadButtonDropdown extends FieldDropdownWithBorderRect {
       }
     }
 
-    // If no options available, use placeholder
-    if (newChildOptions.length === 0) {
-      newChildOptions = [['---', '---']];
+    // If no options are available (because the port has no controller), use a placeholder, and
+    // keep the child field's value so that it is still there when a controller is configured.
+    const hasNoOptions = newChildOptions.length === 0;
+    if (hasNoOptions) {
+      newChildOptions = [[NO_OPTIONS, NO_OPTIONS]];
     }
 
     // If the child field's value is still available in the new options, keep
     // it, otherwise change the field's value to the first available option.
     const newOptionsIncludeOldValue =
       newChildOptions.find((option) => option[1] == oldChildValue) != undefined;
-    const newChildValue = newOptionsIncludeOldValue
+    const newChildValue = (newOptionsIncludeOldValue || (hasNoOptions && oldChildValue))
       ? oldChildValue
       : newChildOptions[0][1];
 
@@ -421,6 +529,15 @@ export class FieldGamepadAxisDropdown extends FieldDropdownWithBorderRect {
   }
 
   /**
+   * Accepts any value while the port has no options (see updateOptionsBasedOnNewValue), so that
+   * the saved value of a block whose port has no controller is kept.
+   */
+  protected override doClassValidation_(newValue?: string): string | null {
+    return newValue !== undefined && hasNoOptions(this.dependencyData)
+        ? newValue : super.doClassValidation_(newValue);
+  }
+
+  /**
    * Attach this field to a block.
    *
    * @param block The block containing this field.
@@ -500,16 +617,18 @@ export class FieldGamepadAxisDropdown extends FieldDropdownWithBorderRect {
       }
     }
 
-    // If no options available, use placeholder
-    if (newChildOptions.length === 0) {
-      newChildOptions = [['---', '---']];
+    // If no options are available (because the port has no controller), use a placeholder, and
+    // keep the child field's value so that it is still there when a controller is configured.
+    const hasNoOptions = newChildOptions.length === 0;
+    if (hasNoOptions) {
+      newChildOptions = [[NO_OPTIONS, NO_OPTIONS]];
     }
 
     // If the child field's value is still available in the new options, keep
     // it, otherwise change the field's value to the first available option.
     const newOptionsIncludeOldValue =
       newChildOptions.find((option) => option[1] == oldChildValue) != undefined;
-    const newChildValue = newOptionsIncludeOldValue
+    const newChildValue = (newOptionsIncludeOldValue || (hasNoOptions && oldChildValue))
       ? oldChildValue
       : newChildOptions[0][1];
 
@@ -638,6 +757,15 @@ export class FieldGamepadRumbleDropdown extends FieldDropdownWithBorderRect {
   }
 
   /**
+   * Accepts any value while the port has no options (see updateOptionsBasedOnNewValue), so that
+   * the saved value of a block whose port has no controller is kept.
+   */
+  protected override doClassValidation_(newValue?: string): string | null {
+    return newValue !== undefined && hasNoOptions(this.dependencyData)
+        ? newValue : super.doClassValidation_(newValue);
+  }
+
+  /**
    * Attach this field to a block.
    *
    * @param block The block containing this field.
@@ -717,16 +845,18 @@ export class FieldGamepadRumbleDropdown extends FieldDropdownWithBorderRect {
       }
     }
 
-    // If no options available, use placeholder
-    if (newChildOptions.length === 0) {
-      newChildOptions = [['---', '---']];
+    // If no options are available (because the port has no controller), use a placeholder, and
+    // keep the child field's value so that it is still there when a controller is configured.
+    const hasNoOptions = newChildOptions.length === 0;
+    if (hasNoOptions) {
+      newChildOptions = [[NO_OPTIONS, NO_OPTIONS]];
     }
 
     // If the child field's value is still available in the new options, keep
     // it, otherwise change the field's value to the first available option.
     const newOptionsIncludeOldValue =
       newChildOptions.find((option) => option[1] == oldChildValue) != undefined;
-    const newChildValue = newOptionsIncludeOldValue
+    const newChildValue = (newOptionsIncludeOldValue || (hasNoOptions && oldChildValue))
       ? oldChildValue
       : newChildOptions[0][1];
 

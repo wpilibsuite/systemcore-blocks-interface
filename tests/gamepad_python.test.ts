@@ -1,10 +1,13 @@
 // Copyright (c) FIRST and other WPILib contributors.
 
-import { afterAll, describe, expect, test } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 import * as Blockly from 'blockly';
+import en from '../frontend/i18n/locales/en.json';
+import { customTokens } from '../frontend/blocks/tokens';
 import { extendedPythonGenerator } from '../frontend/editor/extended_python_generator';
 import * as Gamepad from '../frontend/fields/field_gamepads';
-import { GAMEPAD_TYPE_NONE } from '../frontend/types/GamepadType';
+import { upgradeGamepadConfigTo_0_9_0 } from '../frontend/storage/upgrade_project';
+import { GAMEPAD_TYPE_NONE, GamepadTypeUtils } from '../frontend/types/GamepadType';
 import * as GamepadAnalog from '../frontend/blocks/mrc_gamepad_analog';
 import * as GamepadBoolean from '../frontend/blocks/mrc_gamepad_boolean';
 import * as GamepadLeds from '../frontend/blocks/mrc_gamepad_leds';
@@ -17,8 +20,12 @@ function fakeBlock(fields: Record<string, string>): Blockly.Block {
 
 // The LEDs generator also reads its color input and provides a helper function, which need a real
 // workspace, so those are replaced. Everything else, including getGamepadType, is the real one.
+let colorGenerated = false;
 const ledsGenerator = Object.assign(Object.create(extendedPythonGenerator), {
-  valueToCode: () => 'COLOR',
+  valueToCode: () => {
+    colorGenerated = true;
+    return 'COLOR';
+  },
   provideFunction_: (name: string) => name,
 });
 
@@ -43,12 +50,12 @@ describe('gamepad python', () => {
     }
   });
 
-  test('an empty config is the default config, as in the editor', () => {
+  test('an empty config has no controllers', () => {
     extendedPythonGenerator.setGamepadConfig({});
     try {
-      expect(extendedPythonGenerator.getGamepadType(0)).toBe('Logitech F310');
-      expect(extendedPythonGenerator.getGamepadType(1)).toBe('Logitech F310');
-      expect(extendedPythonGenerator.getGamepadType(2)).toBe(GAMEPAD_TYPE_NONE);
+      for (let port = 0; port < 6; port++) {
+        expect(extendedPythonGenerator.getGamepadType(port)).toBe(GAMEPAD_TYPE_NONE);
+      }
     } finally {
       extendedPythonGenerator.setGamepadConfig(CONFIG);
     }
@@ -93,5 +100,78 @@ describe('gamepad python', () => {
     expect(boolean('0', '20')).toBe('False'); // XBOX controllers have no touchpad.
     expect(analog('0', '9')).toBe('0.0');
     expect(leds('0')).toMatch(/^# /); // XBOX controllers have no LEDs.
+  });
+
+  test('the LEDs block only generates its color if the controller has LEDs', () => {
+    colorGenerated = false;
+    leds('0');
+    expect(colorGenerated).toBe(false);
+    leds('1');
+    expect(colorGenerated).toBe(true);
+  });
+});
+
+describe('gamepad blocks in the editor', () => {
+  const savedMsg = { ...Blockly.Msg };
+  const PORT = Gamepad.PORT_FIELD_NAME;
+  const BUTTON = Gamepad.BUTTON_FIELD_NAME;
+
+  beforeAll(() => {
+    Object.assign(Blockly.Msg, customTokens((key) => key.split('.').reduce<any>(
+        (value, part) => value?.[part], en)));
+    GamepadBoolean.setup();
+  });
+  afterEach(() => Gamepad.updateGamepadConfig(GamepadTypeUtils.getDefaultGamepadConfig()));
+  afterAll(() => {
+    for (const key of Object.keys(Blockly.Msg)) {
+      delete Blockly.Msg[key];
+    }
+    Object.assign(Blockly.Msg, savedMsg);
+  });
+
+  test('getPortWarning warns about ports without the controller or output', () => {
+    Gamepad.updateGamepadConfig({ 0: 'XBOX Gamepad', 1: 'PlayStation 5 Gamepad' });
+    expect(Gamepad.getPortWarning('0')).toBeNull();
+    expect(Gamepad.getPortWarning('---')).toBeNull();
+    expect(Gamepad.getPortWarning('3')).toBe(
+        en.BLOCKLY.GAMEPAD.PORT_HAS_NO_CONTROLLER.replace('{{port}}', '3'));
+    expect(Gamepad.getPortWarning('0', Gamepad.GamepadOutput.LEDS)).toBe(
+        en.BLOCKLY.GAMEPAD.PORT_HAS_NO_LEDS.replace('{{port}}', '0'));
+    expect(Gamepad.getPortWarning('1', Gamepad.GamepadOutput.LEDS)).toBeNull();
+    expect(Gamepad.getPortWarning('1', Gamepad.GamepadOutput.RUMBLE)).toBeNull();
+  });
+
+  test('a block keeps its port and button while the port has no controller', () => {
+    Gamepad.updateGamepadConfig({ 0: 'XBOX Gamepad' });
+    const workspace = new Blockly.Workspace();
+    try {
+      const block = Blockly.serialization.blocks.append({
+        type: GamepadBoolean.BLOCK_NAME,
+        fields: { [PORT]: '4', [BUTTON]: '3', [Gamepad.ACTION_FIELD_NAME]: 'IS_DOWN' },
+      }, workspace);
+      expect(block.getFieldValue(PORT)).toBe('4');
+      expect(block.getFieldValue(BUTTON)).toBe('3');
+
+      const setWarningText = vi.spyOn(block, 'setWarningText');
+      (block as any).mrcOnLoad();
+      expect(setWarningText).toHaveBeenLastCalledWith(
+          en.BLOCKLY.GAMEPAD.PORT_HAS_NO_CONTROLLER.replace('{{port}}', '4'));
+
+      // When a controller is configured on the port, the button is still there and the warning
+      // goes away.
+      Gamepad.updateGamepadConfig({ 0: 'XBOX Gamepad', 4: 'PlayStation 5 Gamepad' });
+      expect(block.getFieldValue(PORT)).toBe('4');
+      expect(block.getFieldValue(BUTTON)).toBe('3');
+      expect(setWarningText).toHaveBeenLastCalledWith(null);
+    } finally {
+      workspace.dispose();
+    }
+  });
+});
+
+describe('upgradeGamepadConfigTo_0_9_0', () => {
+  test('an empty config, which used to mean the default config, becomes the default', () => {
+    expect(upgradeGamepadConfigTo_0_9_0({})).toEqual(GamepadTypeUtils.getDefaultGamepadConfig());
+    expect(upgradeGamepadConfigTo_0_9_0({ 3: 'XBOX Gamepad' })).toEqual({ 3: 'XBOX Gamepad' });
   });
 });

@@ -37,6 +37,7 @@ export const setup = function() {
       this.setOutput(true, 'Boolean');
       this.setStyle(MRC_STYLE_DRIVER_STATION);
     },
+    ...Gamepad.makeGamepadBlockMethods(),
   };
 };
 

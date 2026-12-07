@@ -23,6 +23,7 @@ import * as storageModuleContent from './module_content';
 import * as storageNames from './names';
 import * as storageProject from './project';
 import * as workspaces from '../blocks/utils/workspaces';
+import { GamepadTypeUtils } from '../types/GamepadType';
 
 declare const __APP_VERSION__: string;
 
@@ -82,6 +83,7 @@ export async function upgradeProjectIfNecessary(
         storage, projectName,
         anyModuleType, upgradeTo_0_9_0,
         noModuleTypes, noUpgrade);
+    projectInfo.gamepadConfig = upgradeGamepadConfigTo_0_9_0(projectInfo.gamepadConfig);
   }
 
   projectInfo.version = CURRENT_VERSION;
@@ -514,4 +516,16 @@ export function upgradeTo_0_9_0(moduleContentText: string): string {
   storageModuleContent.visitAllBlockJson(parsedContent.blocks, visitBlockJson);
 
   return changed ? JSON.stringify(parsedContent, null, 2) : moduleContentText;
+}
+
+/**
+ * Before 0.9.0, the editor used the default gamepad config when the saved config was empty. Now an
+ * empty config means that there are no controllers, so an empty config is replaced with the
+ * default to keep the controllers the project had.
+ */
+export function upgradeGamepadConfigTo_0_9_0(
+    gamepadConfig: storageProject.GamepadConfig): storageProject.GamepadConfig {
+  return Object.keys(gamepadConfig).length === 0
+      ? GamepadTypeUtils.getDefaultGamepadConfig()
+      : gamepadConfig;
 }

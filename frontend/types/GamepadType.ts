@@ -120,18 +120,6 @@ export const GamepadTypeUtils = {
     return config;
   },
 
-  /**
-   * Returns the config that is used for a project with the given saved config: the saved config,
-   * or the default config if nothing is saved. The blocks and the generated robot must both use
-   * this, so that the blocks only use the controllers that the robot creates.
-   */
-  getEffectiveGamepadConfig(
-      gamepadConfig: storageProject.GamepadConfig | undefined): storageProject.GamepadConfig {
-    return gamepadConfig && Object.keys(gamepadConfig).length > 0
-        ? gamepadConfig
-        : GamepadTypeUtils.getDefaultGamepadConfig();
-  },
-
   getPortsWithControllers(gamepadConfig: storageProject.GamepadConfig): number[] {
     const ports: number[] = [];
     for (const port in gamepadConfig) {

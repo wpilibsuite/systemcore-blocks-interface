@@ -722,9 +722,9 @@ export async function saveProjectInfo(
   if (!info.version) {
     info.version = CURRENT_VERSION;
   }
-  // Ensure gamepadConfig is set
+  // Ensure gamepadConfig is set. (An empty config means that there are no controllers.)
   if (!info.gamepadConfig) {
-    info.gamepadConfig = {};
+    info.gamepadConfig = GamepadTypeUtils.getDefaultGamepadConfig();
   }
   info.gamepadConfig = GamepadTypeUtils.removeNoneEntries(info.gamepadConfig);
   // Ensure projectId is set
@@ -744,7 +744,7 @@ function parseProjectInfoContentText(projectInfoContentText: string): ProjectInf
   }
   const projectInfo: ProjectInfo = {
     version: parsedContent.version,
-    gamepadConfig: parsedContent.gamepadConfig || {},
+    gamepadConfig: parsedContent.gamepadConfig ?? GamepadTypeUtils.getDefaultGamepadConfig(),
     projectId: parsedContent.projectId || '',
   };
   return projectInfo;
@@ -761,7 +761,7 @@ export async function fetchProjectInfo(
     // The file doesn't exist.
     projectInfo = {
       version: CURRENT_VERSION,
-      gamepadConfig: {},
+      gamepadConfig: GamepadTypeUtils.getDefaultGamepadConfig(),
       projectId: '',
     };
   }

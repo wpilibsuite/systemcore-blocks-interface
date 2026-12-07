@@ -165,7 +165,7 @@ export class ExtendedPythonGenerator extends PythonGenerator {
   private usageReportJson: string | null = null;
 
   // The controllers the user has configured for the project (used when generating robot code).
-  private gamepadConfig: storageProject.GamepadConfig = {};
+  private gamepadConfig: storageProject.GamepadConfig = GamepadTypeUtils.getDefaultGamepadConfig();
 
   private generateErrorHandling: boolean = false;
 
@@ -679,7 +679,7 @@ export class ExtendedPythonGenerator extends PythonGenerator {
 
   /** Sets the project's saved gamepad config, which says which controllers the robot creates. */
   setGamepadConfig(gamepadConfig: storageProject.GamepadConfig) {
-    this.gamepadConfig = GamepadTypeUtils.getEffectiveGamepadConfig(gamepadConfig);
+    this.gamepadConfig = gamepadConfig;
   }
 
   /**
