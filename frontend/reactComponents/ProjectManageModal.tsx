@@ -13,7 +13,7 @@ import * as storageProject from '../storage/project';
 import ProjectNameComponent from './ProjectNameComponent';
 import { getProjectErrorMessage } from './project_error_message';
 import ManageTable from './ManageTable';
-import UploadConflictDialog from './UploadConflictDialog';
+import UploadConflictDialog, { useCreateUploadedVersion } from './UploadConflictDialog';
 import { useCreateVersionPrompt } from './CreateVersionPrompt';
 
 /** Props for the ProjectManageModal component. */
@@ -52,6 +52,7 @@ const CONTAINER_PADDING = '12px';
  */
 export default function ProjectManageModal(props: ProjectManageModalProps): React.JSX.Element {
   const {t} = I18Next.useTranslation();
+  const createUploadedVersion = useCreateUploadedVersion();
   const { askToCreateVersion, createVersionPrompt } =
       useCreateVersionPrompt(props.setAlertErrorMessage);
   const { token } = Antd.theme.useToken();
@@ -361,6 +362,7 @@ export default function ProjectManageModal(props: ProjectManageModalProps): Reac
           const doUpload = async (name: string) => {
             if (!props.storage) return;
             await storageProject.uploadProjectFiles(props.storage, name, uploadedFiles);
+            await createUploadedVersion(props.storage, name);
             await loadProjectNames(props.storage);
             const project = await storageProject.fetchProject(props.storage, name);
             openProject(project);
