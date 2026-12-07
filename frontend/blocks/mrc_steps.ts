@@ -58,6 +58,7 @@ const STEPS = {
       .appendField(Blockly.Msg.STEPS);
     this.setInputsInline(false);
     this.setStyle(MRC_STYLE_STEPS);
+    this.setTooltip(Blockly.Msg.STEPS_TOOLTIP);
     if (this.rendered) {
       this.setMutator(stepContainer.getMutatorIcon(this as unknown as Blockly.BlockSvg));
     }

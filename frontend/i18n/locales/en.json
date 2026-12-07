@@ -568,7 +568,21 @@
       "LIST_ADD_ITEM": "Add the item to the end of the list.",
       "MATH_MAX": "Returns the greater of two numerical values.",
       "MATH_MIN": "Returns the smaller of two numerical values.",
-      "TEXT_FORMAT_NUMBER": "Returns the number as text, rounded to the given number of decimal places."
+      "TEXT_FORMAT_NUMBER": "Returns the number as text, rounded to the given number of decimal places.",
+      "ROBOT_INIT_METHOD": "Called once when the robot code starts. Put code here to set up the robot.",
+      "MECHANISM_INIT_METHOD": "Called once when the robot creates this mechanism. Put code here to set up the mechanism.",
+      "OPMODE_INIT_METHOD": "Called once when this opmode is selected on the Driver Station. Put code here to set up the opmode.",
+      "OPMODE_START_METHOD": "Called once each time an opmode starts, when the robot is enabled.",
+      "OPMODE_PERIODIC_METHOD": "Called over and over while an opmode is running.",
+      "OPMODE_END_METHOD": "Called once each time an opmode stops, when the robot is disabled or a different opmode is selected.",
+      "DRIVER_STATION_CONNECTED_METHOD": "Called when the Driver Station connects. Put code here that needs information from the Driver Station, such as the alliance.",
+      "NONE_PERIODIC_METHOD": "Called over and over while no opmode is selected, including when the Driver Station is disconnected.",
+      "DISABLED_PERIODIC_METHOD": "Called over and over while this opmode is selected on the Driver Station and the robot is disabled.",
+      "START_METHOD": "Called once when this opmode starts, when the robot is enabled. It is called before periodic.",
+      "PERIODIC_METHOD": "Called over and over while this opmode is running.",
+      "END_METHOD": "Called once when this opmode stops, when the robot is disabled or a different opmode is selected.",
+      "WHEN": "While an opmode is running, checks the condition over and over. Each time it is true, the blocks inside are run.",
+      "STEPS": "Runs the steps in order while an opmode is running. The blocks in a step are run over and over until its condition is true, and then the next step starts. Each time an opmode starts, the steps start over from the first step."
     },
     "CATEGORY":{
       "LISTS": "Lists",

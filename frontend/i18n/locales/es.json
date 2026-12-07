@@ -569,7 +569,21 @@
       "LIST_ADD_ITEM": "Añade el elemento al final de la lista.",
       "MATH_MAX": "Devuelve el mayor de dos valores numéricos.",
       "MATH_MIN": "Devuelve el menor de dos valores numéricos.",
-      "TEXT_FORMAT_NUMBER": "Devuelve el número como texto, redondeado al número de decimales indicado."
+      "TEXT_FORMAT_NUMBER": "Devuelve el número como texto, redondeado al número de decimales indicado.",
+      "ROBOT_INIT_METHOD": "Se llama una vez cuando se inicia el código del robot. Pon aquí el código para preparar el robot.",
+      "MECHANISM_INIT_METHOD": "Se llama una vez cuando el robot crea este mecanismo. Pon aquí el código para preparar el mecanismo.",
+      "OPMODE_INIT_METHOD": "Se llama una vez cuando este opmode se selecciona en la Estación del Conductor. Pon aquí el código para preparar el opmode.",
+      "OPMODE_START_METHOD": "Se llama una vez cada vez que comienza un opmode, cuando se habilita el robot.",
+      "OPMODE_PERIODIC_METHOD": "Se llama una y otra vez mientras se ejecuta un opmode.",
+      "OPMODE_END_METHOD": "Se llama una vez cada vez que se detiene un opmode, cuando se deshabilita el robot o se selecciona otro opmode.",
+      "DRIVER_STATION_CONNECTED_METHOD": "Se llama cuando se conecta la Estación del Conductor. Pon aquí el código que necesita información de la Estación del Conductor, como la alianza.",
+      "NONE_PERIODIC_METHOD": "Se llama una y otra vez mientras no hay ningún opmode seleccionado, incluso cuando la Estación del Conductor está desconectada.",
+      "DISABLED_PERIODIC_METHOD": "Se llama una y otra vez mientras este opmode está seleccionado en la Estación del Conductor y el robot está deshabilitado.",
+      "START_METHOD": "Se llama una vez cuando comienza este opmode, cuando se habilita el robot. Se llama antes de periodic.",
+      "PERIODIC_METHOD": "Se llama una y otra vez mientras se ejecuta este opmode.",
+      "END_METHOD": "Se llama una vez cuando se detiene este opmode, cuando se deshabilita el robot o se selecciona otro opmode.",
+      "WHEN": "Mientras se ejecuta un opmode, comprueba la condición una y otra vez. Cada vez que es verdadera, se ejecutan los bloques de dentro.",
+      "STEPS": "Ejecuta los pasos en orden mientras se ejecuta un opmode. Los bloques de un paso se ejecutan una y otra vez hasta que su condición es verdadera, y entonces comienza el siguiente paso. Cada vez que comienza un opmode, los pasos vuelven a empezar desde el primer paso."
     },
     "CATEGORY": {
       "LISTS": "Listas",
