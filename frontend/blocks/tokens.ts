@@ -17,6 +17,7 @@ export function customTokens(t: (key: string) => string): typeof Blockly.Msg {
     OF_TYPE: t('BLOCKLY.OF_TYPE'),
     MOVE_COMPONENT_TO_MECHANISM: t('BLOCKLY.MOVE_COMPONENT_TO_MECHANISM'),
     WITH: t('BLOCKLY.WITH'),
+    SEARCH_TOOLBOX: t('BLOCKLY.SEARCH_TOOLBOX'),
     WHEN: t('BLOCKLY.WHEN'),
     PARAMETER: t('BLOCKLY.PARAMETER'),
     PARAMETERS: t('BLOCKLY.PARAMETERS'),
