@@ -48,16 +48,6 @@ function normalizeModuleContent(content: string): string {
   }
 }
 
-function triggerDownload(blobUrl: string, filename: string): void {
-  const link = document.createElement('a');
-  link.href = blobUrl;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(blobUrl);
-}
-
 /**
  * Returns a function that creates a version of a project that was just uploaded, saying when it was
  * uploaded. The upload has already succeeded, so if the version can't be created, the error is
@@ -206,17 +196,11 @@ export default function UploadConflictDialog(props: UploadConflictDialogProps): 
 
   // The user has chosen which version of each file to keep, so we need to construct the merged 
   // project files based on their choices, then save them with the existing project name, 
-  // replacing the old files.   We also download the old one as a backup before merging, in case 
-  // something goes wrong or they want to revert the merge.  
+  // replacing the old files. What was there before is saved as a version first, in case something
+  // goes wrong or they want to go back to it.
   const handleMerge = async () => {
     setLoading(true);
     try {
-      const backupBlobUrl = await storageProject.downloadProject(props.storage, props.existingProjectName);
-      triggerDownload(
-        backupBlobUrl,
-        props.existingProjectName + ' - BeforeMerge' + storageNames.UPLOAD_DOWNLOAD_FILE_EXTENSION,
-      );
-
       const mergedFiles: {[fileName: string]: string} = { ...existingFiles };
       for (const row of moduleRows) {
         const choice = choices[row.fileName];

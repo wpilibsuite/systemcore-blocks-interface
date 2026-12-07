@@ -64,7 +64,7 @@
   "UPLOAD_MERGE": "מזג",
   "UPLOAD_MERGE_HELP": "בחר איזו גרסה של כל מודול שהשתנה לשמור, ושלב את שני הפרויקטים לאחד.",
   "MERGE_MODULES_TITLE": "בחר מודולים לשמירה",
-  "MERGE_MODULES_DESCRIPTION": "בחר איזו גרסה לשמור עבור כל מודול שהשתנה. הפרויקט הקיים '{{existingName}}' יוריד כגיבוי לפני המיזוג.",
+  "MERGE_MODULES_DESCRIPTION": "בחר איזו גרסה לשמור עבור כל מודול שהשתנה. הפרויקט הקיים '{{existingName}}' נשמר כגרסה לפני המיזוג, כך שתוכל לחזור אליו.",
   "MERGE_STATUS": "סטטוס",
   "MERGE_KEEP": "שמור",
   "MODULE_SAME": "זהה",

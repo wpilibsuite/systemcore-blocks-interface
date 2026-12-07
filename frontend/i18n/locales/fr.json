@@ -64,7 +64,7 @@
   "UPLOAD_MERGE": "Fusionner",
   "UPLOAD_MERGE_HELP": "Choisissez quelle version de chaque module modifié conserver, en combinant les deux projets en un seul.",
   "MERGE_MODULES_TITLE": "Choisir les modules à conserver",
-  "MERGE_MODULES_DESCRIPTION": "Sélectionnez la version à conserver pour chaque module modifié. Le projet existant '{{existingName}}' sera téléchargé en sauvegarde avant la fusion.",
+  "MERGE_MODULES_DESCRIPTION": "Sélectionnez la version à conserver pour chaque module modifié. Le projet existant '{{existingName}}' est enregistré comme version avant la fusion, pour que vous puissiez y revenir.",
   "MERGE_STATUS": "Statut",
   "MERGE_KEEP": "Conserver",
   "MODULE_SAME": "Identique",
