@@ -143,12 +143,13 @@ export default function UploadConflictDialog(props: UploadConflictDialogProps): 
     }
   };
 
-  // The user has chosen to replace the existing project, so we can just upload the new files with the existing project name, overwriting the old files.
+  // The user has chosen to replace the existing project, so we replace its files with the uploaded
+  // files. The project directory isn't deleted, so the project keeps its versions.
   const handleReplace = async () => {
     setLoading(true);
     try {
-      await storageProject.deleteProject(props.storage, props.existingProjectName);
-      await storageProject.uploadProjectFiles(props.storage, props.existingProjectName, props.uploadedFiles);
+      await storageProject.replaceProjectFiles(
+          props.storage, props.existingProjectName, props.uploadedFiles);
       await props.onComplete(props.existingProjectName);
     } catch (error) {
       console.error('Error replacing project:', error);
