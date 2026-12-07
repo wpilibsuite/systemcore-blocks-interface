@@ -220,7 +220,7 @@
     "RESTORE_HERE_CONFIRM": "Restore the project to this version? The project as it is now will be saved as a new version first, so you can get it back.",
     "RESTORE_AS_NEW": "Restore as a New Project",
     "AUTO_BEFORE_RESTORE": "Before restoring \"{{name}}\"",
-    "AUTO_UPLOADED": "Uploaded at {{datetime}}",
+    "AUTO_UPLOADED": "Uploaded",
     "AUTO_BEFORE_UPLOAD": "Before uploading",
     "DELETE_CONFIRM": "Delete this version? This can't be undone.",
     "CLEAN_UP": "Clean Up",

@@ -221,7 +221,7 @@
     "RESTORE_HERE_CONFIRM": "¿Restaurar el proyecto a esta versión? Primero se guardará el proyecto tal como está ahora como una nueva versión, para que puedas recuperarlo.",
     "RESTORE_AS_NEW": "Restaurar como un proyecto nuevo",
     "AUTO_BEFORE_RESTORE": "Antes de restaurar \"{{name}}\"",
-    "AUTO_UPLOADED": "Subido el {{datetime}}",
+    "AUTO_UPLOADED": "Subido",
     "AUTO_BEFORE_UPLOAD": "Antes de subir",
     "DELETE_CONFIRM": "¿Eliminar esta versión? Esto no se puede deshacer.",
     "CLEAN_UP": "Limpiar",

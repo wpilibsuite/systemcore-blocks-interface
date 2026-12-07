@@ -221,7 +221,7 @@
     "RESTORE_HERE_CONFIRM": "Restaurer le projet à cette version ? Le projet dans son état actuel sera d'abord enregistré comme une nouvelle version, afin que vous puissiez le récupérer.",
     "RESTORE_AS_NEW": "Restaurer en tant que nouveau projet",
     "AUTO_BEFORE_RESTORE": "Avant la restauration de « {{name}} »",
-    "AUTO_UPLOADED": "Envoyé le {{datetime}}",
+    "AUTO_UPLOADED": "Envoyé",
     "AUTO_BEFORE_UPLOAD": "Avant l’envoi",
     "DELETE_CONFIRM": "Supprimer cette version ? Cette action est irréversible.",
     "CLEAN_UP": "Nettoyer",

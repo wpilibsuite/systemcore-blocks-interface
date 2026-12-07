@@ -12,7 +12,6 @@ import * as storageProject from '../storage/project';
 import * as storageVersions from '../storage/versions';
 import * as commonStorage from '../storage/common_storage';
 import * as Blockly from 'blockly';
-import { useFormatVersionDate } from './VersionDescription';
 
 interface UploadConflictDialogProps {
   isOpen: boolean;
@@ -49,19 +48,16 @@ function normalizeModuleContent(content: string): string {
 }
 
 /**
- * Returns a function that creates a version of a project that was just uploaded, saying when it was
- * uploaded. The upload has already succeeded, so if the version can't be created, the error is
- * logged instead of thrown.
+ * Returns a function that creates a version of a project that was just uploaded. Its description
+ * doesn't say when, since versions are listed with when they were created. The upload has already
+ * succeeded, so if the version can't be created, the error is logged instead of thrown.
  */
 export function useCreateUploadedVersion():
     (storage: commonStorage.Storage, projectName: string) => Promise<void> {
   const {t} = I18Next.useTranslation();
-  const formatDate = useFormatVersionDate();
   return async (storage: commonStorage.Storage, projectName: string) => {
     try {
-      await storageVersions.createVersion(
-          storage, projectName,
-          t('VERSIONS.AUTO_UPLOADED', { datetime: formatDate(new Date().toISOString()) }));
+      await storageVersions.createVersion(storage, projectName, t('VERSIONS.AUTO_UPLOADED'));
     } catch (error) {
       console.error('Error creating version of uploaded project:', error);
     }

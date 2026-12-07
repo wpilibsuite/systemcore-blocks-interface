@@ -221,7 +221,7 @@
     "RESTORE_HERE_CONFIRM": "לשחזר את הפרויקט לגרסה הזו? הפרויקט כפי שהוא עכשיו יישמר קודם כגרסה חדשה, כדי שתוכלו לחזור אליו.",
     "RESTORE_AS_NEW": "שחזור כפרויקט חדש",
     "AUTO_BEFORE_RESTORE": "לפני שחזור \"{{name}}\"",
-    "AUTO_UPLOADED": "הועלה ב-{{datetime}}",
+    "AUTO_UPLOADED": "הועלה",
     "AUTO_BEFORE_UPLOAD": "לפני העלאה",
     "DELETE_CONFIRM": "למחוק את הגרסה הזו? אי אפשר לבטל את הפעולה.",
     "CLEAN_UP": "ניקוי",
