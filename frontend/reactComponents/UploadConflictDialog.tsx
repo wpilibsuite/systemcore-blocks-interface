@@ -177,7 +177,7 @@ export default function UploadConflictDialog(props: UploadConflictDialogProps): 
 
   // The user has chosen which version of each file to keep, so we need to construct the merged 
   // project files based on their choices, then save them with the existing project name, 
-  // overwriting the old files.   We also download the old one as a backup before merging, in case 
+  // replacing the old files.   We also download the old one as a backup before merging, in case 
   // something goes wrong or they want to revert the merge.  
   const handleMerge = async () => {
     setLoading(true);
@@ -206,7 +206,8 @@ export default function UploadConflictDialog(props: UploadConflictDialogProps): 
       }
       // project.info.json: keep existing (already in mergedFiles)
 
-      await storageProject.uploadProjectFiles(props.storage, props.existingProjectName, mergedFiles);
+      // Modules the user chose not to keep aren't in mergedFiles, and are deleted.
+      await storageProject.replaceProjectFiles(props.storage, props.existingProjectName, mergedFiles);
       await props.onComplete(props.existingProjectName);
     } catch (error) {
       console.error('Error merging project:', error);
