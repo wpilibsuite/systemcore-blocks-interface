@@ -24,6 +24,7 @@ import {
     ArgData,
     ClassData,
     FunctionData,
+    LibraryInfo,
     ModuleData,
     PythonData } from '../blocks/utils/python_json_types';
 
@@ -467,9 +468,19 @@ function normalizeArgs(args: any): ArgData[] {
   }));
 }
 
-function normalizeFunction(functionData: any, className: string, returnType: string): FunctionData {
+/** Returns the name and version of the library, which are saved in the blocks that use it. */
+export function getLibraryInfo(metadata: LibraryMetadata): LibraryInfo {
+  return {
+    name: metadata.name,
+    version: metadata.version,
+  };
+}
+
+function normalizeFunction(
+    functionData: any, className: string, returnType: string, library: LibraryInfo): FunctionData {
   return {
     ...functionData,
+    library,
     tooltip: functionData.tooltip || '',
     returnType: functionData.returnType || returnType,
     args: normalizeArgs(functionData.args),
@@ -479,33 +490,35 @@ function normalizeFunction(functionData: any, className: string, returnType: str
 }
 
 /**
- * Returns a copy of the component class from the library with the given name, with the optional
- * fields filled in so that it can be used like the classes generated from RobotPy, and with the
- * references to messages in its tooltips qualified with the library name.
+ * Returns a copy of the component class from the library, with the optional fields filled in so
+ * that it can be used like the classes generated from RobotPy, with the library that it and its
+ * functions come from, and with the references to messages in its tooltips qualified with the
+ * library name.
  */
-export function normalizeComponentClass(component: ClassData, libraryName: string): ClassData {
-  component = mapTranslatableStrings(component, text => qualifyReference(libraryName, text));
+export function normalizeComponentClass(component: ClassData, library: LibraryInfo): ClassData {
+  component = mapTranslatableStrings(component, text => qualifyReference(library.name, text));
   return {
-    ...normalizeClass(component),
+    ...normalizeClass(component, library),
     isComponent: true,
   };
 }
 
 /**
  * Returns a copy of the python data from a library with the optional fields filled in, so that it
- * can be used like the python data generated from RobotPy. Its classes aren't components, since a
- * library's components are in its components directory.
+ * can be used like the python data generated from RobotPy, and with the library that its classes
+ * and functions come from. Its classes aren't components, since a library's components are in its
+ * components directory.
  */
-export function normalizePythonData(pythonData: PythonData): PythonData {
+export function normalizePythonData(pythonData: PythonData, library: LibraryInfo): PythonData {
   return {
     modules: (pythonData.modules || []).map((moduleData): ModuleData => ({
       ...moduleData,
       moduleVariables: moduleData.moduleVariables || [],
-      functions: (moduleData.functions || []).map(f => normalizeFunction(f, '', 'None')),
+      functions: (moduleData.functions || []).map(f => normalizeFunction(f, '', 'None', library)),
       enums: moduleData.enums || [],
     })),
     classes: (pythonData.classes || []).map(classData => ({
-      ...normalizeClass(classData),
+      ...normalizeClass(classData, library),
       isComponent: false,
     })),
     aliases: pythonData.aliases || {},
@@ -513,15 +526,19 @@ export function normalizePythonData(pythonData: PythonData): PythonData {
   };
 }
 
-function normalizeClass(classData: ClassData): ClassData {
+function normalizeClass(classData: ClassData, library: LibraryInfo): ClassData {
   const className = classData.className;
   return {
     ...classData,
+    library,
     classVariables: classData.classVariables || [],
     instanceVariables: classData.instanceVariables || [],
-    constructors: (classData.constructors || []).map(f => normalizeFunction(f, className, className)),
-    instanceMethods: (classData.instanceMethods || []).map(f => normalizeFunction(f, className, 'None')),
-    staticMethods: (classData.staticMethods || []).map(f => normalizeFunction(f, className, 'None')),
+    constructors: (classData.constructors || [])
+        .map(f => normalizeFunction(f, className, className, library)),
+    instanceMethods: (classData.instanceMethods || [])
+        .map(f => normalizeFunction(f, className, 'None', library)),
+    staticMethods: (classData.staticMethods || [])
+        .map(f => normalizeFunction(f, className, 'None', library)),
     enums: classData.enums || [],
   };
 }

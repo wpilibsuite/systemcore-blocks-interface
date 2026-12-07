@@ -8,6 +8,7 @@ import * as commonStorage from '../storage/common_storage';
 import * as storageProject from '../storage/project';
 import * as createPythonFiles from '../storage/create_python_files';
 import * as missingComponentClasses from '../blocks/utils/missing_component_classes';
+import * as missingLibraries from '../blocks/utils/missing_libraries';
 import * as portConflicts from '../blocks/utils/port_conflicts';
 import * as serverSideStorage from '../storage/server_side_storage';
 import { isDebugMode } from '../debug';
@@ -149,7 +150,40 @@ export default function Header(props: HeaderProps): React.JSX.Element {
           <ul>
             {missing.map((missingClass) => (
               <li key={missingClass.className}>
-                <b>{missingClass.className}</b>: {missingClass.moduleNames.join(', ')}
+                <b>{missingClass.className}</b>
+                {missingClass.library && (
+                  <> {t('MISSING_COMPONENT_CLASS_LIBRARY', {
+                    libraryName: missingClass.library.name,
+                    libraryVersion: missingClass.library.version,
+                  })}</>
+                )}
+                : {missingClass.moduleNames.join(', ')}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ),
+      okText: t('OK'),
+    });
+  };
+
+  /**
+   * Tells the user that the project can't be deployed because it has blocks from libraries that
+   * aren't installed.
+   */
+  const showMissingLibraries = (missing: missingLibraries.MissingLibrary[]): void => {
+    modal.error({
+      title: t('MISSING_LIBRARIES_TITLE'),
+      content: (
+        <div>
+          <div>{t('MISSING_LIBRARIES_DEPLOY_MESSAGE')}</div>
+          <ul>
+            {missing.map((missingLibrary) => (
+              <li key={missingLibrary.library.name + '@' + missingLibrary.library.version}>
+                <b>{t('MISSING_LIBRARY', {
+                  libraryName: missingLibrary.library.name,
+                  libraryVersion: missingLibrary.library.version,
+                })}</b>: {missingLibrary.moduleNames.join(', ')}
               </li>
             ))}
           </ul>
@@ -190,7 +224,21 @@ export default function Header(props: HeaderProps): React.JSX.Element {
       return false;
     }
 
-    // The generated code can't run if it uses component classes that don't exist.
+    // The generated code can't run if it uses libraries that aren't installed.
+    try {
+      const missing = await missingLibraries.findProjectMissingLibraries(project, storage);
+      if (missing.length > 0) {
+        showMissingLibraries(missing);
+        return false;
+      }
+    } catch (error) {
+      console.error('Failed to check for missing libraries:', error);
+      props.setAlertErrorMessage(failedMessage);
+      return false;
+    }
+
+    // The generated code can't run if it uses component classes that don't exist, including ones
+    // in blocks that were saved without the library they come from.
     try {
       const missing = await missingComponentClasses.findProjectMissingComponentClasses(
           project, storage);

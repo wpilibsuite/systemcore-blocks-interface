@@ -1,7 +1,7 @@
 # Third party libraries (`.blocks_lib`)
 
 A third party can add blocks and components to the toolbox, backed by their own Python code, and
-sample projects that use them, by publishing a `.blocks_lib` file. Users install it from **Manage > Libraries...**, where they can also
+sample projects that use them, by publishing a `.blocks_lib` file. Users install it from **Libraries...**, where they can also
 remove libraries and choose which libraries, categories, and components are shown in the toolbox.
 
 See `example_libraries/` for complete, buildable examples (`example_libraries/build.sh` builds them).

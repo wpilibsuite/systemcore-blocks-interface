@@ -5,6 +5,7 @@ import { ClassData } from '../blocks/utils/python_json_types';
 import {
     getComponentKey,
     getComponentsGroupKey,
+    getLibraryInfo,
     getToolboxKey,
     isCompatible,
     isFlyoutToolbox,
@@ -84,9 +85,10 @@ export function getLibraryToolbox(
     }
     if (!hiddenKeys.has(getComponentsGroupKey(libraryName))) {
       const components = library.components || {};
+      const libraryInfo = getLibraryInfo(library.metadata);
       const componentClasses = Object.keys(components).sort()
           .filter(filename => !hiddenKeys.has(getComponentKey(libraryName, filename)))
-          .map(filename => normalizeComponentClass(components[filename], libraryName));
+          .map(filename => normalizeComponentClass(components[filename], libraryInfo));
       if (componentClasses.length) {
         libraryToolbox.components.push({
           displayName: getLocalizedDisplayName(library, language),

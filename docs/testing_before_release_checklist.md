@@ -18,10 +18,11 @@ Before making a new release, make sure this all works on systemcore
 * [ ] Verified that it shows up with Teleop on the Driver Station
 * [ ] Ran Teleop and verified there were no errors
 # Libraries
-* [ ] Built the example libraries with `example_libraries/build.sh` and uploaded Blocks Demo Library from Manage -> Libraries
+* [ ] Built the example libraries with `example_libraries/build.sh` and uploaded Blocks Demo Library from Libraries...
 * [ ] Verified that in the Robot, LimitSwitch and Gripper show up in Components -> + Component -> Blocks Demo Library, added a Gripper, and verified its methods show up in the toolbox
 * [ ] Unchecked Components -> Gripper in the Libraries dialog and verified that Gripper disappears from + Component -> Blocks Demo Library but the Gripper already in the Robot has no warning
-* [ ] Removed the library and verified that the block in the OpMode shows a warning
+* [ ] Removed the library and verified that the block in the OpMode shows a warning naming the library and its version, and that Deploy lists them too
+* [ ] Reloaded the page and verified that the Missing Libraries dialog lists the library, and that Add Library... opens Libraries...
 # Versions (test with and without the backend)
 * [ ] From Manage -> Versions, create a version with a description and one without. They're listed newest first
 * [ ] To Robot, change what port a component is on and delete the gripper

@@ -24,6 +24,12 @@ import {
     organizeVarDataByType,
     VariableGettersAndSetters } from './utils/python_json_types';
 import * as variable from './utils/variable';
+import { LibraryInfo, libraryInfoToString, parseLibraryInfo } from './utils/python_json_types';
+import {
+    addLibraryToExtraState,
+    getBlockLibrary,
+    getMissingLibrary,
+    getMissingLibraryWarning } from './utils/library_blocks';
 import { Editor } from '../editor/editor';
 import { ExtendedPythonGenerator } from '../editor/extended_python_generator';
 import { createFieldDropdown } from '../fields/FieldDropdown';
@@ -90,6 +96,7 @@ interface GetPythonVariableMixin extends GetPythonVariableMixinType {
   mrcImportModule: string,
   mrcActualVariableName: string,
   mrcKey: string,
+  mrcLibrary: LibraryInfo | null,
 }
 type GetPythonVariableMixinType = typeof GET_PYTHON_VARIABLE;
 
@@ -124,6 +131,11 @@ type GetPythonVariableExtraState = {
    * the FIELD_VARIABLE_NAME field.
    */
   actualVariableName?: string,
+  /**
+   * The third party library that the module or class comes from, as name@version (see
+   * libraryInfoToString). Specified only if the module or class comes from a library.
+   */
+  library?: string,
 };
 
 const GET_PYTHON_VARIABLE = {
@@ -131,6 +143,7 @@ const GET_PYTHON_VARIABLE = {
    * Block initialization.
    */
   init: function(this: GetPythonVariableBlock): void {
+    this.mrcLibrary = null;
     this.appendDummyInput('VAR')
         .appendField(Blockly.Msg['GET'])
         .appendField(createFieldNonEditableText(''), FIELD_MODULE_OR_CLASS_NAME)
@@ -207,6 +220,10 @@ const GET_PYTHON_VARIABLE = {
     if (this.mrcActualVariableName) {
       extraState.actualVariableName = this.mrcActualVariableName;
     }
+    this.mrcLibrary = getBlockLibrary(this.mrcModuleOrClassName, this.mrcLibrary);
+    if (this.mrcLibrary) {
+      extraState.library = libraryInfoToString(this.mrcLibrary);
+    }
     return extraState;
   },
   /**
@@ -225,6 +242,7 @@ const GET_PYTHON_VARIABLE = {
         ? extraState.importModule : '';
     this.mrcActualVariableName = extraState.actualVariableName
         ? extraState.actualVariableName : '';
+    this.mrcLibrary = extraState.library ? parseLibraryInfo(extraState.library) : null;
     this.mrcKey = createKey(this.mrcVarKind, this.mrcModuleOrClassName, this.mrcVarType);
     this.updateBlock_();
   },
@@ -283,9 +301,17 @@ const GET_PYTHON_VARIABLE = {
             ? createFieldColorDropdown(varNames) : createFieldDropdown(varNames));
     this.checkBlock();
   },
+  /**
+   * mrcGetMissingLibrary is called by the editor to find the libraries that need to be installed.
+   * Returns the library that the module or class comes from if it isn't installed, otherwise null.
+   */
+  mrcGetMissingLibrary: function(this: GetPythonVariableBlock): LibraryInfo | null {
+    return getMissingLibrary(this.mrcModuleOrClassName, this.mrcLibrary);
+  },
   checkBlock: function(this: GetPythonVariableBlock): void {
     const warnings: string[] = [];
 
+    this.mrcLibrary = getBlockLibrary(this.mrcModuleOrClassName, this.mrcLibrary);
     switch (this.mrcVarKind) {
       case VariableKind.MODULE:
         this.checkModuleVariable(warnings);
@@ -296,6 +322,12 @@ const GET_PYTHON_VARIABLE = {
       case VariableKind.INSTANCE:
         this.checkInstanceVariable(warnings);
         break;
+    }
+    const missingLibrary = this.mrcGetMissingLibrary();
+    if (missingLibrary) {
+      // The module or class can't be found because its library isn't installed, so say that
+      // instead.
+      warnings.splice(0, warnings.length, getMissingLibraryWarning(missingLibrary));
     }
 
     if (warnings.length) {
@@ -643,4 +675,12 @@ function createInstanceVariableGetterBlock(
     inputs['SELF'] = variable.createVariableGetterBlockValue(selfVarName);
   }
   return new toolboxItems.Block(BLOCK_NAME, extraState, fields, Object.keys(inputs).length ? inputs : null);
+}
+
+/**
+ * Upgrades a block saved before 0.11.0: if its module or class comes from an installed library,
+ * adds the library and its version. Returns true if the block was changed.
+ */
+export function upgradeBlockJsonTo_0_11_0(blockJson: any): boolean {
+  return addLibraryToExtraState(blockJson.extraState, blockJson.extraState?.moduleOrClassName);
 }

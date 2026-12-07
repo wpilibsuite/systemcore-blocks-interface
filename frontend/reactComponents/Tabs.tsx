@@ -39,6 +39,7 @@ import { TabType, TabTypeUtils } from '../types/TabType';
 import { TabContent, TabContentRef } from './TabContent';
 import { LibraryToolbox } from '../toolbox/library_toolbox';
 import { Library } from '../libraries/blocks_lib';
+import { LibraryInfo } from '../blocks/utils/python_json_types';
 import { MovePlan, executeMove, prepareMove } from '../editor/move_blocks_to_module';
 import MoveBlocksConfirmContent from './MoveBlocksConfirmContent';
 import {
@@ -105,6 +106,8 @@ export interface TabsProps {
   messageApi: MessageInstance;
   openGamepadConfigDialog?: () => void;
   switchToProjectAndSelectTab: (project: storageProject.Project, tabKey: string) => void;
+  /** Called with the libraries that the current module needs but that aren't available. */
+  onMissingLibraries?: (missingLibraries: LibraryInfo[]) => void;
 }
 
 /**
@@ -838,6 +841,7 @@ export const Component = React.forwardRef<TabsRef, TabsProps>((props, ref): Reac
                     isActive={activeKey === tab.key}
                     openGamepadConfigDialog={props.openGamepadConfigDialog}
                     onMoveComponentRequested={handleMoveComponentRequested}
+                    onMissingLibraries={props.onMissingLibraries}
                   />
                 ) : null}
               </div>

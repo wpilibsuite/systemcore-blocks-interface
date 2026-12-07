@@ -11,10 +11,13 @@ import * as commonStorage from './common_storage';
 import * as callPythonFunctionBlock from '../blocks/mrc_call_python_function';
 import * as classMethodDefBlock from '../blocks/mrc_class_method_def';
 import * as componentBlock from '../blocks/mrc_component';
+import * as getPythonEnumValueBlock from '../blocks/mrc_get_python_enum_value';
+import * as getPythonVariableBlock from '../blocks/mrc_get_python_variable';
 import * as mechanismBlock from '../blocks/mrc_mechanism';
 import * as mechanismComponentHolderBlock from '../blocks/mrc_mechanism_component_holder';
 import * as opModeDetailsBlock from '../blocks/mrc_opmode_details';
 import * as portBlock from '../blocks/mrc_port';
+import * as setPythonVariableBlock from '../blocks/mrc_set_python_variable';
 import * as storageModule from './module';
 import * as storageModuleContent from './module_content';
 import * as storageNames from './names';
@@ -107,6 +110,13 @@ export async function upgradeProjectIfNecessary(
     await upgradeBlocksFiles(
         storage, projectName,
         isOpMode, upgradeTo_0_8_0,
+        noModuleTypes, noUpgrade);
+  }
+  if (semver.lt(projectInfo.version, '0.11.0')) {
+    // This uses the installed libraries, so they must be registered before projects are fetched.
+    await upgradeBlocksFiles(
+        storage, projectName,
+        anyModuleType, upgradeTo_0_11_0,
         noModuleTypes, noUpgrade);
   }
 
@@ -519,6 +529,47 @@ function upgradeTo_0_9_0(moduleContentText: string): string {
   const visitBlockJson = (blockJson: {[key: string]: any}): void => {
     if (blockJson.type === mechanismComponentHolderBlock.BLOCK_NAME) {
       if (mechanismComponentHolderBlock.upgradeBlockJsonTo_0_9_0(blockJson)) {
+        changed = true;
+      }
+    }
+  };
+
+  storageModuleContent.visitAllBlockJson(parsedContent.blocks, visitBlockJson);
+
+  return changed ? JSON.stringify(parsedContent, null, 2) : moduleContentText;
+}
+
+// Upgrade from before 0.11.0:
+// Blocks that use python code from a third party library now save the library and its version, so
+// that the user can be told which library to install if it isn't installed: mrc_component blocks,
+// mrc_call_python_function blocks that call component methods or functions in library modules or
+// classes, mrc_get_python_enum_value blocks, and mrc_get_python_variable and
+// mrc_set_python_variable blocks. They are added for the libraries that are installed now.
+
+function upgradeTo_0_11_0(moduleContentText: string): string {
+  const parsedContent = JSON.parse(moduleContentText);
+  let changed = false;
+
+  // Update the blocks.
+  const visitBlockJson = (blockJson: {[key: string]: any}): void => {
+    if (blockJson.type === componentBlock.BLOCK_NAME) {
+      if (componentBlock.upgradeBlockJsonTo_0_11_0(blockJson)) {
+        changed = true;
+      }
+    } else if (blockJson.type === callPythonFunctionBlock.BLOCK_NAME) {
+      if (callPythonFunctionBlock.upgradeBlockJsonTo_0_11_0(blockJson)) {
+        changed = true;
+      }
+    } else if (blockJson.type === getPythonEnumValueBlock.BLOCK_NAME) {
+      if (getPythonEnumValueBlock.upgradeBlockJsonTo_0_11_0(blockJson)) {
+        changed = true;
+      }
+    } else if (blockJson.type === getPythonVariableBlock.BLOCK_NAME) {
+      if (getPythonVariableBlock.upgradeBlockJsonTo_0_11_0(blockJson)) {
+        changed = true;
+      }
+    } else if (blockJson.type === setPythonVariableBlock.BLOCK_NAME) {
+      if (setPythonVariableBlock.upgradeBlockJsonTo_0_11_0(blockJson)) {
         changed = true;
       }
     }
