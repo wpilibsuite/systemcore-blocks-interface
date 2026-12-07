@@ -2,13 +2,16 @@
 
 /**
  * @fileoverview A toolbox flyout with a search bar at the top. While there is text in the search
- * bar, only the blocks whose text or tooltip contains it (ignoring case) are shown, along with the
- * buttons whose text contains it. Labels are hidden while searching. The search is cleared when
- * another category is chosen or the flyout is closed.
+ * bar, only the blocks whose text (or tooltip, if the info button before the search bar is pressed)
+ * contains it, ignoring case, are shown, along with the buttons whose text contains it. Labels are
+ * hidden while searching. The search is cleared when another category is chosen or the flyout is
+ * closed. Whether tooltips are searched is shared by all the flyouts.
  * @author alan@porpoiseful.com (Alan Smith)
  */
 
 import * as Blockly from 'blockly/core';
+import InfoCircleOutlinedSvg from '@ant-design/icons-svg/es/asn/InfoCircleOutlined';
+import { renderIconDefinitionToSVGElement } from '@ant-design/icons-svg/es/helpers';
 
 /** The height, in pixels, of the search bar. */
 const SEARCH_BAR_HEIGHT = 36;
@@ -28,10 +31,38 @@ let lastPointerType: string | null = null;
 document.addEventListener('pointerdown', (e) => lastPointerType = e.pointerType, true);
 document.addEventListener('keydown', () => lastPointerType = null, true);
 
+/** The default for whether tooltips are searched. */
+export const DEFAULT_SEARCH_TOOLTIPS = false;
+
+/** Whether tooltips are searched, in all the flyouts. */
+let searchTooltips = DEFAULT_SEARCH_TOOLTIPS;
+
+/** Called when the user changes whether tooltips are searched, so the setting can be saved. */
+let searchTooltipsListener: ((searchTooltips: boolean) => void) | null = null;
+
+/** The flyouts that haven't been disposed. */
+const liveFlyouts = new Set<SearchableFlyout>();
+
+/** Sets whether tooltips are searched, for example to the user's saved setting. */
+export function setSearchTooltips(value: boolean): void {
+  if (value === searchTooltips) {
+    return;
+  }
+  searchTooltips = value;
+  liveFlyouts.forEach(flyout => flyout.onSearchTooltipsChanged());
+}
+
+/** Sets the function that is called when the user changes whether tooltips are searched. */
+export function setSearchTooltipsListener(
+    listener: ((searchTooltips: boolean) => void) | null): void {
+  searchTooltipsListener = listener;
+}
+
 /** A vertical toolbox flyout with a search bar. */
 export class SearchableFlyout extends Blockly.VerticalFlyout {
   private searchBar: HTMLDivElement | null = null;
   private searchInput: HTMLInputElement | null = null;
+  private tooltipsButton: HTMLButtonElement | null = null;
   private returnEphemeralFocus: Blockly.ReturnEphemeralFocus | null = null;
   private toolboxSelectListener: ((e: Blockly.Events.Abstract) => void) | null = null;
 
@@ -57,9 +88,11 @@ export class SearchableFlyout extends Blockly.VerticalFlyout {
       }
     };
     targetWorkspace.addChangeListener(this.toolboxSelectListener);
+    liveFlyouts.add(this);
   }
 
   override dispose(): void {
+    liveFlyouts.delete(this);
     this.releaseFocus();
     if (this.toolboxSelectListener) {
       this.targetWorkspace.removeChangeListener(this.toolboxSelectListener);
@@ -68,6 +101,7 @@ export class SearchableFlyout extends Blockly.VerticalFlyout {
     this.searchBar?.remove();
     this.searchBar = null;
     this.searchInput = null;
+    this.tooltipsButton = null;
     super.dispose();
   }
 
@@ -209,7 +243,7 @@ export class SearchableFlyout extends Blockly.VerticalFlyout {
     const element = item.getElement();
     if (element instanceof Blockly.BlockSvg) {
       return textMatches(element.toString(), this.query) ||
-          textMatches(getTooltip(element), this.query);
+          (searchTooltips && textMatches(getTooltip(element), this.query));
     }
     if (element instanceof Blockly.FlyoutButton) {
       // Labels are headings for the blocks after them, which may not match.
@@ -236,10 +270,61 @@ export class SearchableFlyout extends Blockly.VerticalFlyout {
     if (!this.searchInput || !this.setQuery(this.searchInput.value)) {
       return;
     }
+    this.showAgain();
+  }
+
+  /** Updates the tooltips button, and the search results, for a change to searchTooltips. */
+  onSearchTooltipsChanged(): void {
+    this.updateTooltipsButton();
+    if (this.query) {
+      this.showAgain();
+    }
+  }
+
+  private showAgain(): void {
     if (this.isVisible() && this.lastFlyoutDef !== null) {
       this.show(this.lastFlyoutDef);
       this.scrollToStart();
     }
+  }
+
+  /** Returns the toggle button for whether tooltips are searched, which shows an info icon. */
+  private createTooltipsButton(): HTMLButtonElement {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'mrcFlyoutSearchTooltips';
+    button.setAttribute('aria-label', Blockly.Msg['SEARCH_TOOLBOX_TOOLTIPS']);
+    button.innerHTML = renderIconDefinitionToSVGElement(InfoCircleOutlinedSvg, {
+      extraSVGAttrs: {
+        width: '16',
+        height: '16',
+        fill: 'currentColor',
+      },
+    });
+    // The button is styled in index.css, which can style hovering and focus.
+
+    button.addEventListener('click', () => {
+      setSearchTooltips(!searchTooltips);
+      searchTooltipsListener?.(searchTooltips);
+    });
+    // Clicking the button shouldn't take the focus from where it is (usually the search input),
+    // since Blockly closes the flyout when the focus goes somewhere it doesn't know about.
+    button.addEventListener('mousedown', (e) => e.preventDefault());
+
+    this.tooltipsButton = button;
+    this.updateTooltipsButton();
+    return button;
+  }
+
+  /** Makes the tooltips button show whether tooltips are searched. */
+  private updateTooltipsButton(): void {
+    const button = this.tooltipsButton;
+    if (!button) {
+      return;
+    }
+    button.setAttribute('aria-pressed', String(searchTooltips));
+    button.title = Blockly.Msg[
+        searchTooltips ? 'SEARCH_TOOLBOX_TOOLTIPS_ON' : 'SEARCH_TOOLBOX_TOOLTIPS_OFF'];
   }
 
   private getOrCreateSearchBar(): HTMLDivElement {
@@ -262,7 +347,8 @@ export class SearchableFlyout extends Blockly.VerticalFlyout {
     input.setAttribute('aria-label', Blockly.Msg['SEARCH_TOOLBOX']);
     input.spellcheck = false;
     input.autocomplete = 'off';
-    input.style.width = '100%';
+    input.style.flex = '1';
+    input.style.minWidth = '0';
     input.style.boxSizing = 'border-box';
     input.style.padding = '3px 6px';
     input.style.border = '1px solid #888';
@@ -279,7 +365,13 @@ export class SearchableFlyout extends Blockly.VerticalFlyout {
       }
     });
     input.addEventListener('focus', () => this.focusInput());
-    input.addEventListener('blur', () => this.releaseFocus());
+    // Keep the ephemeral focus while the focus moves within the search bar (for example, with
+    // shift-tab to the Tooltips checkbox).
+    searchBar.addEventListener('focusout', (e) => {
+      if (!(e.relatedTarget instanceof Node && searchBar.contains(e.relatedTarget))) {
+        this.releaseFocus();
+      }
+    });
     input.addEventListener('input', () => this.onSearchInput());
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && input.value) {
@@ -290,6 +382,7 @@ export class SearchableFlyout extends Blockly.VerticalFlyout {
       }
     });
 
+    searchBar.appendChild(this.createTooltipsButton());
     searchBar.appendChild(input);
     this.targetWorkspace.getInjectionDiv().appendChild(searchBar);
     this.searchBar = searchBar;
@@ -333,10 +426,11 @@ export class SearchableFlyout extends Blockly.VerticalFlyout {
     }
     const shown = this.isSearchable() && !!this.svgGroup_ &&
         this.svgGroup_.style.display !== 'none';
-    if (!shown && this.searchInput && document.activeElement === this.searchInput) {
-      // Release the ephemeral focus before the input loses the DOM focus, so Blockly sees it.
+    const focused = document.activeElement;
+    if (!shown && focused instanceof HTMLElement && this.searchBar.contains(focused)) {
+      // Release the ephemeral focus before the search bar loses the DOM focus, so Blockly sees it.
       this.releaseFocus();
-      this.searchInput.blur();
+      focused.blur();
     }
     this.searchBar.style.display = shown ? 'flex' : 'none';
   }
@@ -353,6 +447,8 @@ export class SearchableFlyout extends Blockly.VerticalFlyout {
     const inputForeground = theme.getComponentStyle('flyoutForegroundColour');
     this.searchInput.style.backgroundColor = inputBackground ?? '#fff';
     this.searchInput.style.color = inputForeground ?? '#000';
+    // Used by the styles of the tooltips button in index.css.
+    this.searchBar.style.setProperty('--mrc-flyout-search-foreground', inputForeground ?? '#000');
   }
 
   /**

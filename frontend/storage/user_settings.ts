@@ -56,6 +56,8 @@ export interface UserSettingsData {
   tourCompleted?: boolean;
   shownPythonToolboxCategories?: string[];
   hiddenLibraryToolboxKeys?: string[];
+  /** Whether searching in a toolbox category also searches the blocks' tooltips. */
+  searchToolboxTooltips?: boolean;
 }
 
 function makeProjectKey(storage: commonStorage.Storage, projectId: string): string {
