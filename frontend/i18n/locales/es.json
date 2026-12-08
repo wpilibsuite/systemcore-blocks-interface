@@ -538,7 +538,8 @@
       "RELEASED": "Liberado",
       "PORT_HAS_NO_CONTROLLER": "No hay ningún mando en el puerto de gamepad {{port}}, así que este bloque no hace nada. Usa Configurar Gamepads para agregar uno.",
       "PORT_HAS_NO_RUMBLE": "El mando del puerto de gamepad {{port}} no tiene motores de vibración, así que este bloque no hace nada.",
-      "PORT_HAS_NO_LEDS": "El mando del puerto de gamepad {{port}} no tiene LEDs, así que este bloque no hace nada."
+      "PORT_HAS_NO_LEDS": "El mando del puerto de gamepad {{port}} no tiene LEDs, así que este bloque no hace nada.",
+      "PORT_HAS_NO_INPUT": "El mando del puerto de gamepad {{port}} no tiene {{name}}, así que este bloque no hace nada. Elige otro."
     },
     "TOOLTIP": {
       "GAMEPAD_SET_LEDS": "Establece el color de los LEDs del gamepad. Los gamepads con un solo color de LED usan el valor más brillante de rojo, verde y azul.",

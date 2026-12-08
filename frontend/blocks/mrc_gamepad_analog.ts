@@ -29,7 +29,7 @@ export const setup = function() {
       this.setOutput(true, 'Number');
       this.setStyle(MRC_STYLE_DRIVER_STATION);
     },
-    ...Gamepad.makeGamepadBlockMethods(),
+    ...Gamepad.makeGamepadBlockMethods(undefined, Gamepad.AXIS_FIELD_NAME),
   };
 };
 

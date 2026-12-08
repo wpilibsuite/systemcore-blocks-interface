@@ -538,7 +538,8 @@
       "RELEASED": "Relâché",
       "PORT_HAS_NO_CONTROLLER": "Il n'y a pas de manette sur le port de manette {{port}}, donc ce bloc ne fait rien. Utilisez Configurer les manettes pour en ajouter une.",
       "PORT_HAS_NO_RUMBLE": "La manette du port de manette {{port}} n'a pas de moteurs de vibration, donc ce bloc ne fait rien.",
-      "PORT_HAS_NO_LEDS": "La manette du port de manette {{port}} n'a pas de LEDs, donc ce bloc ne fait rien."
+      "PORT_HAS_NO_LEDS": "La manette du port de manette {{port}} n'a pas de LEDs, donc ce bloc ne fait rien.",
+      "PORT_HAS_NO_INPUT": "La manette du port de manette {{port}} n'a pas de {{name}}, donc ce bloc ne fait rien. Choisissez-en un autre."
     },
     "TOOLTIP": {
       "GAMEPAD_SET_LEDS": "Règle la couleur des LEDs de la manette. Les manettes avec une seule couleur de LED utilisent la valeur la plus lumineuse entre le rouge, le vert et le bleu.",

@@ -120,6 +120,7 @@ describe('gamepad blocks in the editor', () => {
     Object.assign(Blockly.Msg, customTokens((key) => key.split('.').reduce<any>(
         (value, part) => value?.[part], en)));
     GamepadBoolean.setup();
+    GamepadRumble.setup();
   });
   afterEach(() => Gamepad.updateGamepadConfig(GamepadTypeUtils.getDefaultGamepadConfig()));
   afterAll(() => {
@@ -163,6 +164,59 @@ describe('gamepad blocks in the editor', () => {
       expect(block.getFieldValue(PORT)).toBe('4');
       expect(block.getFieldValue(BUTTON)).toBe('3');
       expect(setWarningText).toHaveBeenLastCalledWith(null);
+    } finally {
+      workspace.dispose();
+    }
+  });
+
+  test('a block keeps a rumble motor that the new controller does not have, and warns', () => {
+    const RUMBLE = Gamepad.RUMBLE_FIELD_NAME;
+    Gamepad.updateGamepadConfig({ 0: 'PlayStation 5 Gamepad' });
+    const workspace = new Blockly.Workspace();
+    try {
+      const block = Blockly.serialization.blocks.append({
+        type: GamepadRumble.BLOCK_NAME,
+        fields: { [PORT]: '0', [RUMBLE]: 'TRIGGER_LEFT_RUMBLE' },
+      }, workspace);
+      const setWarningText = vi.spyOn(block, 'setWarningText');
+      (block as any).mrcOnLoad();
+      expect(setWarningText).toHaveBeenLastCalledWith(null);
+
+      // A PS4 controller has rumble motors, but not in its triggers.
+      Gamepad.updateGamepadConfig({ 0: 'PlayStation 4 Gamepad' });
+      expect(block.getFieldValue(RUMBLE)).toBe('TRIGGER_LEFT_RUMBLE');
+      const field = block.getField(RUMBLE) as Blockly.FieldDropdown;
+      expect(field.getOptions(false).map((option) => option[1])).toContain('TRIGGER_LEFT_RUMBLE');
+      expect(field.getText()).toBe(en.BLOCKLY.GAMEPAD.RUMBLE_LEFT_TRIGGER);
+      expect(setWarningText).toHaveBeenLastCalledWith(en.BLOCKLY.GAMEPAD.PORT_HAS_NO_INPUT
+          .replace('{{port}}', '0')
+          .replace('{{name}}', en.BLOCKLY.GAMEPAD.RUMBLE_LEFT_TRIGGER));
+
+      // Changing back to a controller that has it removes the warning.
+      Gamepad.updateGamepadConfig({ 0: 'PlayStation 5 Gamepad' });
+      expect(block.getFieldValue(RUMBLE)).toBe('TRIGGER_LEFT_RUMBLE');
+      expect(setWarningText).toHaveBeenLastCalledWith(null);
+    } finally {
+      workspace.dispose();
+    }
+  });
+
+  test('a block keeps a button that the new controller does not have, and warns', () => {
+    Gamepad.updateGamepadConfig({ 0: 'Steam Controller' });
+    const workspace = new Blockly.Workspace();
+    try {
+      const block = Blockly.serialization.blocks.append({
+        type: GamepadBoolean.BLOCK_NAME,
+        fields: { [PORT]: '0', [BUTTON]: '16', [Gamepad.ACTION_FIELD_NAME]: 'IS_DOWN' },
+      }, workspace);
+      const setWarningText = vi.spyOn(block, 'setWarningText');
+
+      // An XBOX controller has no paddles.
+      Gamepad.updateGamepadConfig({ 0: 'XBOX Gamepad' });
+      expect(block.getFieldValue(BUTTON)).toBe('16');
+      expect(setWarningText).toHaveBeenLastCalledWith(en.BLOCKLY.GAMEPAD.PORT_HAS_NO_INPUT
+          .replace('{{port}}', '0')
+          .replace('{{name}}', en.BLOCKLY.GAMEPAD.BUTTON_RIGHT_PADDLE_1));
     } finally {
       workspace.dispose();
     }

@@ -37,7 +37,7 @@ export const setup = function() {
       this.setNextStatement(true, null);
       this.setStyle(MRC_STYLE_DRIVER_STATION);
     },
-    ...Gamepad.makeGamepadBlockMethods(Gamepad.GamepadOutput.RUMBLE),
+    ...Gamepad.makeGamepadBlockMethods(Gamepad.GamepadOutput.RUMBLE, Gamepad.RUMBLE_FIELD_NAME),
   };
 };
 

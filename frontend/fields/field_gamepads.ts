@@ -8,6 +8,7 @@
 import * as Blockly from 'blockly/core';
 import * as storageProject from '../storage/project';
 import { GAMEPAD_TYPE_NONE, GamepadType, GamepadTypeUtils } from '../types/GamepadType';
+import * as GenericGamepad from '../types/hid_devices/gamepad_generic';
 import { FieldDropdownWithBorderRect } from './FieldDropdown';
 import { GamepadDropdownOptionsChange } from './gamepad_dropdown_options_change';
 
@@ -65,6 +66,26 @@ export function getPortWarning(portValue: string, output?: GamepadOutput): strin
     return messageName ? Blockly.Msg[messageName].replace('{{port}}', portValue) : null;
 }
 
+/**
+ * Returns the warning for the given gamepad block: the warning for its port (see getPortWarning),
+ * or, if the port's controller doesn't have the button, axis, or rumble motor in the field with
+ * the given name, a warning that says so. Returns null if there is nothing to warn about.
+ */
+export function getBlockWarning(
+    block: Blockly.Block, output?: GamepadOutput, childFieldName?: string): string | null {
+    const portValue = block.getFieldValue(PORT_FIELD_NAME) ?? '';
+    const portWarning = getPortWarning(portValue, output);
+    if (portWarning || !childFieldName) {
+        return portWarning;
+    }
+    const childField = block.getField(childFieldName);
+    const missingName = childField instanceof FieldGamepadChildDropdown
+        ? childField.getMissingValueName() : null;
+    return missingName === null ? null : Blockly.Msg['GAMEPAD_PORT_HAS_NO_INPUT']
+        .replace('{{port}}', portValue)
+        .replace('{{name}}', missingName);
+}
+
 export const PORT_FIELD_NAME = 'GAMEPAD_PORT';
 export const BUTTON_FIELD_NAME = 'GAMEPAD_BUTTON';
 export const ACTION_FIELD_NAME = 'GAMEPAD_ACTION';
@@ -86,12 +107,13 @@ const ACTION_CONFIG = new Map([
 
 
 /**
- * Returns the methods that a gamepad block needs to keep its warning (see getPortWarning) and the
- * options of its fields up to date. output is the output that the block uses, if any.
+ * Returns the methods that a gamepad block needs to keep its warning (see getBlockWarning) and the
+ * options of its fields up to date. output is the output that the block uses, if any, and
+ * childFieldName is the name of its button, axis, or rumble field, if it has one.
  */
-export function makeGamepadBlockMethods(output?: GamepadOutput) {
+export function makeGamepadBlockMethods(output?: GamepadOutput, childFieldName?: string) {
     const updateWarning = function(this: Blockly.Block): void {
-        this.setWarningText(getPortWarning(this.getFieldValue(PORT_FIELD_NAME) ?? '', output));
+        this.setWarningText(getBlockWarning(this, output, childFieldName));
     };
     return {
         mrcOnLoad: updateWarning,
@@ -108,7 +130,7 @@ export function makeGamepadBlockMethods(output?: GamepadOutput) {
 }
 
 export function createTitleField(): Blockly.Field {
-    return new Blockly.FieldLabel(Blockly.Msg['GAMEPAD']);   
+    return new Blockly.FieldLabel(Blockly.Msg['GAMEPAD']);
 }
 
 /** An output that only some gamepad types support. */
@@ -201,21 +223,18 @@ interface DependencyData {
 /** The value and text of the only option of a dropdown that has nothing to choose. */
 const NO_OPTIONS = '---';
 
-/**
- * Returns whether the child field has only the NO_OPTIONS placeholder. (dependencyData is
- * undefined while the field's superclass constructor sets its first value.)
- */
-function hasNoOptions(dependencyData: DependencyData | undefined): boolean {
-  const options = dependencyData?.derivedOptions;
-  return options !== undefined && options.length === 1 && options[0][1] === NO_OPTIONS;
-}
+type ChildConfig = Map<string, { display: () => string }>;
 
 /**
- * A dropdown field for gamepad buttons that automatically updates its options
- * based on the selected gamepad port. When the port changes, the button options
- * update to match the capabilities of the newly selected gamepad type.
+ * A dropdown field for the buttons, axes, or rumble motors of the controller on the port chosen
+ * in the parent (port) field. When the port changes, the options change to those of the port's
+ * controller.
+ *
+ * The field keeps its value even when the port's controller doesn't have it (or the port has no
+ * controller), instead of silently changing to another button, axis, or rumble motor. The value
+ * is then shown as an extra option, and the block shows a warning (see getBlockWarning).
  */
-export class FieldGamepadButtonDropdown extends FieldDropdownWithBorderRect {
+abstract class FieldGamepadChildDropdown extends FieldDropdownWithBorderRect {
   /**
    * Contains data used by this dropdown field's menu generator.
    * This is public so that the GamepadDropdownOptionsChange event can
@@ -227,8 +246,6 @@ export class FieldGamepadButtonDropdown extends FieldDropdownWithBorderRect {
   private parentName: string;
 
   /**
-   * Constructs a new FieldGamepadButtonDropdown.
-   *
    * @param parentName The name of the parent field whose value determines this
    *    field's available options. Defaults to PORT_FIELD_NAME.
    * @param validator An optional function that is called to validate changes to
@@ -241,656 +258,239 @@ export class FieldGamepadButtonDropdown extends FieldDropdownWithBorderRect {
     validator?: Blockly.FieldValidator,
     config?: Blockly.FieldConfig,
   ) {
-    const dependencyData: DependencyData = {};
-
-    // A menu option generator function for this child field that reads the
-    // derived options in the dependency data if available.
-    const menuGenerator: Blockly.MenuGeneratorFunction = () => {
-      // If derivedOptions has been initialized, use that.
-      if (dependencyData.derivedOptions) {
-        return dependencyData.derivedOptions;
-      }
-
-      // Fall back on the options corresponding to the parent field's current value.
-      if (dependencyData.parentField) {
-        const portValue = dependencyData.parentField.getValue();
-        if (portValue) {
-          const port = Number(portValue);
-          const gamepadType = GamepadTypeUtils.getGamepad(port, currentGamepadConfig);
-          const buttonConfig = GamepadTypeUtils.getButtonConfig(gamepadType);
-          if (buttonConfig) {
-            const options: Blockly.MenuOption[] = [];
-            for (const [key, configItem] of buttonConfig.entries()) {
-              options.push([configItem.display(), key]);
-            }
-            if (options.length > 0) {
-              return options;
-            }
-          }
-        }
-      }
-
-      // Fall back on basic default options.
-      return [['---', '---']];
-    };
-
-    super(menuGenerator, validator, config);
+    // Blockly calls the menu generator as a method of the field, which is this field.
+    super(function(this: Blockly.FieldDropdown) {
+      return (this as FieldGamepadChildDropdown).generateOptions();
+    }, validator, config);
     this.parentName = parentName;
-    this.dependencyData = dependencyData;
+    this.dependencyData = {};
+  }
+
+  /** Returns the config of the given type, or null if it has none. */
+  protected abstract getConfig(type: GamepadType): ChildConfig | null;
+
+  /**
+   * Returns the config of the generic gamepad, which names values that the port's controller
+   * doesn't have. (The same value is the same physical button, axis, or rumble motor on every
+   * controller.)
+   */
+  protected abstract getGenericConfig(): ChildConfig;
+
+  /** Returns the config of the controller on the port in the parent field, or null. */
+  private getPortConfig(portValue: string | null | undefined): ChildConfig | null {
+    if (!portValue) {
+      return null;
+    }
+    return this.getConfig(GamepadTypeUtils.getGamepad(Number(portValue), currentGamepadConfig));
+  }
+
+  /** Returns the options for the controller on the port in the parent field. */
+  private getAvailableOptions(portValue: string | null | undefined): Blockly.MenuOption[] {
+    return Array.from(this.getPortConfig(portValue)?.entries() ?? [])
+        .map(([key, configItem]) => [configItem.display(), key]);
+  }
+
+  /** The menu generator: the available options, plus the value if it isn't one of them. */
+  private generateOptions(): Blockly.MenuOption[] {
+    // dependencyData is undefined while the superclass constructor sets the first value.
+    const options = (this.dependencyData?.derivedOptions ??
+        this.getAvailableOptions(this.dependencyData?.parentField?.getValue()))
+        .filter((option) => option[1] !== NO_OPTIONS);
+    const value = this.getValue();
+    if (value && value !== NO_OPTIONS && !options.some((option) => option[1] === value)) {
+      options.push([this.getGenericConfig().get(value)?.display() ?? value, value]);
+    }
+    return options.length > 0 ? options : [[NO_OPTIONS, NO_OPTIONS]];
   }
 
   /**
-   * Constructs a FieldGamepadButtonDropdown from a JSON arg object.
-   *
-   * @param options A JSON object with optional "parentName" property.
-   * @returns The new field instance.
+   * Returns the name of the value if the controller on the port doesn't have it, or null if it
+   * does, if the port has no controller (getPortWarning covers that), or if there is no value.
    */
+  getMissingValueName(): string | null {
+    const value = this.getValue();
+    const portConfig = this.getPortConfig(this.dependencyData.parentField?.getValue());
+    if (!value || value === NO_OPTIONS || portConfig === null || portConfig.has(value)) {
+      return null;
+    }
+    return this.getGenericConfig().get(value)?.display() ?? value;
+  }
+
+  /**
+   * Accepts any value, so that a block keeps its saved value when the port's controller doesn't
+   * have it. (The menu generator adds it to the options.)
+   */
+  protected override doClassValidation_(newValue?: string): string | null {
+    return newValue ? newValue : super.doClassValidation_(newValue);
+  }
+
+  protected override doValueUpdate_(newValue: string): void {
+    super.doValueUpdate_(newValue);
+    // The cached options were generated for the old value, so they might not have an option for
+    // the new value, which is needed to show it. Generate them again and update the shown option.
+    this.getOptions(false);
+    super.doValueUpdate_(newValue);
+  }
+
+  /**
+   * Attach this field to a block.
+   *
+   * @param block The block containing this field.
+   */
+  setSourceBlock(block: Blockly.Block) {
+    super.setSourceBlock(block);
+
+    const parentField: Blockly.Field<string> | null = block.getField(
+      this.parentName,
+    );
+
+    if (!parentField) {
+      throw new Error(
+        'Could not find a parent field with the name ' +
+          this.parentName +
+          ' for the gamepad dropdown.',
+      );
+    }
+
+    this.dependencyData.parentField = parentField;
+
+    const oldValidator = parentField.getValidator();
+
+    // A validator function for the parent field that has the side effect of
+    // updating the options of this child dropdown field based on the new value
+    // of the parent field whenever it changes.
+    parentField.setValidator((newValue) => {
+      if (oldValidator) {
+        const validatedValue = oldValidator(newValue);
+        // If a validator returns null, that means the new value is invalid and
+        // the change should be canceled.
+        if (validatedValue === null) {
+          return null;
+        }
+        // If a validator returns undefined, that means no change. Otherwise,
+        // use the returned value as the new value.
+        if (validatedValue !== undefined) {
+          newValue = validatedValue;
+        }
+      }
+      this.updateOptionsBasedOnNewValue(newValue);
+      return newValue;
+    });
+    this.updateOptionsBasedOnNewValue(parentField.getValue() ?? undefined);
+  }
+
+  /**
+   * Updates the options of this child dropdown field based on the new value of
+   * the parent field.
+   *
+   * @param newValue The newly assigned port value.
+   */
+  private updateOptionsBasedOnNewValue(newValue: string | undefined): void {
+    if (newValue == undefined) {
+      return;
+    }
+
+    const block = this.getSourceBlock();
+    if (!block) {
+      throw new Error(
+        'Could not validate a field that is not attached to a block: ' +
+          this.name,
+      );
+    }
+
+    const oldChildValue = this.getValue();
+    const oldChildOptions = this.getOptions(false);
+    const newChildOptions = this.getAvailableOptions(newValue);
+
+    // Keep the child field's value, even if the new port's controller doesn't have it (the block
+    // shows a warning instead). If there is no value yet, use the first option.
+    const newChildValue = (oldChildValue && oldChildValue !== NO_OPTIONS)
+      ? oldChildValue
+      : (newChildOptions[0]?.[1] ?? NO_OPTIONS);
+
+    // Record the options so that the option generator can access them.
+    this.dependencyData.derivedOptions = newChildOptions;
+
+    // Re-run the option generator to update the options on the dropdown.
+    this.getOptions(false);
+
+    // Update this child field's value without broadcasting the normal change
+    // event. The normal value change event can't be properly undone, because
+    // the old value may not be one of the currently valid options, so a custom
+    // change event will be broadcast instead that handles swapping the options
+    // and the value at the same time.
+    Blockly.Events.disable();
+    this.setValue(newChildValue);
+    Blockly.Events.enable();
+
+    if (Blockly.Events.getRecordUndo()) {
+      if (!Blockly.Events.getGroup()) {
+        // Start a change group before the change event. The change event for
+        // the parent field value will be created after this function returns
+        // and will be part of the same group.
+        Blockly.Events.setGroup(true);
+        // Clear the change group later, after all related events have been
+        // broadcast, but before the user performs any more actions.
+        setTimeout(() => Blockly.Events.setGroup(false));
+      }
+
+      // Record that the child field's options and value have changed.
+      Blockly.Events.fire(
+        new GamepadDropdownOptionsChange(
+          block,
+          this.name,
+          oldChildValue ?? undefined,
+          newChildValue ?? undefined,
+          oldChildOptions,
+          newChildOptions,
+        ),
+      );
+    }
+  }
+}
+
+/** A dropdown field for the buttons of the controller on the selected port. */
+export class FieldGamepadButtonDropdown extends FieldGamepadChildDropdown {
   static fromJson(options: any): FieldGamepadButtonDropdown {
-    return new FieldGamepadButtonDropdown(
-      options['parentName'],
-      undefined,
-      options,
-    );
+    return new FieldGamepadButtonDropdown(options['parentName'], undefined, options);
   }
 
-  /**
-   * Accepts any value while the port has no options (see updateOptionsBasedOnNewValue), so that
-   * the saved value of a block whose port has no controller is kept.
-   */
-  protected override doClassValidation_(newValue?: string): string | null {
-    return newValue !== undefined && hasNoOptions(this.dependencyData)
-        ? newValue : super.doClassValidation_(newValue);
+  protected getConfig(type: GamepadType): ChildConfig | null {
+    return GamepadTypeUtils.getButtonConfig(type);
   }
 
-  /**
-   * Attach this field to a block.
-   *
-   * @param block The block containing this field.
-   */
-  setSourceBlock(block: Blockly.Block) {
-    super.setSourceBlock(block);
-
-    const parentField: Blockly.Field<string> | null = block.getField(
-      this.parentName,
-    );
-
-    if (!parentField) {
-      throw new Error(
-        'Could not find a parent field with the name ' +
-          this.parentName +
-          ' for the gamepad button dropdown.',
-      );
-    }
-
-    this.dependencyData.parentField = parentField;
-
-    const oldValidator = parentField.getValidator();
-
-    // A validator function for the parent field that has the side effect of
-    // updating the options of this child dropdown field based on the new value
-    // of the parent field whenever it changes.
-    parentField.setValidator((newValue) => {
-      if (oldValidator) {
-        const validatedValue = oldValidator(newValue);
-        // If a validator returns null, that means the new value is invalid and
-        // the change should be canceled.
-        if (validatedValue === null) {
-          return null;
-        }
-        // If a validator returns undefined, that means no change. Otherwise,
-        // use the returned value as the new value.
-        if (validatedValue !== undefined) {
-          newValue = validatedValue;
-        }
-      }
-      this.updateOptionsBasedOnNewValue(newValue);
-      return newValue;
-    });
-    this.updateOptionsBasedOnNewValue(parentField.getValue() ?? undefined);
-  }
-
-  /**
-   * Updates the options of this child dropdown field based on the new value of
-   * the parent field.
-   *
-   * @param newValue The newly assigned port value.
-   */
-  private updateOptionsBasedOnNewValue(newValue: string | undefined): void {
-    if (newValue == undefined) {
-      return;
-    }
-
-    const block = this.getSourceBlock();
-    if (!block) {
-      throw new Error(
-        'Could not validate a field that is not attached to a block: ' +
-          this.name,
-      );
-    }
-
-    const port = Number(newValue);
-    const gamepadType = GamepadTypeUtils.getGamepad(port, currentGamepadConfig);
-    const buttonConfig = GamepadTypeUtils.getButtonConfig(gamepadType);
-
-    const oldChildValue = this.getValue();
-    const oldChildOptions = this.getOptions(false);
-    let newChildOptions: Blockly.MenuOption[] = [];
-
-    if (buttonConfig) {
-      for (const [key, configItem] of buttonConfig.entries()) {
-        newChildOptions.push([configItem.display(), key]);
-      }
-    }
-
-    // If no options are available (because the port has no controller), use a placeholder, and
-    // keep the child field's value so that it is still there when a controller is configured.
-    const hasNoOptions = newChildOptions.length === 0;
-    if (hasNoOptions) {
-      newChildOptions = [[NO_OPTIONS, NO_OPTIONS]];
-    }
-
-    // If the child field's value is still available in the new options, keep
-    // it, otherwise change the field's value to the first available option.
-    const newOptionsIncludeOldValue =
-      newChildOptions.find((option) => option[1] == oldChildValue) != undefined;
-    const newChildValue = (newOptionsIncludeOldValue || (hasNoOptions && oldChildValue))
-      ? oldChildValue
-      : newChildOptions[0][1];
-
-    // Record the options so that the option generator can access them.
-    this.dependencyData.derivedOptions = newChildOptions;
-
-    // Re-run the option generator to update the options on the dropdown.
-    this.getOptions(false);
-
-    // Update this child field's value without broadcasting the normal change
-    // event. The normal value change event can't be properly undone, because
-    // the old value may not be one of the currently valid options, so a custom
-    // change event will be broadcast instead that handles swapping the options
-    // and the value at the same time.
-    Blockly.Events.disable();
-    this.setValue(newChildValue);
-    Blockly.Events.enable();
-
-    if (Blockly.Events.getRecordUndo()) {
-      if (!Blockly.Events.getGroup()) {
-        // Start a change group before the change event. The change event for
-        // the parent field value will be created after this function returns
-        // and will be part of the same group.
-        Blockly.Events.setGroup(true);
-        // Clear the change group later, after all related events have been
-        // broadcast, but before the user performs any more actions.
-        setTimeout(() => Blockly.Events.setGroup(false));
-      }
-
-      // Record that the child field's options and value have changed.
-      Blockly.Events.fire(
-        new GamepadDropdownOptionsChange(
-          block,
-          this.name,
-          oldChildValue ?? undefined,
-          newChildValue ?? undefined,
-          oldChildOptions,
-          newChildOptions,
-        ),
-      );
-    }
+  protected getGenericConfig(): ChildConfig {
+    return GenericGamepad.getButtonConfig();
   }
 }
 
-/**
- * A dropdown field for gamepad axes that automatically updates its options
- * based on the selected gamepad port. When the port changes, the axis options
- * update to match the capabilities of the newly selected gamepad type.
- */
-export class FieldGamepadAxisDropdown extends FieldDropdownWithBorderRect {
-  /**
-   * Contains data used by this dropdown field's menu generator.
-   * This is public so that the GamepadDropdownOptionsChange event can
-   * update it while undoing/redoing.
-   */
-  dependencyData: DependencyData;
-
-  /** The name of the field that determines this field's options. */
-  private parentName: string;
-
-  /**
-   * Constructs a new FieldGamepadAxisDropdown.
-   *
-   * @param parentName The name of the parent field whose value determines this
-   *    field's available options. Defaults to PORT_FIELD_NAME.
-   * @param validator An optional function that is called to validate changes to
-   *    this field's value.
-   * @param config An optional map of general options used to configure the
-   *    field, such as a tooltip.
-   */
-  constructor(
-    parentName: string = PORT_FIELD_NAME,
-    validator?: Blockly.FieldValidator,
-    config?: Blockly.FieldConfig,
-  ) {
-    const dependencyData: DependencyData = {};
-
-    // A menu option generator function for this child field that reads the
-    // derived options in the dependency data if available.
-    const menuGenerator: Blockly.MenuGeneratorFunction = () => {
-      // If derivedOptions has been initialized, use that.
-      if (dependencyData.derivedOptions) {
-        return dependencyData.derivedOptions;
-      }
-
-      // Fall back on the options corresponding to the parent field's current value.
-      if (dependencyData.parentField) {
-        const portValue = dependencyData.parentField.getValue();
-        if (portValue) {
-          const port = Number(portValue);
-          const gamepadType = GamepadTypeUtils.getGamepad(port, currentGamepadConfig);
-          const axisConfig = GamepadTypeUtils.getAxisConfig(gamepadType);
-          if (axisConfig) {
-            const options: Blockly.MenuOption[] = [];
-            for (const [key, configItem] of axisConfig.entries()) {
-              options.push([configItem.display(), key]);
-            }
-            if (options.length > 0) {
-              return options;
-            }
-          }
-        }
-      }
-
-      // Fall back on basic default options.
-      return [['---', '---']];
-    };
-
-    super(menuGenerator, validator, config);
-    this.parentName = parentName;
-    this.dependencyData = dependencyData;
-  }
-
-  /**
-   * Constructs a FieldGamepadAxisDropdown from a JSON arg object.
-   *
-   * @param options A JSON object with optional "parentName" property.
-   * @returns The new field instance.
-   */
+/** A dropdown field for the axes of the controller on the selected port. */
+export class FieldGamepadAxisDropdown extends FieldGamepadChildDropdown {
   static fromJson(options: any): FieldGamepadAxisDropdown {
-    return new FieldGamepadAxisDropdown(
-      options['parentName'],
-      undefined,
-      options,
-    );
+    return new FieldGamepadAxisDropdown(options['parentName'], undefined, options);
   }
 
-  /**
-   * Accepts any value while the port has no options (see updateOptionsBasedOnNewValue), so that
-   * the saved value of a block whose port has no controller is kept.
-   */
-  protected override doClassValidation_(newValue?: string): string | null {
-    return newValue !== undefined && hasNoOptions(this.dependencyData)
-        ? newValue : super.doClassValidation_(newValue);
+  protected getConfig(type: GamepadType): ChildConfig | null {
+    return GamepadTypeUtils.getAxisConfig(type);
   }
 
-  /**
-   * Attach this field to a block.
-   *
-   * @param block The block containing this field.
-   */
-  setSourceBlock(block: Blockly.Block) {
-    super.setSourceBlock(block);
-
-    const parentField: Blockly.Field<string> | null = block.getField(
-      this.parentName,
-    );
-
-    if (!parentField) {
-      throw new Error(
-        'Could not find a parent field with the name ' +
-          this.parentName +
-          ' for the gamepad axis dropdown.',
-      );
-    }
-
-    this.dependencyData.parentField = parentField;
-
-    const oldValidator = parentField.getValidator();
-
-    // A validator function for the parent field that has the side effect of
-    // updating the options of this child dropdown field based on the new value
-    // of the parent field whenever it changes.
-    parentField.setValidator((newValue) => {
-      if (oldValidator) {
-        const validatedValue = oldValidator(newValue);
-        // If a validator returns null, that means the new value is invalid and
-        // the change should be canceled.
-        if (validatedValue === null) {
-          return null;
-        }
-        // If a validator returns undefined, that means no change. Otherwise,
-        // use the returned value as the new value.
-        if (validatedValue !== undefined) {
-          newValue = validatedValue;
-        }
-      }
-      this.updateOptionsBasedOnNewValue(newValue);
-      return newValue;
-    });
-    this.updateOptionsBasedOnNewValue(parentField.getValue() ?? undefined);
-  }
-
-  /**
-   * Updates the options of this child dropdown field based on the new value of
-   * the parent field.
-   *
-   * @param newValue The newly assigned port value.
-   */
-  private updateOptionsBasedOnNewValue(newValue: string | undefined): void {
-    if (newValue == undefined) {
-      return;
-    }
-
-    const block = this.getSourceBlock();
-    if (!block) {
-      throw new Error(
-        'Could not validate a field that is not attached to a block: ' +
-          this.name,
-      );
-    }
-
-    const port = Number(newValue);
-    const gamepadType = GamepadTypeUtils.getGamepad(port, currentGamepadConfig);
-    const axisConfig = GamepadTypeUtils.getAxisConfig(gamepadType);
-
-    const oldChildValue = this.getValue();
-    const oldChildOptions = this.getOptions(false);
-    let newChildOptions: Blockly.MenuOption[] = [];
-
-    if (axisConfig) {
-      for (const [key, configItem] of axisConfig.entries()) {
-        newChildOptions.push([configItem.display(), key]);
-      }
-    }
-
-    // If no options are available (because the port has no controller), use a placeholder, and
-    // keep the child field's value so that it is still there when a controller is configured.
-    const hasNoOptions = newChildOptions.length === 0;
-    if (hasNoOptions) {
-      newChildOptions = [[NO_OPTIONS, NO_OPTIONS]];
-    }
-
-    // If the child field's value is still available in the new options, keep
-    // it, otherwise change the field's value to the first available option.
-    const newOptionsIncludeOldValue =
-      newChildOptions.find((option) => option[1] == oldChildValue) != undefined;
-    const newChildValue = (newOptionsIncludeOldValue || (hasNoOptions && oldChildValue))
-      ? oldChildValue
-      : newChildOptions[0][1];
-
-    // Record the options so that the option generator can access them.
-    this.dependencyData.derivedOptions = newChildOptions;
-
-    // Re-run the option generator to update the options on the dropdown.
-    this.getOptions(false);
-
-    // Update this child field's value without broadcasting the normal change
-    // event. The normal value change event can't be properly undone, because
-    // the old value may not be one of the currently valid options, so a custom
-    // change event will be broadcast instead that handles swapping the options
-    // and the value at the same time.
-    Blockly.Events.disable();
-    this.setValue(newChildValue);
-    Blockly.Events.enable();
-
-    if (Blockly.Events.getRecordUndo()) {
-      if (!Blockly.Events.getGroup()) {
-        // Start a change group before the change event. The change event for
-        // the parent field value will be created after this function returns
-        // and will be part of the same group.
-        Blockly.Events.setGroup(true);
-        // Clear the change group later, after all related events have been
-        // broadcast, but before the user performs any more actions.
-        setTimeout(() => Blockly.Events.setGroup(false));
-      }
-
-      // Record that the child field's options and value have changed.
-      Blockly.Events.fire(
-        new GamepadDropdownOptionsChange(
-          block,
-          this.name,
-          oldChildValue ?? undefined,
-          newChildValue ?? undefined,
-          oldChildOptions,
-          newChildOptions,
-        ),
-      );
-    }
+  protected getGenericConfig(): ChildConfig {
+    return GenericGamepad.getAxisConfig();
   }
 }
 
-/**
- * A dropdown field for gamepad rumble motors that automatically updates its options
- * based on the selected gamepad port. When the port changes, the rumble options
- * update to match the capabilities of the newly selected gamepad type.
- */
-export class FieldGamepadRumbleDropdown extends FieldDropdownWithBorderRect {
-  /**
-   * Contains data used by this dropdown field's menu generator.
-   * This is public so that the GamepadDropdownOptionsChange event can
-   * update it while undoing/redoing.
-   */
-  dependencyData: DependencyData;
-
-  /** The name of the field that determines this field's options. */
-  private parentName: string;
-
-  /**
-   * Constructs a new FieldGamepadRumbleDropdown.
-   *
-   * @param parentName The name of the parent field whose value determines this
-   *    field's available options. Defaults to PORT_FIELD_NAME.
-   * @param validator An optional function that is called to validate changes to
-   *    this field's value.
-   * @param config An optional map of general options used to configure the
-   *    field, such as a tooltip.
-   */
-  constructor(
-    parentName: string = PORT_FIELD_NAME,
-    validator?: Blockly.FieldValidator,
-    config?: Blockly.FieldConfig,
-  ) {
-    const dependencyData: DependencyData = {};
-
-    // A menu option generator function for this child field that reads the
-    // derived options in the dependency data if available.
-    const menuGenerator: Blockly.MenuGeneratorFunction = () => {
-      // If derivedOptions has been initialized, use that.
-      if (dependencyData.derivedOptions) {
-        return dependencyData.derivedOptions;
-      }
-
-      // Fall back on the options corresponding to the parent field's current value.
-      if (dependencyData.parentField) {
-        const portValue = dependencyData.parentField.getValue();
-        if (portValue) {
-          const port = Number(portValue);
-          const gamepadType = GamepadTypeUtils.getGamepad(port, currentGamepadConfig);
-          const rumbleConfig = GamepadTypeUtils.getRumbleConfig(gamepadType);
-          if (rumbleConfig) {
-            const options: Blockly.MenuOption[] = [];
-            for (const [key, configItem] of rumbleConfig.entries()) {
-              options.push([configItem.display(), key]);
-            }
-            if (options.length > 0) {
-              return options;
-            }
-          }
-        }
-      }
-
-      // Fall back on basic default options.
-      return [['---', '---']];
-    };
-
-    super(menuGenerator, validator, config);
-    this.parentName = parentName;
-    this.dependencyData = dependencyData;
-  }
-
-  /**
-   * Constructs a FieldGamepadRumbleDropdown from a JSON arg object.
-   *
-   * @param options A JSON object with optional "parentName" property.
-   * @returns The new field instance.
-   */
+/** A dropdown field for the rumble motors of the controller on the selected port. */
+export class FieldGamepadRumbleDropdown extends FieldGamepadChildDropdown {
   static fromJson(options: any): FieldGamepadRumbleDropdown {
-    return new FieldGamepadRumbleDropdown(
-      options['parentName'],
-      undefined,
-      options,
-    );
+    return new FieldGamepadRumbleDropdown(options['parentName'], undefined, options);
   }
 
-  /**
-   * Accepts any value while the port has no options (see updateOptionsBasedOnNewValue), so that
-   * the saved value of a block whose port has no controller is kept.
-   */
-  protected override doClassValidation_(newValue?: string): string | null {
-    return newValue !== undefined && hasNoOptions(this.dependencyData)
-        ? newValue : super.doClassValidation_(newValue);
+  protected getConfig(type: GamepadType): ChildConfig | null {
+    return GamepadTypeUtils.getRumbleConfig(type);
   }
 
-  /**
-   * Attach this field to a block.
-   *
-   * @param block The block containing this field.
-   */
-  setSourceBlock(block: Blockly.Block) {
-    super.setSourceBlock(block);
-
-    const parentField: Blockly.Field<string> | null = block.getField(
-      this.parentName,
-    );
-
-    if (!parentField) {
-      throw new Error(
-        'Could not find a parent field with the name ' +
-          this.parentName +
-          ' for the gamepad rumble dropdown.',
-      );
-    }
-
-    this.dependencyData.parentField = parentField;
-
-    const oldValidator = parentField.getValidator();
-
-    // A validator function for the parent field that has the side effect of
-    // updating the options of this child dropdown field based on the new value
-    // of the parent field whenever it changes.
-    parentField.setValidator((newValue) => {
-      if (oldValidator) {
-        const validatedValue = oldValidator(newValue);
-        // If a validator returns null, that means the new value is invalid and
-        // the change should be canceled.
-        if (validatedValue === null) {
-          return null;
-        }
-        // If a validator returns undefined, that means no change. Otherwise,
-        // use the returned value as the new value.
-        if (validatedValue !== undefined) {
-          newValue = validatedValue;
-        }
-      }
-      this.updateOptionsBasedOnNewValue(newValue);
-      return newValue;
-    });
-    this.updateOptionsBasedOnNewValue(parentField.getValue() ?? undefined);
-  }
-
-  /**
-   * Updates the options of this child dropdown field based on the new value of
-   * the parent field.
-   *
-   * @param newValue The newly assigned port value.
-   */
-  private updateOptionsBasedOnNewValue(newValue: string | undefined): void {
-    if (newValue == undefined) {
-      return;
-    }
-
-    const block = this.getSourceBlock();
-    if (!block) {
-      throw new Error(
-        'Could not validate a field that is not attached to a block: ' +
-          this.name,
-      );
-    }
-
-    const port = Number(newValue);
-    const gamepadType = GamepadTypeUtils.getGamepad(port, currentGamepadConfig);
-    const rumbleConfig = GamepadTypeUtils.getRumbleConfig(gamepadType);
-
-    const oldChildValue = this.getValue();
-    const oldChildOptions = this.getOptions(false);
-    let newChildOptions: Blockly.MenuOption[] = [];
-
-    if (rumbleConfig) {
-      for (const [key, configItem] of rumbleConfig.entries()) {
-        newChildOptions.push([configItem.display(), key]);
-      }
-    }
-
-    // If no options are available (because the port has no controller), use a placeholder, and
-    // keep the child field's value so that it is still there when a controller is configured.
-    const hasNoOptions = newChildOptions.length === 0;
-    if (hasNoOptions) {
-      newChildOptions = [[NO_OPTIONS, NO_OPTIONS]];
-    }
-
-    // If the child field's value is still available in the new options, keep
-    // it, otherwise change the field's value to the first available option.
-    const newOptionsIncludeOldValue =
-      newChildOptions.find((option) => option[1] == oldChildValue) != undefined;
-    const newChildValue = (newOptionsIncludeOldValue || (hasNoOptions && oldChildValue))
-      ? oldChildValue
-      : newChildOptions[0][1];
-
-    // Record the options so that the option generator can access them.
-    this.dependencyData.derivedOptions = newChildOptions;
-
-    // Re-run the option generator to update the options on the dropdown.
-    this.getOptions(false);
-
-    // Update this child field's value without broadcasting the normal change
-    // event. The normal value change event can't be properly undone, because
-    // the old value may not be one of the currently valid options, so a custom
-    // change event will be broadcast instead that handles swapping the options
-    // and the value at the same time.
-    Blockly.Events.disable();
-    this.setValue(newChildValue);
-    Blockly.Events.enable();
-
-    if (Blockly.Events.getRecordUndo()) {
-      if (!Blockly.Events.getGroup()) {
-        // Start a change group before the change event. The change event for
-        // the parent field value will be created after this function returns
-        // and will be part of the same group.
-        Blockly.Events.setGroup(true);
-        // Clear the change group later, after all related events have been
-        // broadcast, but before the user performs any more actions.
-        setTimeout(() => Blockly.Events.setGroup(false));
-      }
-
-      // Record that the child field's options and value have changed.
-      Blockly.Events.fire(
-        new GamepadDropdownOptionsChange(
-          block,
-          this.name,
-          oldChildValue ?? undefined,
-          newChildValue ?? undefined,
-          oldChildOptions,
-          newChildOptions,
-        ),
-      );
-    }
+  protected getGenericConfig(): ChildConfig {
+    return GenericGamepad.getRumbleConfig();
   }
 }
 
