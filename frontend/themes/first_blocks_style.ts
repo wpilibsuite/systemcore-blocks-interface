@@ -516,6 +516,40 @@ class FirstBlocksStyleRenderInfo extends Blockly.zelos.RenderInfo {
     return super.getInRowSpacing_(prev, next);
   }
 
+  protected override adjustXPosition_(): void {
+    // Zelos moves the fields of a row that is between two statement inputs to
+    // the right of the notch, but not those of a block's first row unless it
+    // has a previous connection. So in a block like mrc_steps, whose first
+    // statement input follows a row without a notch above it, the rows after
+    // the first statement input don't line up with the first. Only move the
+    // fields of the first row, past a previous connection's notch.
+    if (!this.topRow.hasPreviousConnection || this.rows.length < 4) {
+      return;
+    }
+    const row = this.rows[2];
+    if (!Blockly.blockRendering.Types.isInputRow(row) ||
+        (row as Blockly.blockRendering.InputRow).hasStatement) {
+      return;
+    }
+    const minXPos = this.constants_.NOTCH_OFFSET_LEFT + this.constants_.NOTCH_WIDTH;
+    let xCursor = row.xPos;
+    let prevInRowSpacer: Blockly.blockRendering.InRowSpacer | null = null;
+    for (const elem of row.elements) {
+      if (Blockly.blockRendering.Types.isSpacer(elem)) {
+        prevInRowSpacer = elem as Blockly.blockRendering.InRowSpacer;
+      }
+      if (prevInRowSpacer && xCursor < minXPos &&
+          (Blockly.blockRendering.Types.isField(elem) ||
+           Blockly.blockRendering.Types.isInput(elem))) {
+        const field = (elem as Blockly.blockRendering.Field).field;
+        if (!(field instanceof Blockly.FieldLabel || field instanceof Blockly.FieldImage)) {
+          prevInRowSpacer.width += minXPos - xCursor;
+        }
+      }
+      xCursor += elem.width;
+    }
+  }
+
   protected override finalizeOutputConnection_(): void {
     super.finalizeOutputConnection_();
     // A reporter block with external inputs doesn't have Zelos's output shape
