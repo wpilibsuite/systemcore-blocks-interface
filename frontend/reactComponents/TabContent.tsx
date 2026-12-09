@@ -337,13 +337,16 @@ export const TabContent = React.forwardRef<TabContentRef, TabContentProps>(({
       if (module.moduleType === storageModule.ModuleType.ROBOT && editorInstance) {
         extendedPythonGenerator.setAllOpModeDetails(editorInstance.getAllOpModeDetails());
       }
+      // Every module needs the config: the robot creates the controllers, and the gamepad blocks
+      // in any module only use the controllers that the robot creates.
+      extendedPythonGenerator.setGamepadConfig(project.projectInfo.gamepadConfig);
       const code = extendedPythonGenerator.mrcWorkspaceToCode(
         blocklyComponent.current.getBlocklyWorkspace(),
         module
       );
       setGeneratedCode(code);
     }
-  }, [triggerPythonRegeneration, blocklyComponent, module, editorInstance]);
+  }, [triggerPythonRegeneration, blocklyComponent, module, editorInstance, project.projectInfo.gamepadConfig]);
 
   /** Cleanup on unmount. */
   React.useEffect(() => {

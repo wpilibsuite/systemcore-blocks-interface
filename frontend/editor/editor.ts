@@ -497,6 +497,8 @@ export class Editor {
     if (this.module.moduleType === storageModule.ModuleType.ROBOT) {
       extendedPythonGenerator.setAllOpModeDetails(this.getAllOpModeDetails());
     }
+    // The gamepad blocks in every module need the config (see TabContent).
+    extendedPythonGenerator.setGamepadConfig(this.projectInfo.gamepadConfig);
     extendedPythonGenerator.mrcWorkspaceToCode(this.blocklyWorkspace, this.module);
 
     const blocks = Blockly.serialization.workspaces.save(this.blocklyWorkspace);
