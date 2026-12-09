@@ -7,17 +7,22 @@
  */
 
 import { setLibraryPythonData } from '../blocks/utils/python';
-import { PythonData } from '../blocks/utils/python_json_types';
-import { Library, normalizeComponentClass, normalizePythonData } from './blocks_lib';
+import { LibraryInfo, PythonData } from '../blocks/utils/python_json_types';
+import {
+    getLibraryInfo,
+    Library,
+    normalizeComponentClass,
+    normalizePythonData } from './blocks_lib';
 
-const libraryPythonModules: Set<string> = new Set();
+// The installed libraries, by the names of the top level python packages and modules they provide.
+const librariesByPythonModule: Map<string, Library> = new Map();
 const librariesByName: Map<string, Library> = new Map();
 
 export function setInstalledLibraries(libraries: Library[]): void {
-  libraryPythonModules.clear();
+  librariesByPythonModule.clear();
   librariesByName.clear();
   for (const library of libraries) {
-    library.pythonModules.forEach(m => libraryPythonModules.add(m));
+    library.pythonModules.forEach(m => librariesByPythonModule.set(m, library));
     librariesByName.set(library.metadata.name, library);
   }
   // All installed component classes are registered, even the ones the user has hidden, so that
@@ -32,10 +37,12 @@ export function setInstalledLibraries(libraries: Library[]): void {
 export function collectPythonData(libraries: Library[]): PythonData {
   const pythonData = new PythonData();
   for (const library of libraries) {
+    const libraryInfo = getLibraryInfo(library.metadata);
     for (const component of Object.values(library.components || {})) {
-      pythonData.classes.push(normalizeComponentClass(component, library.metadata.name));
+      pythonData.classes.push(normalizeComponentClass(component, libraryInfo));
     }
-    for (const data of Object.values(library.pythonData || {}).map(normalizePythonData)) {
+    for (const data of Object.values(library.pythonData || {})
+        .map(data => normalizePythonData(data, libraryInfo))) {
       pythonData.modules.push(...data.modules);
       pythonData.classes.push(...data.classes);
       Object.assign(pythonData.aliases, data.aliases);
@@ -62,5 +69,15 @@ export function getInstalledLibrary(name: string): Library | undefined {
  * or module provided by an installed library.
  */
 export function isLibraryPythonModule(name: string): boolean {
-  return libraryPythonModules.has(name.split('.')[0]);
+  return librariesByPythonModule.has(name.split('.')[0]);
+}
+
+/**
+ * Returns the name and version of the installed library that provides the python package or
+ * module of the given module name, or dotted module/class name, or null if no installed library
+ * provides it.
+ */
+export function getLibraryForPythonName(name: string): LibraryInfo | null {
+  const library = librariesByPythonModule.get(name.split('.')[0]);
+  return library ? getLibraryInfo(library.metadata) : null;
 }

@@ -21,6 +21,31 @@ export class ModuleData {
   hide?: boolean = false;
 }
 
+/**
+ * The third party library that a class or function comes from. The version is the one that was
+ * installed when the data was loaded.
+ */
+export class LibraryInfo {
+  name: string = '';
+  version: string = '';
+}
+
+/**
+ * Returns the library as one string, name@version, to save in blocks. Library names can't contain
+ * '@', so the string can be split again by parseLibraryInfo.
+ */
+export function libraryInfoToString(library: LibraryInfo): string {
+  return library.name + '@' + library.version;
+}
+
+/** Returns the library from a string made by libraryInfoToString. */
+export function parseLibraryInfo(text: string): LibraryInfo {
+  const at = text.indexOf('@');
+  return at === -1
+      ? {name: text, version: ''}
+      : {name: text.substring(0, at), version: text.substring(at + 1)};
+}
+
 export class ClassData {
   className: string = '';
   moduleName: string = '';
@@ -33,6 +58,8 @@ export class ClassData {
   isComponent: boolean = false;
   isCommon?: boolean = false;
   hide?: boolean = false;
+  /** Specified only if the class comes from a third party library. */
+  library?: LibraryInfo;
 }
 
 export class VarData {
@@ -52,6 +79,8 @@ export class FunctionData {
   isComponent?: boolean = false;
   componentArgs?: ArgData[] = [];
   isCommon?: boolean = false;
+  /** Specified only if the function comes from a third party library. */
+  library?: LibraryInfo;
 }
 
 export class ArgData {

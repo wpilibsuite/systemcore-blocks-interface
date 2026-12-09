@@ -2,12 +2,15 @@
 
 import { describe, expect, test } from 'vitest';
 import {
-    collectComponentClassNamesFromBlocksJson,
+    collectComponentClassesFromBlocksJson,
     findMissingComponentClasses } from '../frontend/blocks/utils/missing_component_classes';
+import { libraryInfoToString, parseLibraryInfo } from '../frontend/blocks/utils/python_json_types';
 import * as blocksLib from '../frontend/libraries/blocks_lib';
 import { setInstalledLibraries } from '../frontend/libraries/library_registry';
 
 const LIBRARY_CLASS_NAME = 'demo_pkg.Sensor';
+const REV_LIBRARY = { name: 'rev_robotics', version: '2027.0.0a9' };
+const REV_LIBRARY_STRING = 'rev_robotics@2027.0.0a9';
 
 const LIBRARY: blocksLib.Library = {
   metadata: {
@@ -36,7 +39,7 @@ function componentBlock(className: string, extra: any = {}): any {
 }
 
 function componentMethodBlock(componentClassName: string, extra: any = {}): any {
-  return { type: 'mrc_call_python_function', extraState: { functionKind: 'component', componentClassName }, ...extra };
+  return { type: 'mrc_call_python_function', extraState: { functionKind: 'instance_component', componentClassName }, ...extra };
 }
 
 function makeBlocks(...topLevelBlocks: any[]): any {
@@ -54,7 +57,7 @@ describe('missing component classes', () => {
           type: 'mrc_class_method_def',
           inputs: { STACK: { block: { type: 'controls_if', inputs: { DO0: { block: componentMethodBlock('c.C') } } } } },
         });
-    expect([...collectComponentClassNamesFromBlocksJson(blocks)].sort()).toEqual(['a.A', 'b.B', 'c.C']);
+    expect([...collectComponentClassesFromBlocksJson(blocks).keys()].sort()).toEqual(['a.A', 'b.B', 'c.C']);
   });
 
   test('leaves out disabled blocks and the blocks inside them, but not the blocks after them', () => {
@@ -63,23 +66,50 @@ describe('missing component classes', () => {
       inputs: { ARG0: { block: componentMethodBlock('b.B') } },
       next: { block: componentBlock('c.C') },
     });
-    expect([...collectComponentClassNamesFromBlocksJson(makeBlocks(disabled))]).toEqual(['c.C']);
+    expect([...collectComponentClassesFromBlocksJson(makeBlocks(disabled)).keys()]).toEqual(['c.C']);
+  });
+
+  test('saves a library as one string and splits it again', () => {
+    expect(libraryInfoToString(REV_LIBRARY)).toBe(REV_LIBRARY_STRING);
+    expect(parseLibraryInfo(REV_LIBRARY_STRING)).toEqual(REV_LIBRARY);
+    expect(parseLibraryInfo('demo@1.0.0@beta')).toEqual({ name: 'demo', version: '1.0.0@beta' });
+  });
+
+  test('collects the library that the blocks say each class comes from', () => {
+    const blocks = makeBlocks(
+        componentBlock('a.A', { next: { block: componentBlock('b.B', {
+          extraState: { className: 'b.B', library: REV_LIBRARY_STRING },
+        }) } }),
+        componentMethodBlock('c.C'),
+        {
+          type: 'mrc_call_python_function',
+          extraState: { functionKind: 'instance_component', componentClassName: 'c.C', library: REV_LIBRARY_STRING },
+        });
+    expect(collectComponentClassesFromBlocksJson(blocks)).toEqual(new Map([
+      ['a.A', null],
+      ['b.B', REV_LIBRARY],
+      ['c.C', REV_LIBRARY],
+    ]));
   });
 
   test('finds the classes that are not built in or from an installed library', () => {
     const moduleNameToBlocks = {
       Robot: makeBlocks(componentBlock('wpilib.ExpansionHubMotor'), componentBlock(LIBRARY_CLASS_NAME)),
       Drive: makeBlocks(componentBlock('rev.A301')),
-      Teleop: makeBlocks(componentMethodBlock('rev.A301'), componentMethodBlock(LIBRARY_CLASS_NAME)),
+      Teleop: makeBlocks(
+          componentMethodBlock('rev.A301', { extraState: {
+            functionKind: 'instance_component', componentClassName: 'rev.A301', library: REV_LIBRARY_STRING,
+          } }),
+          componentMethodBlock(LIBRARY_CLASS_NAME)),
     };
     expect(findMissingComponentClasses(moduleNameToBlocks)).toEqual([
       { className: LIBRARY_CLASS_NAME, moduleNames: ['Robot', 'Teleop'] },
-      { className: 'rev.A301', moduleNames: ['Drive', 'Teleop'] },
+      { className: 'rev.A301', moduleNames: ['Drive', 'Teleop'], library: REV_LIBRARY },
     ]);
     setInstalledLibraries([LIBRARY]);
     try {
       expect(findMissingComponentClasses(moduleNameToBlocks)).toEqual([
-        { className: 'rev.A301', moduleNames: ['Drive', 'Teleop'] },
+        { className: 'rev.A301', moduleNames: ['Drive', 'Teleop'], library: REV_LIBRARY },
       ]);
     } finally {
       setInstalledLibraries([]);

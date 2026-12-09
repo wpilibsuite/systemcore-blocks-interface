@@ -25,6 +25,7 @@ import { applyExpandedCategories, getToolboxJSON } from '../toolbox/toolbox';
 import * as toolboxItems from '../toolbox/items';
 import { EMPTY_LIBRARY_TOOLBOX, LibraryComponents, LibraryToolbox } from '../toolbox/library_toolbox';
 import { mrcAddMechanismBlockToRobotBlocks } from '../blocks/mrc_mechanism_component_holder';
+import { LibraryInfo, libraryInfoToString } from '../blocks/utils/python_json_types';
 
 const EMPTY_TOOLBOX: Blockly.utils.toolbox.ToolboxInfo = {
   kind: 'categoryToolbox',
@@ -41,6 +42,7 @@ const MRC_ON_MODULE_CURRENT = 'mrcOnModuleCurrent';
 const MRC_ON_MUTATOR_OPEN = 'mrcOnMutatorOpen';
 const MRC_ON_VARIABLE_TYPE_CHANGE = 'mrcOnVariableTypeChange';
 const MRC_SHOW_SIMPLE_CLASS_NAMES = 'mrcShowSimpleClassNames';
+const MRC_GET_MISSING_LIBRARY = 'mrcGetMissingLibrary';
 
 export class Editor {
   private static workspaceIdToEditor: { [workspaceId: string]: Editor } = {};
@@ -306,6 +308,24 @@ export class Editor {
         this.setPasteLocation();
       });
     }
+  }
+
+  /**
+   * Returns the libraries that blocks in this workspace need but that aren't available, because
+   * the classes the blocks use from them don't exist, sorted by name.
+   */
+  public getMissingLibraries(): LibraryInfo[] {
+    const missing = new Map<string, LibraryInfo>();
+    this.blocklyWorkspace.getAllBlocks().forEach(block => {
+      if (MRC_GET_MISSING_LIBRARY in block && typeof block[MRC_GET_MISSING_LIBRARY] === 'function') {
+        const library = block[MRC_GET_MISSING_LIBRARY]() as LibraryInfo | null;
+        if (library) {
+          missing.set(libraryInfoToString(library), library);
+        }
+      }
+    });
+    return [...missing.values()].sort((a, b) =>
+        a.name.localeCompare(b.name) || a.version.localeCompare(b.version));
   }
 
   public abandon(): void {
