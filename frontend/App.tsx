@@ -461,10 +461,9 @@ const AppContent: React.FC<AppContentProps> = ({ project, setProject }): React.J
       return;
     }
 
-    // Load from project, use default for any missing config
-    const config = Object.keys(project.projectInfo.gamepadConfig).length > 0 
-      ? project.projectInfo.gamepadConfig 
-      : GamepadTypeUtils.getDefaultGamepadConfig();
+    // An empty config means that there are no controllers. (Projects without a saved config get
+    // the default config when their project info is read.)
+    const config = project.projectInfo.gamepadConfig;
     setGamepadConfig(config);
     fieldGamepads.updateGamepadConfig(config);
   };

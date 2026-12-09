@@ -13,6 +13,9 @@ import * as classMethodDefBlock from '../blocks/mrc_class_method_def';
 import * as componentBlock from '../blocks/mrc_component';
 import * as getPythonEnumValueBlock from '../blocks/mrc_get_python_enum_value';
 import * as getPythonVariableBlock from '../blocks/mrc_get_python_variable';
+import * as fieldGamepads from '../fields/field_gamepads';
+import * as gamepadAnalogBlock from '../blocks/mrc_gamepad_analog';
+import * as gamepadBooleanBlock from '../blocks/mrc_gamepad_boolean';
 import * as mechanismBlock from '../blocks/mrc_mechanism';
 import * as mechanismComponentHolderBlock from '../blocks/mrc_mechanism_component_holder';
 import * as opModeDetailsBlock from '../blocks/mrc_opmode_details';
@@ -23,6 +26,7 @@ import * as storageModuleContent from './module_content';
 import * as storageNames from './names';
 import * as storageProject from './project';
 import * as workspaces from '../blocks/utils/workspaces';
+import { GamepadTypeUtils } from '../types/GamepadType';
 
 declare const __APP_VERSION__: string;
 
@@ -112,6 +116,13 @@ export async function upgradeProjectIfNecessary(
         isOpMode, upgradeTo_0_8_0,
         noModuleTypes, noUpgrade);
   }
+  if (semver.lt(projectInfo.version, '0.10.0')) {
+    await upgradeBlocksFiles(
+        storage, projectName,
+        anyModuleType, upgradeTo_0_10_0,
+        noModuleTypes, noUpgrade);
+    projectInfo.gamepadConfig = upgradeGamepadConfigTo_0_10_0(projectInfo.gamepadConfig);
+  }
   if (semver.lt(projectInfo.version, '0.11.0')) {
     // This uses the installed libraries, so they must be registered before projects are fetched.
     await upgradeBlocksFiles(
@@ -119,6 +130,7 @@ export async function upgradeProjectIfNecessary(
         anyModuleType, upgradeTo_0_11_0,
         noModuleTypes, noUpgrade);
   }
+  
 
   projectInfo.version = CURRENT_VERSION;
   await storageProject.saveProjectInfo(storage, projectName, projectInfo);
@@ -539,6 +551,70 @@ function upgradeTo_0_9_0(moduleContentText: string): string {
   return changed ? JSON.stringify(parsedContent, null, 2) : moduleContentText;
 }
 
+// Upgrade from before 0.10.0:
+// The buttons and axes of gamepad blocks are now saved as their indexes (the same for the same
+// physical position on every controller) instead of names like SOUTH_FACE.
+
+// The old gamepad names, in the order of their indexes.
+const OLD_GAMEPAD_BUTTON_NAMES = [
+  'SOUTH_FACE', 'EAST_FACE', 'WEST_FACE', 'NORTH_FACE', 'BACK', 'GUIDE', 'START',
+  'LEFT_STICK', 'RIGHT_STICK', 'LEFT_BUMPER', 'RIGHT_BUMPER',
+  'DPAD_UP', 'DPAD_DOWN', 'DPAD_LEFT', 'DPAD_RIGHT',
+  'MISC1', 'RIGHT_PADDLE_1', 'LEFT_PADDLE_1', 'RIGHT_PADDLE_2', 'LEFT_PADDLE_2',
+  'TOUCHPAD', 'MISC2', 'MISC3', 'MISC4', 'MISC5', 'MISC6',
+];
+const OLD_GAMEPAD_AXIS_NAMES = [
+  'LEFT_STICK_X', 'LEFT_STICK_Y', 'RIGHT_STICK_X', 'RIGHT_STICK_Y', 'LEFT_TRIGGER', 'RIGHT_TRIGGER',
+];
+
+/**
+ * Replaces the old name in the given field with its index. Returns whether it was changed. A value
+ * that is not an old name (for example, the button number of a generic HID) is left alone.
+ */
+function upgradeGamepadField(blockJson: any, fieldName: string, oldNames: string[]): boolean {
+  const index = blockJson.fields ? oldNames.indexOf(blockJson.fields[fieldName]) : -1;
+  if (index === -1) {
+    return false;
+  }
+  blockJson.fields[fieldName] = String(index);
+  return true;
+}
+
+export function upgradeTo_0_10_0(moduleContentText: string): string {
+  const parsedContent = JSON.parse(moduleContentText);
+  let changed = false;
+
+  // Update the blocks.
+  const visitBlockJson = (blockJson: {[key: string]: any}): void => {
+    switch (blockJson.type) {
+      case gamepadBooleanBlock.BLOCK_NAME:
+        changed = upgradeGamepadField(
+            blockJson, fieldGamepads.BUTTON_FIELD_NAME, OLD_GAMEPAD_BUTTON_NAMES) || changed;
+        break;
+      case gamepadAnalogBlock.BLOCK_NAME:
+        changed = upgradeGamepadField(
+            blockJson, fieldGamepads.AXIS_FIELD_NAME, OLD_GAMEPAD_AXIS_NAMES) || changed;
+        break;
+    }
+  };
+
+  storageModuleContent.visitAllBlockJson(parsedContent.blocks, visitBlockJson);
+
+  return changed ? JSON.stringify(parsedContent, null, 2) : moduleContentText;
+}
+
+/**
+ * Before 0.10.0, the editor used the default gamepad config when the saved config was empty. Now an
+ * empty config means that there are no controllers, so an empty config is replaced with the
+ * default to keep the controllers the project had.
+ */
+export function upgradeGamepadConfigTo_0_10_0(
+    gamepadConfig: storageProject.GamepadConfig): storageProject.GamepadConfig {
+  return Object.keys(gamepadConfig).length === 0
+      ? GamepadTypeUtils.getDefaultGamepadConfig()
+      : gamepadConfig;
+}
+
 // Upgrade from before 0.11.0:
 // Blocks that use python code from a third party library now save the library and its version, so
 // that the user can be told which library to install if it isn't installed: mrc_component blocks,
@@ -549,7 +625,6 @@ function upgradeTo_0_9_0(moduleContentText: string): string {
 function upgradeTo_0_11_0(moduleContentText: string): string {
   const parsedContent = JSON.parse(moduleContentText);
   let changed = false;
-
   // Update the blocks.
   const visitBlockJson = (blockJson: {[key: string]: any}): void => {
     if (blockJson.type === componentBlock.BLOCK_NAME) {
