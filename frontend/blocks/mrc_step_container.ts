@@ -6,6 +6,7 @@
  */
 import * as Blockly from 'blockly';
 import { MRC_STYLE_CLASS_BLOCKS } from '../themes/styles';
+import { CustomDropdownWithoutValidation } from '../fields/FieldDropdown';
 
 export const STEP_CONTAINER_BLOCK_NAME = 'mrc_step_container';
 const STEP_ITEM_BLOCK_NAME = 'mrc_step_item';
@@ -35,7 +36,7 @@ const STEP_CONTAINER = {
     let block = this.getInputTargetBlock(INPUT_STACK);
     while (block && !block.isInsertionMarker()) {
       if (block.type !== STEP_ITEM_BLOCK_NAME) {
-        throw new Error('getItemNames: block.type should be ' + STEP_ITEM_BLOCK_NAME);
+        throw new Error('getStepItemBlocks: unexpected block type ' + block.type);
       }
       stepItemBlocks.push(block as StepItemBlock);
       block = block.nextConnection && block.nextConnection.targetBlock();
@@ -44,9 +45,34 @@ const STEP_CONTAINER = {
   },
 };
 
-// The step item block.
+// The step item block. Its dropdown chooses whether the step goes on to the next step when it is
+// done or jumps to another step. Changing the dropdown keeps the same block, so the step's
+// condition and statements stay with it.
 
 const FIELD_NAME = 'NAME';
+const FIELD_THEN = 'THEN';
+
+/** The value of the THEN dropdown for going on to the next step. */
+const THEN_NEXT = 'NEXT';
+/** The prefix of the values of the THEN dropdown for jumping to a step, followed by its name. */
+const THEN_JUMP_PREFIX = 'JUMP:';
+
+/**
+ * The THEN dropdown. It shows its value even if it isn't one of the options, such as a jump to a
+ * step that has been removed.
+ */
+class FieldThenDropdown extends CustomDropdownWithoutValidation {
+  override getText_(): string {
+    return getThenText(this.getValue() ?? THEN_NEXT);
+  }
+}
+
+function getThenText(value: string): string {
+  if (value.startsWith(THEN_JUMP_PREFIX)) {
+    return Blockly.Msg.JUMP_TO + ' ' + value.substring(THEN_JUMP_PREFIX.length);
+  }
+  return Blockly.Msg.NEXT;
+}
 
 export type StepItemBlock = StepItemMixin & Blockly.BlockSvg;
 interface StepItemMixin extends StepItemMixinType {
@@ -60,8 +86,12 @@ type StepItemMixinType = typeof STEP_ITEM;
 
 const STEP_ITEM = {
   init: function (this: StepItemBlock) {
+    const thenDropdown: Blockly.Field = new FieldThenDropdown(() => this.getThenOptions());
+    thenDropdown.setValue(THEN_NEXT);
     this.appendDummyInput()
-      .appendField(new Blockly.FieldTextInput(''), FIELD_NAME);
+      .appendField(new Blockly.FieldTextInput(''), FIELD_NAME)
+      .appendField(Blockly.Msg.THEN)
+      .appendField(thenDropdown, FIELD_THEN);
     this.setPreviousStatement(true);
     this.setNextStatement(true);
     this.setStyle(MRC_STYLE_CLASS_BLOCKS);
@@ -104,7 +134,47 @@ const STEP_ITEM = {
   setOriginalName: function (this: StepItemBlock, originalName: string): void {
     this.originalName = originalName;
   },
+  /**
+   * Returns the name of the step to jump to, or null if this step goes on to the next step.
+   */
+  getJumpTarget: function (this: StepItemBlock): string | null {
+    const value: string = this.getFieldValue(FIELD_THEN) ?? THEN_NEXT;
+    return value.startsWith(THEN_JUMP_PREFIX) ? value.substring(THEN_JUMP_PREFIX.length) : null;
+  },
+  /**
+   * Makes this step jump to the given step.
+   */
+  setJumpTarget: function (this: StepItemBlock, jumpTarget: string): void {
+    const value = THEN_JUMP_PREFIX + jumpTarget;
+    if (this.getFieldValue(FIELD_THEN) !== value) {
+      this.setFieldValue(value, FIELD_THEN);
+    }
+  },
+  /**
+   * Returns the THEN dropdown options: next, and a jump to each step in the mutator.
+   */
+  getThenOptions: function (this: StepItemBlock): [string, string][] {
+    // A block in the mutator's flyout gets the step names from the mutator's workspace.
+    const workspace = this.workspace.isFlyout
+        ? (this.workspace as Blockly.WorkspaceSvg).targetWorkspace
+        : this.workspace;
+    const stepNames: string[] = [];
+    const containerBlock = workspace?.getBlocksByType(STEP_CONTAINER_BLOCK_NAME, false)[0];
+    if (containerBlock) {
+      (containerBlock as StepContainerBlock).getStepItemBlocks().forEach(stepItemBlock => {
+        stepNames.push(stepItemBlock.getName());
+      });
+    }
+    // Always include the current jump target so the dropdown can show it.
+    const currentJumpTarget = this.getJumpTarget();
+    if (currentJumpTarget !== null && !stepNames.includes(currentJumpTarget)) {
+      stepNames.unshift(currentJumpTarget);
+    }
+    const values = [THEN_NEXT, ...stepNames.map(name => THEN_JUMP_PREFIX + name)];
+    return values.map(value => [getThenText(value), value]);
+  },
 }
+
 
 /**
  * Updates the mutator's flyout so that it contains a single step item block
@@ -126,15 +196,15 @@ function updateMutatorFlyout(workspace: Blockly.WorkspaceSvg) {
     uniqueName = counter.toString();
   }
 
-  const jsonBlock = {
+  const contents = [{
     kind: 'block',
     type: STEP_ITEM_BLOCK_NAME,
     fields: {
-      NAME: uniqueName,
+      [FIELD_NAME]: uniqueName,
     },
-  };
+  }];
 
-  workspace.updateToolbox({ contents: [jsonBlock] });
+  workspace.updateToolbox({ contents });
 }
 
 /**
@@ -152,7 +222,7 @@ function onChange(mutatorWorkspace: Blockly.Workspace, event: Blockly.Events.Abs
     }
   } else if (event.type === Blockly.Events.BLOCK_CHANGE) {
     const blockChangeEvent = event as Blockly.Events.BlockChange;
-    if (blockChangeEvent.blockId) {
+    if (blockChangeEvent.blockId && blockChangeEvent.name === FIELD_NAME) {
       const block = mutatorWorkspace.getBlockById(blockChangeEvent.blockId);
       if (block && block.type === STEP_ITEM_BLOCK_NAME) {
         (block as StepItemBlock).makeNameLegal();
@@ -181,20 +251,33 @@ export function getMutatorIcon(block: Blockly.BlockSvg): Blockly.icons.MutatorIc
   return new Blockly.icons.MutatorIcon([STEP_ITEM_BLOCK_NAME], block);
 }
 
-export function createMutatorBlocks(workspace: Blockly.Workspace, stepNames: string[]): StepContainerBlock {
+/**
+ * Creates the blocks for the mutator's workspace.
+ *
+ * @param stepNames The step names.
+ * @param jumpTargets For each step, the name of the step it jumps to, or null if it doesn't jump.
+ */
+export function createMutatorBlocks(
+    workspace: Blockly.Workspace,
+    stepNames: string[],
+    jumpTargets: (string | null)[]): StepContainerBlock {
   // First create the container block.
   const containerBlock = workspace.newBlock(STEP_CONTAINER_BLOCK_NAME) as StepContainerBlock;
   containerBlock.initSvg();
 
   // Then add one step item block for each step.
   let connection = containerBlock!.getInput(INPUT_STACK)!.connection;
-  for (const stepName of stepNames) {
+  stepNames.forEach((stepName, i) => {
     const itemBlock = workspace.newBlock(STEP_ITEM_BLOCK_NAME) as StepItemBlock;
     itemBlock.initSvg();
     itemBlock.setFieldValue(stepName, FIELD_NAME);
     itemBlock.originalName = stepName;
+    const jumpTarget = jumpTargets[i];
+    if (jumpTarget !== null && jumpTarget !== undefined) {
+      itemBlock.setJumpTarget(jumpTarget);
+    }
     connection!.connect(itemBlock.previousConnection!);
     connection = itemBlock.nextConnection;
-  }
+  });
   return containerBlock;
 }

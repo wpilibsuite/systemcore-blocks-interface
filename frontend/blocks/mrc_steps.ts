@@ -10,6 +10,7 @@ import { Order } from 'blockly/python';
 import { MRC_STYLE_STEPS } from '../themes/styles';
 import { ExtendedPythonGenerator } from '../editor/extended_python_generator';
 import { createStepFieldFlydown } from '../fields/field_flydown';
+import { CustomDropdownWithoutValidation } from '../fields/FieldDropdown';
 import { NONCOPYABLE_BLOCK } from './noncopyable_block';
 import { renameSteps as updateJumpToStepBlocks, BLOCK_NAME as MRC_JUMP_TO_STEP } from './mrc_jump_to_step';
 import * as stepContainer from './mrc_step_container'
@@ -33,6 +34,10 @@ export const STEPS_INITIALIZED_ATTRIBUTE = '_initialized_steps';
 
 const INPUT_CONDITION_PREFIX = 'CONDITION_';
 const INPUT_STATEMENT_PREFIX = 'STATEMENT_';
+const INPUT_JUMP_PREFIX = 'JUMP_';
+const FIELD_JUMP_TARGET_PREFIX = 'JUMP_TARGET_';
+
+const WARNING_ID_JUMP_TARGET = 'jump target';
 
 /** Extra state for serialising mrc_steps blocks. */
 type StepsExtraState = {
@@ -40,11 +45,17 @@ type StepsExtraState = {
    * The step names.
    */
   stepNames: string[],
+  /**
+   * For each step, the name of the step it jumps to when it is done, or null if it goes on to the
+   * next step. Omitted if no step jumps.
+   */
+  jumpTargets?: (string | null)[],
 };
 
 export type StepsBlock = Blockly.Block & StepsMixin;
 interface StepsMixin extends StepsMixinType {
   mrcStepNames: string[];
+  mrcJumpTargets: (string | null)[];
 }
 type StepsMixinType = typeof STEPS;
 
@@ -54,6 +65,7 @@ const STEPS = {
    */
   init: function (this: StepsBlock): void {
     this.mrcStepNames = [];
+    this.mrcJumpTargets = [];
     this.appendDummyInput()
       .appendField(Blockly.Msg.STEPS);
     this.setInputsInline(false);
@@ -70,23 +82,25 @@ const STEPS = {
     return Blockly.Msg.CANNOT_MOVE_STEPS_TO_OTHER_TAB;
   },
   saveExtraState: function (this: StepsBlock): StepsExtraState {
-    return {
-      stepNames: this.mrcStepNames,
+    const extraState: StepsExtraState = {
+      stepNames: [...this.mrcStepNames],
     };
+    if (this.mrcJumpTargets.some(jumpTarget => jumpTarget !== null)) {
+      extraState.jumpTargets = [...this.mrcJumpTargets];
+    }
+    return extraState;
   },
   loadExtraState: function (this: StepsBlock, state: StepsExtraState): void {
-    this.mrcStepNames = state.stepNames;
+    this.mrcStepNames = [...state.stepNames];
+    this.mrcJumpTargets = this.mrcStepNames.map((_name, i) => state.jumpTargets?.[i] ?? null);
     this.updateShape_();
+    this.mrcCheckJumpTargets();
   },
   /**
    * Populate the mutator's dialog with this block's components.
    */
   decompose: function (this: StepsBlock, workspace: Blockly.Workspace): stepContainer.StepContainerBlock {
-    const stepNames: string[] = [];
-    this.mrcStepNames.forEach(step => {
-      stepNames.push(step);
-    });
-    return stepContainer.createMutatorBlocks(workspace, stepNames);
+    return stepContainer.createMutatorBlocks(workspace, this.mrcStepNames, this.mrcJumpTargets);
   },
   /**
    * Store condition and statement connections on the StepItemBlocks
@@ -103,6 +117,12 @@ const STEPS = {
       const statementInput = this.getInput(INPUT_STATEMENT_PREFIX + i);
       stepItemBlock.statementTargetConnection =
           statementInput && statementInput.connection!.targetConnection;
+      const jumpTarget = this.mrcJumpTargets[i];
+      if (jumpTarget !== null && jumpTarget !== undefined) {
+        // Keep the step item's jump target dropdown in step with this block, where the step names
+        // may have been renamed or the jump target chosen.
+        stepItemBlock.setJumpTarget(jumpTarget);
+      }
     }
   },
   /**
@@ -113,6 +133,8 @@ const STEPS = {
     const conditionShadowStates: Array<any> = [];
     const conditionTargetConnections: Array<Blockly.Connection | null> = [];
     const statementTargetConnections: Array<Blockly.Connection | null> = [];
+    // Jump targets use the step names from before the mutator changed; they are renamed below.
+    const oldJumpTargets: (string | null)[] = [];
 
     const stepItemBlocks: stepContainer.StepItemBlock[] = containerBlock.getStepItemBlocks();
 
@@ -120,6 +142,7 @@ const STEPS = {
     // - Update this.mrcStepNames
     // - Keep track of steps that were renamed
     // - Collect the condition and statement connections that were saved on the StepItemBlocks.
+    // - Collect the jump targets chosen on the StepItemBlocks.
     this.mrcStepNames = [];
     stepItemBlocks.forEach((stepItemBlock) => {
       const oldStepName = stepItemBlock.getOriginalName();
@@ -132,7 +155,13 @@ const STEPS = {
       conditionShadowStates.push(stepItemBlock.conditionShadowState);
       conditionTargetConnections.push(stepItemBlock.conditionTargetConnection as Blockly.Connection | null);
       statementTargetConnections.push(stepItemBlock.statementTargetConnection as Blockly.Connection | null);
+      oldJumpTargets.push(stepItemBlock.getJumpTarget());
     });
+
+    this.mrcJumpTargets = oldJumpTargets.map(
+        jumpTarget => (jumpTarget !== null && jumpTarget in mapOldStepNameToNewStepName)
+            ? mapOldStepNameToNewStepName[jumpTarget]
+            : jumpTarget);
 
     this.updateShape_();
 
@@ -157,6 +186,37 @@ const STEPS = {
     
     // Update all mrc_jump_to_step blocks to recheck validity
     this.mrcCheckJumpBlocks();
+    this.mrcCheckJumpTargets();
+  },
+  /**
+   * Adds a warning to this block if any of its jumps goes to a step that doesn't exist, or
+   * removes the warning if they are all good.
+   */
+  mrcCheckJumpTargets: function(this: StepsBlock): void {
+    const missingStepName = this.mrcJumpTargets.find(
+        (jumpTarget): jumpTarget is string =>
+            jumpTarget !== null && !this.mrcStepNames.includes(jumpTarget));
+    if (missingStepName === undefined) {
+      this.setWarningText(null, WARNING_ID_JUMP_TARGET);
+    } else {
+      this.setWarningText(
+          Blockly.Msg.STEP_DOES_NOT_EXIST_IN_STEPS.replace('%1', missingStepName),
+          WARNING_ID_JUMP_TARGET);
+    }
+  },
+  mrcUpdateJumpTarget: function (this: StepsBlock, step: number, newValue: string): string {
+    this.mrcJumpTargets[step] = newValue;
+    this.mrcCheckJumpTargets();
+    return newValue;
+  },
+  getJumpTargetOptions: function (this: StepsBlock, step: number): [string, string][] {
+    const stepNames = [...this.mrcStepNames];
+    const currentValue = this.mrcJumpTargets[step];
+    // Always include the current value so the dropdown can show it.
+    if (currentValue && !stepNames.includes(currentValue)) {
+      stepNames.unshift(currentValue);
+    }
+    return stepNames.map(name => [name, name]);
   },
   /**
    * Checks all mrc_jump_to_step blocks within this steps block to revalidate
@@ -211,6 +271,12 @@ const STEPS = {
       const mapOldStepNameToNewStepName: {[newStepName: string]: string} = {};
       mapOldStepNameToNewStepName[oldName] = currentName;
       updateJumpToStepBlocks(this.workspace, mapOldStepNameToNewStepName);
+      // Update this block's jumps that go to the old name.
+      this.mrcJumpTargets.forEach((jumpTarget, i) => {
+        if (jumpTarget === oldName) {
+          this.setFieldValue(currentName, FIELD_JUMP_TARGET_PREFIX + i);
+        }
+      });
     }
 
     return currentName;
@@ -220,6 +286,7 @@ const STEPS = {
     for (let i = 0; this.getInput(INPUT_CONDITION_PREFIX + i); i++) {
       this.removeInput(INPUT_CONDITION_PREFIX + i);
       this.removeInput(INPUT_STATEMENT_PREFIX + i);
+      this.removeInput(INPUT_JUMP_PREFIX + i, true);
     }
     // Add inputs for each step.
     for (let i = 0; i < this.mrcStepNames.length; i++) {
@@ -230,6 +297,19 @@ const STEPS = {
         .appendField(fieldFlydown)
         .setCheck('Boolean')
         .appendField(Blockly.Msg.REPEAT_UNTIL);
+      const jumpTarget = this.mrcJumpTargets[i];
+      if (jumpTarget !== null && jumpTarget !== undefined) {
+        // The jump goes on a second line of the step's header, before its statements.
+        const dropdown: Blockly.Field = new CustomDropdownWithoutValidation(
+            () => this.getJumpTargetOptions(i));
+        dropdown.setValue(jumpTarget);
+        // The jump targets are saved in the extra state.
+        dropdown.SERIALIZABLE = false;
+        dropdown.setValidator(this.mrcUpdateJumpTarget.bind(this, i));
+        this.appendDummyInput(INPUT_JUMP_PREFIX + i)
+          .appendField(Blockly.Msg.THEN_JUMP_TO)
+          .appendField(dropdown, FIELD_JUMP_TARGET_PREFIX + i);
+      }
       this.appendStatementInput(INPUT_STATEMENT_PREFIX + i);
     }
   },
@@ -268,7 +348,10 @@ export const pythonFromBlock = function (
     }
     const conditionCode = generator.valueToCode(block, INPUT_CONDITION_PREFIX + index, Order.NONE) || 'False';
     code += generator.INDENT.repeat(3) + 'if ' + conditionCode + ':\n';
-    if (index === block.mrcStepNames.length - 1) {
+    const jumpTarget = block.mrcJumpTargets[index];
+    if (jumpTarget !== null && jumpTarget !== undefined) {
+      code += generator.INDENT.repeat(4) + 'self._current_step = \'' + jumpTarget + '\'\n';
+    } else if (index === block.mrcStepNames.length - 1) {
       code += generator.INDENT.repeat(4) + 'self._current_step = None\n';
     } else {
       code += generator.INDENT.repeat(4) + 'self._current_step = \'' + block.mrcStepNames[index + 1] + '\'\n';
