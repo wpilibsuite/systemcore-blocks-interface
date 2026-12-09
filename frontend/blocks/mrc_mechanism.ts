@@ -252,7 +252,8 @@ const MECHANISM = {
   },
   /**
    * checkMechanism checks the block, updates it, and/or adds a warning balloon if necessary.
-   * It is called from mrcOnModuleCurrent and mrcOnLoad above.
+   * It is called from mrcOnModuleCurrent and mrcOnLoad above, and by Editor.updateRobotForMechanism
+   * when the mechanism's components change.
    */
   checkMechanism: function(this: MechanismBlock, editor: Editor): void {
     const warnings: string[] = [];
@@ -427,7 +428,7 @@ const MECHANISM = {
         } else if (value) {
           // Connect the new block to the input.
           const newBlockState = value.block;
-          const newBlock = this.workspace.newBlock(newBlockState.type) as Blockly.BlockSvg;
+          const newBlock = this.workspace.newBlock(newBlockState.type);
           if (newBlockState.extraState && newBlock.loadExtraState) {
             newBlock.loadExtraState(newBlockState.extraState);
           }
@@ -441,7 +442,13 @@ const MECHANISM = {
               }
             }
           }
-          newBlock.initSvg();
+          // The robot can be updated in a headless workspace when it isn't open (see
+          // Editor.updateRobotForMechanism), and a headless block has no SVG.
+          if (newBlock instanceof Blockly.BlockSvg) {
+            newBlock.initSvg();
+          } else {
+            newBlock.initModel();
+          }
           const argInput = this.getInput(INPUT_ARG_PREFIX + i);
           if (argInput && argInput.connection && newBlock.outputConnection) {
             argInput.connection.connect(newBlock.outputConnection);
