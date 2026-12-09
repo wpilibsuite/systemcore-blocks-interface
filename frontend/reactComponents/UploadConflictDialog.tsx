@@ -9,6 +9,7 @@ import * as React from 'react';
 import * as storageModule from '../storage/module';
 import * as storageNames from '../storage/names';
 import * as storageProject from '../storage/project';
+import * as storageVersions from '../storage/versions';
 import * as commonStorage from '../storage/common_storage';
 import * as Blockly from 'blockly';
 
@@ -46,14 +47,21 @@ function normalizeModuleContent(content: string): string {
   }
 }
 
-function triggerDownload(blobUrl: string, filename: string): void {
-  const link = document.createElement('a');
-  link.href = blobUrl;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(blobUrl);
+/**
+ * Returns a function that creates a version of a project that was just uploaded. Its description
+ * doesn't say when, since versions are listed with when they were created. The upload has already
+ * succeeded, so if the version can't be created, the error is logged instead of thrown.
+ */
+export function useCreateUploadedVersion():
+    (storage: commonStorage.Storage, projectName: string) => Promise<void> {
+  const {t} = I18Next.useTranslation();
+  return async (storage: commonStorage.Storage, projectName: string) => {
+    try {
+      await storageVersions.createVersion(storage, projectName, t('VERSIONS.AUTO_UPLOADED'));
+    } catch (error) {
+      console.error('Error creating version of uploaded project:', error);
+    }
+  };
 }
 
 export default function UploadConflictDialog(props: UploadConflictDialogProps): React.JSX.Element {
@@ -62,6 +70,7 @@ export default function UploadConflictDialog(props: UploadConflictDialogProps): 
   const [existingFiles, setExistingFiles] = React.useState<{[fileName: string]: string}>({});
   const [choices, setChoices] = React.useState<{[fileName: string]: MergeChoice}>({});
   const [loading, setLoading] = React.useState(false);
+  const createUploadedVersion = useCreateUploadedVersion();
 
   React.useEffect(() => {
     if (props.isOpen) {
@@ -134,6 +143,7 @@ export default function UploadConflictDialog(props: UploadConflictDialogProps): 
       }
       const uniqueName = storageNames.makeUniqueName(props.preferredName, props.allProjectNames);
       await storageProject.uploadProjectFiles(props.storage, uniqueName, modifiedFiles);
+      await createUploadedVersion(props.storage, uniqueName);
       await props.onComplete(uniqueName);
     } catch (error) {
       console.error('Error creating new project from upload:', error);
@@ -143,12 +153,17 @@ export default function UploadConflictDialog(props: UploadConflictDialogProps): 
     }
   };
 
-  // The user has chosen to replace the existing project, so we can just upload the new files with the existing project name, overwriting the old files.
+  // The user has chosen to replace the existing project, so we replace its files with the uploaded
+  // files. The project directory isn't deleted, so the project keeps its versions, and what was
+  // there before is saved as a version first, so the user can go back to it.
   const handleReplace = async () => {
     setLoading(true);
     try {
-      await storageProject.deleteProject(props.storage, props.existingProjectName);
-      await storageProject.uploadProjectFiles(props.storage, props.existingProjectName, props.uploadedFiles);
+      await storageVersions.createVersion(
+          props.storage, props.existingProjectName, t('VERSIONS.AUTO_BEFORE_UPLOAD'));
+      await storageProject.replaceProjectFiles(
+          props.storage, props.existingProjectName, props.uploadedFiles);
+      await createUploadedVersion(props.storage, props.existingProjectName);
       await props.onComplete(props.existingProjectName);
     } catch (error) {
       console.error('Error replacing project:', error);
@@ -177,17 +192,11 @@ export default function UploadConflictDialog(props: UploadConflictDialogProps): 
 
   // The user has chosen which version of each file to keep, so we need to construct the merged 
   // project files based on their choices, then save them with the existing project name, 
-  // overwriting the old files.   We also download the old one as a backup before merging, in case 
-  // something goes wrong or they want to revert the merge.  
+  // replacing the old files. What was there before is saved as a version first, in case something
+  // goes wrong or they want to go back to it.
   const handleMerge = async () => {
     setLoading(true);
     try {
-      const backupBlobUrl = await storageProject.downloadProject(props.storage, props.existingProjectName);
-      triggerDownload(
-        backupBlobUrl,
-        props.existingProjectName + ' - BeforeMerge' + storageNames.UPLOAD_DOWNLOAD_FILE_EXTENSION,
-      );
-
       const mergedFiles: {[fileName: string]: string} = { ...existingFiles };
       for (const row of moduleRows) {
         const choice = choices[row.fileName];
@@ -206,7 +215,13 @@ export default function UploadConflictDialog(props: UploadConflictDialogProps): 
       }
       // project.info.json: keep existing (already in mergedFiles)
 
-      await storageProject.uploadProjectFiles(props.storage, props.existingProjectName, mergedFiles);
+      // Save what was there before as a version, so the user can compare with it or go back to it.
+      // If it can't be saved, the merge isn't done.
+      await storageVersions.createVersion(
+          props.storage, props.existingProjectName, t('VERSIONS.AUTO_BEFORE_UPLOAD'));
+      // Modules the user chose not to keep aren't in mergedFiles, and are deleted.
+      await storageProject.replaceProjectFiles(props.storage, props.existingProjectName, mergedFiles);
+      await createUploadedVersion(props.storage, props.existingProjectName);
       await props.onComplete(props.existingProjectName);
     } catch (error) {
       console.error('Error merging project:', error);

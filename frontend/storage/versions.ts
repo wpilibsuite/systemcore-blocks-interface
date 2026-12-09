@@ -346,19 +346,14 @@ export async function restoreVersionInPlace(
   const currentProjectInfo = await storageProject.fetchProjectInfo(storage, projectName);
   const backup = await createVersion(storage, projectName, descriptionOfCurrentState);
 
-  // Delete modules that were added after the version was created.
-  for (const fileName of await storageProject.listProjectFileNames(storage, projectName)) {
-    if (storageNames.isValidModuleFileName(fileName) && !(fileName in versionFiles)) {
-      await storage.delete(storageNames.makeFilePath(projectName, fileName));
-    }
-  }
+  // This deletes modules that were added after the version was created.
   const moduleFiles: {[fileName: string]: string} = {};
   for (const fileName in versionFiles) {
     if (storageNames.isValidModuleFileName(fileName)) {
       moduleFiles[fileName] = versionFiles[fileName];
     }
   }
-  await storageProject.uploadProjectFiles(storage, projectName, moduleFiles);
+  await storageProject.replaceProjectFiles(storage, projectName, moduleFiles);
 
   const versionProjectInfo = await storageProject.fetchProjectInfo(
       await makeStorageWithFiles(projectName, versionFiles), projectName);
