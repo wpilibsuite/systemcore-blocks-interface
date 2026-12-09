@@ -432,7 +432,6 @@
     "CANNOT_MOVE_COMPONENT_TO_OTHER_TAB": "לא ניתן להעביר רכיבים ללשונית אחרת.",
     "CANNOT_MOVE_ROBOT_COMPONENT_TO_OTHER_TAB": "לא ניתן להעביר רכיבים ללשונית אחרת. כדי להעביר רכיב זה למנגנון, לחץ על הכפתור \"העבר רכיב זה למנגנון\" שלו.",
     "CANNOT_MOVE_MECHANISM_TO_OTHER_TAB": "לא ניתן להעביר מנגנונים ללשונית אחרת.",
-    "CANNOT_MOVE_STEPS_TO_OTHER_TAB": "לא ניתן להעביר צעדים ללשונית אחרת.",
     "COMPONENTS": "רכיבים",
     "PRIVATE_COMPONENTS": "רכיבים פרטיים",
     "EVALUATE_BUT_IGNORE_RESULT": "חשב והתעלם מהתוצאה",

@@ -426,7 +426,6 @@
     "CANNOT_MOVE_COMPONENT_TO_OTHER_TAB": "Los componentes no se pueden mover a otra pestaña.",
     "CANNOT_MOVE_ROBOT_COMPONENT_TO_OTHER_TAB": "Los componentes no se pueden mover a otra pestaña. Para mover este componente a un mecanismo, haz clic en su botón \"Mover este componente a un mecanismo\".",
     "CANNOT_MOVE_MECHANISM_TO_OTHER_TAB": "Los mecanismos no se pueden mover a otra pestaña.",
-    "CANNOT_MOVE_STEPS_TO_OTHER_TAB": "Los pasos no se pueden mover a otra pestaña.",
     "COMPONENTS": "Componentes",
     "PRIVATE_COMPONENTS": "Componentes Privados",
     "EVALUATE_BUT_IGNORE_RESULT": "evaluar pero ignorar resultado",

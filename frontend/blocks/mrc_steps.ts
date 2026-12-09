@@ -10,7 +10,6 @@ import { Order } from 'blockly/python';
 import { MRC_STYLE_STEPS } from '../themes/styles';
 import { ExtendedPythonGenerator } from '../editor/extended_python_generator';
 import { createStepFieldFlydown } from '../fields/field_flydown';
-import { NONCOPYABLE_BLOCK } from './noncopyable_block';
 import { renameSteps as updateJumpToStepBlocks, BLOCK_NAME as MRC_JUMP_TO_STEP } from './mrc_jump_to_step';
 import * as stepContainer from './mrc_step_container'
 import { findConnectedBlocksOfType } from './utils/find_connected_blocks';
@@ -78,10 +77,10 @@ const STEPS = {
       this.setMutator(stepContainer.getMutatorIcon(this as unknown as Blockly.BlockSvg));
     }
   },
-  ...NONCOPYABLE_BLOCK,
   /**
    * Returns a name, based on newName, that is a valid python identifier and is not the name of
-   * another steps block in this workspace. The name is used in the generated python code.
+   * another steps block in this workspace. The name is used in the generated python code. This
+   * also gives a copied or duplicated steps block a new name when it is pasted.
    */
   mrcMakeNameLegal: function (this: StepsBlock, newName: string): string {
     const otherNames = this.workspace.getBlocksByType(BLOCK_NAME, false)
@@ -91,12 +90,6 @@ const STEPS = {
   },
   mrcGetName: function (this: StepsBlock): string {
     return this.getFieldValue(FIELD_NAME);
-  },
-  /**
-   * mrcGetReasonCannotMoveToOtherModule is called when this block is dragged onto another tab.
-   */
-  mrcGetReasonCannotMoveToOtherModule: function (this: StepsBlock): string {
-    return Blockly.Msg.CANNOT_MOVE_STEPS_TO_OTHER_TAB;
   },
   saveExtraState: function (this: StepsBlock): StepsExtraState {
     const extraState: StepsExtraState = {

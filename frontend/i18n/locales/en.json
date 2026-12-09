@@ -425,7 +425,6 @@
     "CANNOT_MOVE_COMPONENT_TO_OTHER_TAB": "Components can't be moved to another tab.",
     "CANNOT_MOVE_ROBOT_COMPONENT_TO_OTHER_TAB": "Components can't be moved to another tab. To move this component into a mechanism, click its \"Move this component into a mechanism\" button.",
     "CANNOT_MOVE_MECHANISM_TO_OTHER_TAB": "Mechanisms can't be moved to another tab.",
-    "CANNOT_MOVE_STEPS_TO_OTHER_TAB": "Steps can't be moved to another tab.",
     "COMPONENTS": "Components",
     "PRIVATE_COMPONENTS": "Private Components",
     "EVALUATE_BUT_IGNORE_RESULT": "evaluate but ignore result",
