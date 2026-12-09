@@ -11,6 +11,7 @@ import { ExtendedPythonGenerator } from '../editor/extended_python_generator';
 import { MRC_STYLE_DRIVER_STATION } from '../themes/styles';
 import { getAllowedTypesForSetCheck } from './utils/python';
 import * as Gamepad from '../fields/field_gamepads';
+import { GamepadTypeUtils } from '../types/GamepadType';
 
 export const BLOCK_NAME = 'mrc_gamepad_leds';
 
@@ -32,6 +33,7 @@ export const setup = function() {
       this.setStyle(MRC_STYLE_DRIVER_STATION);
       this.setTooltip(Blockly.Msg['GAMEPAD_SET_LEDS_TOOLTIP']);
     },
+    ...Gamepad.makeGamepadBlockMethods(Gamepad.GamepadOutput.LEDS),
   };
 };
 
@@ -39,14 +41,17 @@ export const pythonFromBlock = function(
     block: Blockly.Block,
     generator: ExtendedPythonGenerator,
 ) {
+  const gamepad = block.getFieldValue(Gamepad.PORT_FIELD_NAME);
+  // Check the port first, so that the color (and anything it imports) isn't generated for a line
+  // that does nothing.
+  if (GamepadTypeUtils.getLEDConfig(generator.getGamepadType(gamepad)) === null) {
+    return '# There is no controller with LEDs on this port, so this line does nothing.\n';
+  }
   let colorCode = generator.valueToCode(block, INPUT_COLOR, Order.NONE);
   if (!colorCode) {
     colorCode = generator.importModuleDotClass(COLOR_CLASS_NAME) + '.WHITE';
   }
-  return methodForLeds(
-    generator,
-    block.getFieldValue(Gamepad.PORT_FIELD_NAME),
-    colorCode);
+  return methodForLeds(generator, gamepad, colorCode);
 }
 
 function methodForLeds(
