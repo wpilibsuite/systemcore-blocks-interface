@@ -458,6 +458,7 @@
     "START_STEPS": "start steps",
     "STOP_STEPS": "stop steps",
     "STEPS_DO_NOT_EXIST": "There are no steps named \"%1\" in this tab.",
+    "STEPS_NEVER_STARTED": "These steps can never start. Add a \"start steps\" block where they should start.",
     "JUMP_CANNOT_GO_IN_WHEN_STOPPED": "Jump can't go in \"when stopped\".",
     "MORE_ROBOT_METHODS_LABEL": "More Robot Methods",
     "MORE_MECHANISM_METHODS_LABEL": "More Mechanism Methods",

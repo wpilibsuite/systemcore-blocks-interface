@@ -15,7 +15,7 @@ import * as stepContainer from './mrc_step_container'
 import { findConnectedBlocksOfType } from './utils/find_connected_blocks';
 import { createBooleanShadowValue } from './utils/value';
 import { makeLegalName } from './utils/validator';
-import { renameStepsInControlBlocks } from './utils/steps_control';
+import { isStartedByAStartBlock, renameStepsInControlBlocks } from './utils/steps_control';
 import * as toolboxItems from '../toolbox/items';
 
 export const BLOCK_NAME = 'mrc_steps';
@@ -39,6 +39,8 @@ const INPUT_STATEMENT_PREFIX = 'STATEMENT_';
 const INPUT_WHEN_STOPPED_LABEL = 'WHEN_STOPPED_LABEL';
 const INPUT_WHEN_STOPPED = 'WHEN_STOPPED';
 
+const WARNING_ID_NEVER_STARTED = 'never started';
+
 /** Extra state for serialising mrc_steps blocks. */
 type StepsExtraState = {
   /**
@@ -55,6 +57,7 @@ export type StepsBlock = Blockly.Block & StepsMixin;
 interface StepsMixin extends StepsMixinType {
   mrcStepNames: string[];
   mrcHasWhenStopped: boolean;
+  mrcHasNeverStartedWarning: boolean;
 }
 type StepsMixinType = typeof STEPS;
 
@@ -65,6 +68,7 @@ const STEPS = {
   init: function (this: StepsBlock): void {
     this.mrcStepNames = [];
     this.mrcHasWhenStopped = false;
+    this.mrcHasNeverStartedWarning = false;
     const nameField = new Blockly.FieldTextInput(DEFAULT_STEPS_NAME);
     nameField.setValidator(this.mrcMakeNameLegal.bind(this));
     this.appendDummyInput()
@@ -95,12 +99,24 @@ const STEPS = {
    * This is done here, rather than in the name's validator, because the validator is also called
    * when a copy of this block is pasted, which must not change the blocks that control the
    * original.
+   * Also adds a warning if no start block starts this steps block, or removes it if one does.
    */
   onchange: function (this: StepsBlock, event: Blockly.Events.Abstract): void {
-    if (this.isInFlyout || event.type !== Blockly.Events.BLOCK_CHANGE) {
+    if (this.isInFlyout || event.isUiEvent) {
       return;
     }
-    const changeEvent = event as Blockly.Events.BlockChange;
+    if (event.type === Blockly.Events.BLOCK_CHANGE) {
+      this.mrcRenameControlBlocks(event as Blockly.Events.BlockChange);
+    }
+    const neverStarted = !isStartedByAStartBlock(this);
+    if (neverStarted !== this.mrcHasNeverStartedWarning) {
+      this.setWarningText(
+          neverStarted ? Blockly.Msg.STEPS_NEVER_STARTED : null, WARNING_ID_NEVER_STARTED);
+      this.mrcHasNeverStartedWarning = neverStarted;
+    }
+  },
+  mrcRenameControlBlocks: function (
+      this: StepsBlock, changeEvent: Blockly.Events.BlockChange): void {
     if (changeEvent.blockId === this.id && changeEvent.element === 'field' &&
         changeEvent.name === FIELD_NAME && changeEvent.oldValue !== changeEvent.newValue) {
       const existingGroup = Blockly.Events.getGroup();

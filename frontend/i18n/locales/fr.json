@@ -459,6 +459,7 @@
     "START_STEPS": "démarrer les étapes",
     "STOP_STEPS": "arrêter les étapes",
     "STEPS_DO_NOT_EXIST": "Il n'y a pas d'étapes nommées \"%1\" dans cet onglet.",
+    "STEPS_NEVER_STARTED": "Ces étapes ne peuvent jamais démarrer. Ajoutez un bloc \"démarrer les étapes\" là où elles doivent démarrer.",
     "JUMP_CANNOT_GO_IN_WHEN_STOPPED": "Sauter ne peut pas aller dans \"à l'arrêt\".",
     "MORE_ROBOT_METHODS_LABEL": "Plus de méthodes robot",
     "MORE_MECHANISM_METHODS_LABEL": "Plus de méthodes mécanisme",

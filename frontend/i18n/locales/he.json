@@ -464,6 +464,7 @@
     "START_STEPS": "להתחיל צעדים",
     "STOP_STEPS": "לעצור צעדים",
     "STEPS_DO_NOT_EXIST": "אין צעדים בשם \"%1\" בלשונית הזו.",
+    "STEPS_NEVER_STARTED": "הצעדים האלה לעולם לא יכולים להתחיל. הוסיפו בלוק \"להתחיל צעדים\" במקום שבו הם צריכים להתחיל.",
     "JUMP_CANNOT_GO_IN_WHEN_STOPPED": "קפיצה לא יכולה להיות ב\"כשנעצר\".",
     "MORE_ROBOT_METHODS_LABEL": "מתודות נוספות לרובוט",
     "MORE_MECHANISM_METHODS_LABEL": "מתודות נוספות למנגנון",

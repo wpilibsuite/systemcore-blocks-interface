@@ -15,7 +15,6 @@ import * as mechanismBlock from '../blocks/mrc_mechanism';
 import * as mechanismComponentHolderBlock from '../blocks/mrc_mechanism_component_holder';
 import * as opModeDetailsBlock from '../blocks/mrc_opmode_details';
 import * as portBlock from '../blocks/mrc_port';
-import * as startStepsBlock from '../blocks/mrc_start_steps';
 import * as storageModule from './module';
 import * as storageModuleContent from './module_content';
 import * as storageNames from './names';
@@ -109,13 +108,6 @@ export async function upgradeProjectIfNecessary(
         storage, projectName,
         isOpMode, upgradeTo_0_8_0,
         noModuleTypes, noUpgrade);
-  }
-  if (semver.lt(projectInfo.version, '0.12.0')) {
-    // Steps blocks no longer start automatically, so start steps blocks are added to start them.
-    await upgradeBlocksFiles(
-        storage, projectName,
-        noModuleTypes, noPreupgrade,
-        anyModuleType, startStepsBlock.upgradeTo_0_12_0);
   }
 
   projectInfo.version = CURRENT_VERSION;

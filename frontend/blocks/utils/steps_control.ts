@@ -103,6 +103,19 @@ export function createStepsControlBlock(getLabel: () => string, getTooltip: () =
 }
 
 /**
+ * Returns whether a start block in the given steps block's workspace can start it: one that names
+ * it, is attached to other blocks, and isn't disabled. Other start blocks don't generate code.
+ */
+export function isStartedByAStartBlock(stepsBlock: StepsBlock): boolean {
+  const stepsName = stepsBlock.mrcGetName();
+  return stepsBlock.workspace.getBlocksByType(START_STEPS_BLOCK_NAME, false).some(block =>
+      block.getFieldValue(FIELD_STEPS_NAME) === stepsName &&
+      block.getParent() !== null &&
+      block.isEnabled() &&
+      !block.getInheritedDisabled());
+}
+
+/**
  * Changes the start and stop blocks in the given workspace that control the steps named oldName
  * so that they control the steps named newName.
  */

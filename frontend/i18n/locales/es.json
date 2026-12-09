@@ -459,6 +459,7 @@
     "START_STEPS": "iniciar pasos",
     "STOP_STEPS": "detener pasos",
     "STEPS_DO_NOT_EXIST": "No hay pasos llamados \"%1\" en esta pestaña.",
+    "STEPS_NEVER_STARTED": "Estos pasos nunca pueden iniciarse. Agrega un bloque \"iniciar pasos\" donde deban iniciarse.",
     "JUMP_CANNOT_GO_IN_WHEN_STOPPED": "Saltar no puede ir en \"al detenerse\".",
     "MORE_ROBOT_METHODS_LABEL": "Más Métodos del Robot",
     "MORE_MECHANISM_METHODS_LABEL": "Más Métodos del Mecanismo",
