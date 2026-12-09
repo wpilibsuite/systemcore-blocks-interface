@@ -454,8 +454,6 @@
     "SHOW_OUTPUT": "show output",
     "REPEAT_UNTIL": "repeat until",
     "JUMP_TO": "jump to",
-    "THEN": "then",
-    "NEXT": "next",
     "WHEN_STOPPED": "when stopped",
     "START_STEPS": "start steps",
     "STOP_STEPS": "stop steps",

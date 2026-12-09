@@ -257,8 +257,6 @@ export function customTokens(t: (key: string) => string): typeof Blockly.Msg {
     STEPS: t('BLOCKLY.STEPS'),
     REPEAT_UNTIL: t('BLOCKLY.REPEAT_UNTIL'),
     JUMP_TO:  t('BLOCKLY.JUMP_TO'),
-    THEN: t('BLOCKLY.THEN'),
-    NEXT: t('BLOCKLY.NEXT'),
     WHEN_STOPPED: t('BLOCKLY.WHEN_STOPPED'),
     START_STEPS: t('BLOCKLY.START_STEPS'),
     STOP_STEPS: t('BLOCKLY.STOP_STEPS'),

@@ -455,8 +455,6 @@
     "SHOW_OUTPUT": "afficher la sortie",
     "REPEAT_UNTIL": "répéter jusqu'à",
     "JUMP_TO": "sauter à",
-    "THEN": "puis",
-    "NEXT": "suivant",
     "WHEN_STOPPED": "à l'arrêt",
     "START_STEPS": "démarrer les étapes",
     "STOP_STEPS": "arrêter les étapes",
