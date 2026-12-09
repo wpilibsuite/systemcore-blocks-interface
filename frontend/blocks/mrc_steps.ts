@@ -10,29 +10,36 @@ import { Order } from 'blockly/python';
 import { MRC_STYLE_STEPS } from '../themes/styles';
 import { ExtendedPythonGenerator } from '../editor/extended_python_generator';
 import { createStepFieldFlydown } from '../fields/field_flydown';
-import { NONCOPYABLE_BLOCK } from './noncopyable_block';
 import { renameSteps as updateJumpToStepBlocks, BLOCK_NAME as MRC_JUMP_TO_STEP } from './mrc_jump_to_step';
 import * as stepContainer from './mrc_step_container'
 import { findConnectedBlocksOfType } from './utils/find_connected_blocks';
 import { createBooleanShadowValue } from './utils/value';
-import { scrollToBlock } from './utils/scroll_to_block';
-import { createAlreadyOnWorkspaceButton } from './mrc_class_method_def';
+import { makeLegalName } from './utils/validator';
+import { isStartedByAStartBlock, renameStepsInControlBlocks } from './utils/steps_control';
 import * as toolboxItems from '../toolbox/items';
 
 export const BLOCK_NAME = 'mrc_steps';
 
-export const STEPS_METHOD_NAME = '_steps';
+const FIELD_NAME = 'NAME';
 
-const BUTTON_CALLBACK_KEY = 'STEPS_ALREADY_ON_WORKSPACE';
+/** The name of a new steps block, and of steps blocks saved before they had names. */
+const DEFAULT_STEPS_NAME = 'steps';
 
 /**
- * The attribute that records whether the steps have been initialized. Robots and mechanisms
- * are not recreated for each opmode, so their opmode_start sets it to False to restart the steps.
+ * The attribute holding a dict of the current step of each steps block, keyed by its name. A
+ * steps block runs only after a start steps block starts it. One that isn't in the dict hasn't
+ * been started, and one whose current step is None has finished or been stopped. The dict is set to an
+ * empty dict at the start of each opmode, which, for robots and mechanisms (which are not
+ * recreated for each opmode), restarts their steps.
  */
-export const STEPS_INITIALIZED_ATTRIBUTE = '_initialized_steps';
+export const CURRENT_STEP_ATTRIBUTE = '_current_step';
 
 const INPUT_CONDITION_PREFIX = 'CONDITION_';
 const INPUT_STATEMENT_PREFIX = 'STATEMENT_';
+const INPUT_WHEN_STOPPED_LABEL = 'WHEN_STOPPED_LABEL';
+const INPUT_WHEN_STOPPED = 'WHEN_STOPPED';
+
+const WARNING_ID_NEVER_STARTED = 'never started';
 
 /** Extra state for serialising mrc_steps blocks. */
 type StepsExtraState = {
@@ -40,11 +47,17 @@ type StepsExtraState = {
    * The step names.
    */
   stepNames: string[],
+  /**
+   * Whether the block has a "when stopped" section. Omitted if it doesn't.
+   */
+  hasWhenStopped?: boolean,
 };
 
 export type StepsBlock = Blockly.Block & StepsMixin;
 interface StepsMixin extends StepsMixinType {
   mrcStepNames: string[];
+  mrcHasWhenStopped: boolean;
+  mrcHasNeverStartedWarning: boolean;
 }
 type StepsMixinType = typeof STEPS;
 
@@ -54,39 +67,87 @@ const STEPS = {
    */
   init: function (this: StepsBlock): void {
     this.mrcStepNames = [];
+    this.mrcHasWhenStopped = false;
+    this.mrcHasNeverStartedWarning = false;
+    const nameField = new Blockly.FieldTextInput(DEFAULT_STEPS_NAME);
+    nameField.setValidator(this.mrcMakeNameLegal.bind(this));
     this.appendDummyInput()
-      .appendField(Blockly.Msg.STEPS);
+      .appendField(Blockly.Msg.STEPS)
+      .appendField(nameField, FIELD_NAME);
     this.setInputsInline(false);
     this.setStyle(MRC_STYLE_STEPS);
     if (this.rendered) {
       this.setMutator(stepContainer.getMutatorIcon(this as unknown as Blockly.BlockSvg));
     }
   },
-  ...NONCOPYABLE_BLOCK,
   /**
-   * mrcGetReasonCannotMoveToOtherModule is called when this block is dragged onto another tab.
+   * Returns a name, based on newName, that is a valid python identifier and is not the name of
+   * another steps block in this workspace. The name is used in the generated python code. This
+   * also gives a copied or duplicated steps block a new name when it is pasted.
    */
-  mrcGetReasonCannotMoveToOtherModule: function (this: StepsBlock): string {
-    return Blockly.Msg.CANNOT_MOVE_STEPS_TO_OTHER_TAB;
+  mrcMakeNameLegal: function (this: StepsBlock, newName: string): string {
+    const otherNames = this.workspace.getBlocksByType(BLOCK_NAME, false)
+        .filter(block => block !== this)
+        .map(block => block.getFieldValue(FIELD_NAME));
+    return makeLegalName(newName, otherNames, true);
+  },
+  mrcGetName: function (this: StepsBlock): string {
+    return this.getFieldValue(FIELD_NAME);
+  },
+  /**
+   * When the user renames this steps block, changes the start and stop blocks that control it.
+   * This is done here, rather than in the name's validator, because the validator is also called
+   * when a copy of this block is pasted, which must not change the blocks that control the
+   * original.
+   * Also adds a warning if no start block starts this steps block, or removes it if one does.
+   */
+  onchange: function (this: StepsBlock, event: Blockly.Events.Abstract): void {
+    if (this.isInFlyout || event.isUiEvent) {
+      return;
+    }
+    if (event.type === Blockly.Events.BLOCK_CHANGE) {
+      this.mrcRenameControlBlocks(event as Blockly.Events.BlockChange);
+    }
+    const neverStarted = !isStartedByAStartBlock(this);
+    if (neverStarted !== this.mrcHasNeverStartedWarning) {
+      this.setWarningText(
+          neverStarted ? Blockly.Msg.STEPS_NEVER_STARTED : null, WARNING_ID_NEVER_STARTED);
+      this.mrcHasNeverStartedWarning = neverStarted;
+    }
+  },
+  mrcRenameControlBlocks: function (
+      this: StepsBlock, changeEvent: Blockly.Events.BlockChange): void {
+    if (changeEvent.blockId === this.id && changeEvent.element === 'field' &&
+        changeEvent.name === FIELD_NAME && changeEvent.oldValue !== changeEvent.newValue) {
+      const existingGroup = Blockly.Events.getGroup();
+      Blockly.Events.setGroup(changeEvent.group || existingGroup);
+      try {
+        renameStepsInControlBlocks(
+            this.workspace, String(changeEvent.oldValue), String(changeEvent.newValue));
+      } finally {
+        Blockly.Events.setGroup(existingGroup);
+      }
+    }
   },
   saveExtraState: function (this: StepsBlock): StepsExtraState {
-    return {
-      stepNames: this.mrcStepNames,
+    const extraState: StepsExtraState = {
+      stepNames: [...this.mrcStepNames],
     };
+    if (this.mrcHasWhenStopped) {
+      extraState.hasWhenStopped = true;
+    }
+    return extraState;
   },
   loadExtraState: function (this: StepsBlock, state: StepsExtraState): void {
-    this.mrcStepNames = state.stepNames;
+    this.mrcStepNames = [...state.stepNames];
+    this.mrcHasWhenStopped = state.hasWhenStopped ?? false;
     this.updateShape_();
   },
   /**
    * Populate the mutator's dialog with this block's components.
    */
   decompose: function (this: StepsBlock, workspace: Blockly.Workspace): stepContainer.StepContainerBlock {
-    const stepNames: string[] = [];
-    this.mrcStepNames.forEach(step => {
-      stepNames.push(step);
-    });
-    return stepContainer.createMutatorBlocks(workspace, stepNames);
+    return stepContainer.createMutatorBlocks(workspace, this.mrcStepNames, this.mrcHasWhenStopped);
   },
   /**
    * Store condition and statement connections on the StepItemBlocks
@@ -103,6 +164,12 @@ const STEPS = {
       const statementInput = this.getInput(INPUT_STATEMENT_PREFIX + i);
       stepItemBlock.statementTargetConnection =
           statementInput && statementInput.connection!.targetConnection;
+    }
+    // While "when stopped" is unchecked, keep the connection saved before, so that checking it
+    // again, before the mutator is closed, brings its blocks back.
+    const whenStoppedInput = this.getInput(INPUT_WHEN_STOPPED);
+    if (whenStoppedInput) {
+      containerBlock.whenStoppedTargetConnection = whenStoppedInput.connection!.targetConnection;
     }
   },
   /**
@@ -133,6 +200,7 @@ const STEPS = {
       conditionTargetConnections.push(stepItemBlock.conditionTargetConnection as Blockly.Connection | null);
       statementTargetConnections.push(stepItemBlock.statementTargetConnection as Blockly.Connection | null);
     });
+    this.mrcHasWhenStopped = containerBlock.getHasWhenStopped();
 
     this.updateShape_();
 
@@ -149,10 +217,13 @@ const STEPS = {
       // Reconnect the statement.
       statementTargetConnections[i]?.reconnect(this, INPUT_STATEMENT_PREFIX + i);
     }
+    if (this.mrcHasWhenStopped) {
+      containerBlock.whenStoppedTargetConnection?.reconnect(this, INPUT_WHEN_STOPPED);
+    }
 
     if (Object.keys(mapOldStepNameToNewStepName).length) {
       // Update jump blocks for any renamed steps.
-      updateJumpToStepBlocks(this.workspace, mapOldStepNameToNewStepName);
+      updateJumpToStepBlocks(this, mapOldStepNameToNewStepName);
     }
     
     // Update all mrc_jump_to_step blocks to recheck validity
@@ -210,7 +281,7 @@ const STEPS = {
       // Update all mrc_jump_to_step blocks that reference the old name
       const mapOldStepNameToNewStepName: {[newStepName: string]: string} = {};
       mapOldStepNameToNewStepName[oldName] = currentName;
-      updateJumpToStepBlocks(this.workspace, mapOldStepNameToNewStepName);
+      updateJumpToStepBlocks(this, mapOldStepNameToNewStepName);
     }
 
     return currentName;
@@ -232,6 +303,21 @@ const STEPS = {
         .appendField(Blockly.Msg.REPEAT_UNTIL);
       this.appendStatementInput(INPUT_STATEMENT_PREFIX + i);
     }
+    // The blocks that run when the steps are stopped or finish, after the steps. The inputs are
+    // kept, rather than removed and added again, so their blocks stay connected.
+    if (this.mrcHasWhenStopped) {
+      if (!this.getInput(INPUT_WHEN_STOPPED)) {
+        this.appendDummyInput(INPUT_WHEN_STOPPED_LABEL)
+          .appendField(Blockly.Msg.WHEN_STOPPED);
+        this.appendStatementInput(INPUT_WHEN_STOPPED);
+      }
+      this.moveInputBefore(INPUT_WHEN_STOPPED_LABEL, null);
+      this.moveInputBefore(INPUT_WHEN_STOPPED, null);
+    } else if (this.getInput(INPUT_WHEN_STOPPED)) {
+      // Like a removed step, its blocks are disconnected and left in the workspace.
+      this.removeInput(INPUT_WHEN_STOPPED_LABEL);
+      this.removeInput(INPUT_WHEN_STOPPED);
+    }
   },
   mrcGetStepNames: function (this: StepsBlock): string[] {
     return this.mrcStepNames;
@@ -242,24 +328,104 @@ export const setup = function () {
   Blockly.Blocks[BLOCK_NAME] = STEPS;
 };
 
+/**
+ * Returns the name of the steps block with the given JSON, in the Blockly serialization format.
+ * Steps blocks saved before they had names have no name field, and are named DEFAULT_STEPS_NAME.
+ */
+export function getName(blockJson: {[key: string]: any}): string {
+  return blockJson.fields?.[FIELD_NAME] ?? DEFAULT_STEPS_NAME;
+}
+
 export function isStepsInWorkspace(workspace: Blockly.Workspace): boolean {
   const blocks = workspace.getBlocksByType(BLOCK_NAME);
   return blocks.length > 0;
 };
 
+/** Returns the name of the method that runs the given steps block. */
+function getStepsMethodName(block: StepsBlock): string {
+  return '_steps_' + block.mrcGetName();
+}
+
+/** Returns the python expression for the given steps block's current step. */
+export function getCurrentStepCode(block: StepsBlock): string {
+  return `self.${CURRENT_STEP_ATTRIBUTE}['${block.mrcGetName()}']`;
+}
+
+/**
+ * Returns the python expression for whether the given steps block is running, or, if running is
+ * false, whether it is not running.
+ */
+function getRunningCode(block: StepsBlock, running: boolean): string {
+  return `self.${CURRENT_STEP_ATTRIBUTE}.get('${block.mrcGetName()}') ` +
+      (running ? 'is not None' : 'is None');
+}
+
+/** Returns the name of the method that runs the given steps block's "when stopped" blocks. */
+function getWhenStoppedMethodName(block: StepsBlock): string {
+  return getStepsMethodName(block) + '_stopped';
+}
+
+/** Returns whether the given steps block has "when stopped" blocks. */
+function hasWhenStopped(block: StepsBlock): boolean {
+  return block.getInputTargetBlock(INPUT_WHEN_STOPPED) !== null;
+}
+
+/**
+ * Returns whether the given block is in the "when stopped" part of the given steps block.
+ */
+export function isInWhenStopped(stepsBlock: StepsBlock, block: Blockly.Block): boolean {
+  let child: Blockly.Block = block;
+  let parent = child.getParent();
+  while (parent && parent !== stepsBlock) {
+    child = parent;
+    parent = child.getParent();
+  }
+  return parent === stepsBlock && stepsBlock.getInputWithBlock(child)?.name === INPUT_WHEN_STOPPED;
+}
+
+/**
+ * Returns code that marks the given steps block as stopped and runs its "when stopped" blocks.
+ */
+function getFinishCode(block: StepsBlock): string {
+  let code = getCurrentStepCode(block) + ' = None\n';
+  if (hasWhenStopped(block)) {
+    code += `self.${getWhenStoppedMethodName(block)}()\n`;
+  }
+  return code;
+}
+
+/**
+ * Returns code that starts the given steps block at its first step, if it isn't running.
+ */
+export function getStartStepsCode(block: StepsBlock, generator: ExtendedPythonGenerator): string {
+  return 'if ' + getRunningCode(block, false) + ':\n' +
+      generator.INDENT + getCurrentStepCode(block) + ' = \'' + block.mrcStepNames[0] + '\'\n';
+}
+
+/**
+ * Returns code that stops the given steps block and runs its "when stopped" blocks, if it is
+ * running.
+ */
+export function getStopStepsCode(block: StepsBlock, generator: ExtendedPythonGenerator): string {
+  return 'if ' + getRunningCode(block, true) + ':\n' +
+      generator.prefixLines(getFinishCode(block), generator.INDENT);
+}
+
 export const pythonFromBlock = function (
   block: StepsBlock,
   generator: ExtendedPythonGenerator,
 ) {
-  let code = 'def ' + STEPS_METHOD_NAME + '(self):\n';
-  code += generator.INDENT + 'if not getattr(self, \'' + STEPS_INITIALIZED_ATTRIBUTE + '\', False):\n';
-  code += generator.INDENT.repeat(2) + 'self._current_step = \'' + block.mrcStepNames[0] + '\'\n';
-  code += generator.INDENT.repeat(2) + 'self.' + STEPS_INITIALIZED_ATTRIBUTE + ' = True\n\n';
-  code += generator.INDENT + 'if self._current_step == None:\n';
+  const methodName = getStepsMethodName(block);
+  const currentStep = getCurrentStepCode(block);
+
+  // The dict of current steps is created at the start of each opmode, before any steps method is
+  // called.
+  // Nothing happens until a start steps block starts it.
+  let code = 'def ' + methodName + '(self):\n';
+  code +=generator.INDENT + 'if ' + getRunningCode(block, false) + ':\n';
   code += generator.INDENT.repeat(2) + 'return\n';
 
-
-  code += generator.INDENT + 'match self._current_step:\n';
+  code += generator.INDENT + 'match ' + currentStep + ':\n';
   block.mrcStepNames.forEach((stepName, index) => {
     code += generator.INDENT.repeat(2) + `case '${stepName}':\n`;
     const stepCode = generator.statementToCode(block, INPUT_STATEMENT_PREFIX + index);
@@ -269,43 +435,38 @@ export const pythonFromBlock = function (
     const conditionCode = generator.valueToCode(block, INPUT_CONDITION_PREFIX + index, Order.NONE) || 'False';
     code += generator.INDENT.repeat(3) + 'if ' + conditionCode + ':\n';
     if (index === block.mrcStepNames.length - 1) {
-      code += generator.INDENT.repeat(4) + 'self._current_step = None\n';
+      // The last step is done, so the steps have finished.
+      code += generator.prefixLines(getFinishCode(block), generator.INDENT.repeat(4));
     } else {
-      code += generator.INDENT.repeat(4) + 'self._current_step = \'' + block.mrcStepNames[index + 1] + '\'\n';
+      code += generator.INDENT.repeat(4) + currentStep + ' = \'' + block.mrcStepNames[index + 1] + '\'\n';
     }
   });
 
-  generator.addClassMethodDefinition(STEPS_METHOD_NAME, code);
+  generator.addClassMethodDefinition(methodName, code);
+  generator.addStepsMethodName(methodName);
+
+  if (hasWhenStopped(block)) {
+    const whenStoppedMethodName = getWhenStoppedMethodName(block);
+    const whenStoppedCode = generator.statementToCode(block, INPUT_WHEN_STOPPED) || generator.PASS;
+    generator.addClassMethodDefinition(
+        whenStoppedMethodName, 'def ' + whenStoppedMethodName + '(self):\n' + whenStoppedCode);
+  }
 
   return ''
 }
 
 /**
- * Returns the block for defining steps, or, if a steps block is already in the workspace, a
- * button that scrolls the workspace to it.
+ * Returns a block for defining steps, with a name that isn't used by another steps block in the
+ * given workspace.
  */
-export function getStepsBlockOrButton(workspace: Blockly.WorkspaceSvg): toolboxItems.ContentsType {
-  if (isStepsInWorkspace(workspace)) {
-    return createAlreadyOnWorkspaceButton(workspace, Blockly.Msg.STEPS, BUTTON_CALLBACK_KEY);
-  }
-  return createStepsBlock();
-}
-
-export function registerToolboxButton(workspace: Blockly.WorkspaceSvg) {
-  workspace.registerButtonCallback(BUTTON_CALLBACK_KEY, function (button) {
-    const targetWorkspace = button.getTargetWorkspace();
-    const block = targetWorkspace.getBlocksByType(BLOCK_NAME)[0];
-    if (block) {
-      scrollToBlock(targetWorkspace, block);
-    }
-  });
-}
-
-function createStepsBlock(): toolboxItems.Block {
+export function createStepsBlock(workspace: Blockly.Workspace): toolboxItems.Block {
   const extraState: StepsExtraState = {
-    stepNames: ['0'],
+    stepNames: ['1'],
   };
+  const existingNames = workspace.getBlocksByType(BLOCK_NAME, false)
+      .map(block => block.getFieldValue(FIELD_NAME));
   const fields: {[key: string]: any} = {};
+  fields[FIELD_NAME] = makeLegalName(DEFAULT_STEPS_NAME, existingNames, true);
   const inputs: {[key: string]: any} = {};
   inputs[INPUT_CONDITION_PREFIX + 0] = createBooleanShadowValue(true);
   return new toolboxItems.Block(BLOCK_NAME, extraState, fields, inputs);

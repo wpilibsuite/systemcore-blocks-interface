@@ -9,7 +9,7 @@ import * as Blockly from 'blockly';
 import { Editor } from '../editor/editor';
 import { ExtendedPythonGenerator } from '../editor/extended_python_generator';
 import { MRC_STYLE_VARIABLES } from '../themes/styles';
-import { BLOCK_NAME as MRC_STEPS, StepsBlock } from './mrc_steps'
+import { BLOCK_NAME as MRC_STEPS, StepsBlock, getCurrentStepCode, isInWhenStopped } from './mrc_steps'
 import { CustomDropdownWithoutValidation } from '../fields/FieldDropdown';
 
 export const BLOCK_NAME = 'mrc_jump_to_step';
@@ -106,8 +106,12 @@ const JUMP_TO_STEP_BLOCK = {
     const legalStepNames: string[] = [];
 
     const rootBlock: Blockly.Block | null = this.getRootBlock();
-    if (rootBlock.type === MRC_STEPS) {
-      // This block is within a steps block.
+    // A jump can't go in the "when stopped" part of a steps block, which runs after the steps
+    // have stopped.
+    const inWhenStopped = rootBlock.type === MRC_STEPS &&
+        isInWhenStopped(rootBlock as StepsBlock, this);
+    if (rootBlock.type === MRC_STEPS && !inWhenStopped) {
+      // This block is within a step of a steps block.
       const stepsBlock = rootBlock as StepsBlock;
       // Add the step names to legalStepNames.
       legalStepNames.push(...stepsBlock.mrcGetStepNames());
@@ -124,7 +128,9 @@ const JUMP_TO_STEP_BLOCK = {
       if (!this.mrcHasWarning) {
         // Provide a more specific message depending on the situation
         let warningMessage: string;
-        if (rootBlock.type === MRC_STEPS) {
+        if (inWhenStopped) {
+          warningMessage = Blockly.Msg.JUMP_CANNOT_GO_IN_WHEN_STOPPED;
+        } else if (rootBlock.type === MRC_STEPS) {
           // We're in a steps block but the step doesn't exist
           if (currentStepName && currentStepName !== '') {
             const messageTemplate = Blockly.Msg.STEP_DOES_NOT_EXIST_IN_STEPS;
@@ -162,15 +168,27 @@ export const pythonFromBlock = function (
   block: JumpToStepBlock,
   _generator: ExtendedPythonGenerator,
 ) {
-  let code = 'self._current_step = \'' +
-    block.getFieldValue(FIELD_STEP_NAME) + '\'\n';
+  let code = '';
+  const rootBlock: Blockly.Block = block.getRootBlock();
+  if (rootBlock.type === MRC_STEPS) {
+    // Set the current step of the steps block that this block is in.
+    code += getCurrentStepCode(rootBlock as StepsBlock) + ' = \'' +
+      block.getFieldValue(FIELD_STEP_NAME) + '\'\n';
+  }
   code += 'return\n';
 
   return code;
 };
 
-export function renameSteps(workspace: Blockly.Workspace, mapOldStepNameToNewStepName: {[newStepName: string]: string}): void {
-  workspace.getBlocksByType(BLOCK_NAME, false).forEach((jumpBlock) => {
+/**
+ * Renames the steps in the jump blocks that are in the given steps block. Jump blocks in other
+ * steps blocks are not changed, since their steps are independent.
+ */
+export function renameSteps(stepsBlock: StepsBlock, mapOldStepNameToNewStepName: {[newStepName: string]: string}): void {
+  stepsBlock.workspace.getBlocksByType(BLOCK_NAME, false).forEach((jumpBlock) => {
+    if (jumpBlock.getRootBlock() !== stepsBlock) {
+      return;
+    }
     const stepName = jumpBlock.getFieldValue(FIELD_STEP_NAME);
     if (stepName in mapOldStepNameToNewStepName) {
       const newStepName = mapOldStepNameToNewStepName[stepName];
