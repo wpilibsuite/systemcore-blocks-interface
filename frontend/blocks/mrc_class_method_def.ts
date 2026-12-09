@@ -15,7 +15,16 @@ import { ExtendedPythonGenerator } from '../editor/extended_python_generator';
 import * as storageModuleContent from '../storage/module_content';
 import { renameMethodCallers, mutateMethodCallers } from './mrc_call_python_function'
 import * as toolboxItems from '../toolbox/items';
-import { getClassData } from './utils/python';
+import {
+    END_METHOD_NAME,
+    OPMODE_END_METHOD_NAME,
+    OPMODE_PERIODIC_METHOD_NAME,
+    OPMODE_START_METHOD_NAME,
+    PERIODIC_METHOD_NAME,
+    START_METHOD_NAME,
+    getClassData } from './utils/python';
+import { getModuleTypeForWorkspace } from './utils/workspaces';
+import * as storageModule from '../storage/module';
 import { FunctionData } from './utils/python_json_types';
 import { findConnectedBlocksOfType } from './utils/find_connected_blocks';
 import { makeLegalName } from './utils/validator';
@@ -31,6 +40,22 @@ const BUTTON_STYLE_PREFIX = 'classMethodDefButtonStyle_';
 
 const INIT_METHOD_NAME = 'init';
 const INIT_PYTHON_METHOD_NAME = '__init__';
+
+/**
+ * The keys of the Blockly.Msg tooltips for the methods that override a base class method, other
+ * than init, whose tooltip depends on the module type.
+ */
+const INHERITED_METHOD_TOOLTIP_KEYS: {[methodName: string]: string} = {
+  [OPMODE_START_METHOD_NAME]: 'OPMODE_START_METHOD_TOOLTIP',
+  [OPMODE_PERIODIC_METHOD_NAME]: 'OPMODE_PERIODIC_METHOD_TOOLTIP',
+  [OPMODE_END_METHOD_NAME]: 'OPMODE_END_METHOD_TOOLTIP',
+  'driver_station_connected': 'DRIVER_STATION_CONNECTED_METHOD_TOOLTIP',
+  'none_periodic': 'NONE_PERIODIC_METHOD_TOOLTIP',
+  'disabled_periodic': 'DISABLED_PERIODIC_METHOD_TOOLTIP',
+  [START_METHOD_NAME]: 'START_METHOD_TOOLTIP',
+  [PERIODIC_METHOD_NAME]: 'PERIODIC_METHOD_TOOLTIP',
+  [END_METHOD_NAME]: 'END_METHOD_TOOLTIP',
+};
 
 const NO_RETURN_VALUE = 'None';
 const UNTYPED_RETURN_VALUE = '';
@@ -109,7 +134,34 @@ const CLASS_METHOD_DEF = {
     this.appendStatementInput(INPUT_STACK).appendField('');
     this.setPreviousStatement(false);
     this.setNextStatement(false);
+    this.setTooltip(() => this.mrcGetTooltip());
     this.updateBlock_();
+  },
+  /**
+   * Returns the tooltip, which says what the method does if it overrides a base class method.
+   */
+  mrcGetTooltip: function (this: ClassMethodDefBlock): string {
+    if (this.mrcCanChangeSignature) {
+      return '';
+    }
+    if (this.mrcPythonMethodName === INIT_PYTHON_METHOD_NAME) {
+      // In the toolbox, the block is in a flyout workspace, which doesn't have a module type.
+      let workspace: Blockly.Workspace = this.workspace;
+      if (workspace instanceof Blockly.WorkspaceSvg && workspace.isFlyout && workspace.targetWorkspace) {
+        workspace = workspace.targetWorkspace;
+      }
+      switch (getModuleTypeForWorkspace(workspace)) {
+        case storageModule.ModuleType.ROBOT:
+          return Blockly.Msg.ROBOT_INIT_METHOD_TOOLTIP;
+        case storageModule.ModuleType.MECHANISM:
+          return Blockly.Msg.MECHANISM_INIT_METHOD_TOOLTIP;
+        case storageModule.ModuleType.OPMODE:
+          return Blockly.Msg.OPMODE_INIT_METHOD_TOOLTIP;
+      }
+      return '';
+    }
+    const tooltipKey = INHERITED_METHOD_TOOLTIP_KEYS[this.getFieldValue(FIELD_METHOD_NAME)];
+    return tooltipKey ? Blockly.Msg[tooltipKey] : '';
   },
   ...NONCOPYABLE_BLOCK,
   /**
