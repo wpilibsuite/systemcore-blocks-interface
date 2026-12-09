@@ -9,7 +9,7 @@ import * as Blockly from 'blockly';
 import { Editor } from '../editor/editor';
 import { ExtendedPythonGenerator } from '../editor/extended_python_generator';
 import { MRC_STYLE_VARIABLES } from '../themes/styles';
-import { BLOCK_NAME as MRC_STEPS, StepsBlock } from './mrc_steps'
+import { BLOCK_NAME as MRC_STEPS, StepsBlock, getCurrentStepCode } from './mrc_steps'
 import { CustomDropdownWithoutValidation } from '../fields/FieldDropdown';
 
 export const BLOCK_NAME = 'mrc_jump_to_step';
@@ -162,15 +162,27 @@ export const pythonFromBlock = function (
   block: JumpToStepBlock,
   _generator: ExtendedPythonGenerator,
 ) {
-  let code = 'self._current_step = \'' +
-    block.getFieldValue(FIELD_STEP_NAME) + '\'\n';
+  let code = '';
+  const rootBlock: Blockly.Block = block.getRootBlock();
+  if (rootBlock.type === MRC_STEPS) {
+    // Set the current step of the steps block that this block is in.
+    code += getCurrentStepCode(rootBlock as StepsBlock) + ' = \'' +
+      block.getFieldValue(FIELD_STEP_NAME) + '\'\n';
+  }
   code += 'return\n';
 
   return code;
 };
 
-export function renameSteps(workspace: Blockly.Workspace, mapOldStepNameToNewStepName: {[newStepName: string]: string}): void {
-  workspace.getBlocksByType(BLOCK_NAME, false).forEach((jumpBlock) => {
+/**
+ * Renames the steps in the jump blocks that are in the given steps block. Jump blocks in other
+ * steps blocks are not changed, since their steps are independent.
+ */
+export function renameSteps(stepsBlock: StepsBlock, mapOldStepNameToNewStepName: {[newStepName: string]: string}): void {
+  stepsBlock.workspace.getBlocksByType(BLOCK_NAME, false).forEach((jumpBlock) => {
+    if (jumpBlock.getRootBlock() !== stepsBlock) {
+      return;
+    }
     const stepName = jumpBlock.getFieldValue(FIELD_STEP_NAME);
     if (stepName in mapOldStepNameToNewStepName) {
       const newStepName = mapOldStepNameToNewStepName[stepName];

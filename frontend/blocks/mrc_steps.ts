@@ -10,32 +10,33 @@ import { Order } from 'blockly/python';
 import { MRC_STYLE_STEPS } from '../themes/styles';
 import { ExtendedPythonGenerator } from '../editor/extended_python_generator';
 import { createStepFieldFlydown } from '../fields/field_flydown';
-import { CustomDropdownWithoutValidation } from '../fields/FieldDropdown';
 import { NONCOPYABLE_BLOCK } from './noncopyable_block';
 import { renameSteps as updateJumpToStepBlocks, BLOCK_NAME as MRC_JUMP_TO_STEP } from './mrc_jump_to_step';
 import * as stepContainer from './mrc_step_container'
 import { findConnectedBlocksOfType } from './utils/find_connected_blocks';
 import { createBooleanShadowValue } from './utils/value';
-import { scrollToBlock } from './utils/scroll_to_block';
-import { createAlreadyOnWorkspaceButton } from './mrc_class_method_def';
+import { makeLegalName } from './utils/validator';
 import * as toolboxItems from '../toolbox/items';
 
 export const BLOCK_NAME = 'mrc_steps';
 
-export const STEPS_METHOD_NAME = '_steps';
+const FIELD_NAME = 'NAME';
 
-const BUTTON_CALLBACK_KEY = 'STEPS_ALREADY_ON_WORKSPACE';
+/** The name of a new steps block, and of steps blocks saved before they had names. */
+const DEFAULT_STEPS_NAME = 'steps';
 
 /**
- * The attribute that records whether the steps have been initialized. Robots and mechanisms
- * are not recreated for each opmode, so their opmode_start sets it to False to restart the steps.
+ * The attribute holding a dict of the current step of each steps block, keyed by its name. A
+ * steps block that isn't in the dict starts at its first step, and one whose current step is None
+ * has finished. Robots and mechanisms are not recreated for each opmode, so their opmode_start
+ * sets it to an empty dict to restart all of their steps.
  */
-export const STEPS_INITIALIZED_ATTRIBUTE = '_initialized_steps';
+export const CURRENT_STEP_ATTRIBUTE = '_current_step';
 
 const INPUT_CONDITION_PREFIX = 'CONDITION_';
 const INPUT_STATEMENT_PREFIX = 'STATEMENT_';
-const INPUT_JUMP_PREFIX = 'JUMP_';
-const FIELD_JUMP_TARGET_PREFIX = 'JUMP_TARGET_';
+const INPUT_THEN_PREFIX = 'THEN_';
+const FIELD_THEN_PREFIX = 'THEN_';
 
 const WARNING_ID_JUMP_TARGET = 'jump target';
 
@@ -66,8 +67,11 @@ const STEPS = {
   init: function (this: StepsBlock): void {
     this.mrcStepNames = [];
     this.mrcJumpTargets = [];
+    const nameField = new Blockly.FieldTextInput(DEFAULT_STEPS_NAME);
+    nameField.setValidator(this.mrcMakeNameLegal.bind(this));
     this.appendDummyInput()
-      .appendField(Blockly.Msg.STEPS);
+      .appendField(Blockly.Msg.STEPS)
+      .appendField(nameField, FIELD_NAME);
     this.setInputsInline(false);
     this.setStyle(MRC_STYLE_STEPS);
     if (this.rendered) {
@@ -75,6 +79,19 @@ const STEPS = {
     }
   },
   ...NONCOPYABLE_BLOCK,
+  /**
+   * Returns a name, based on newName, that is a valid python identifier and is not the name of
+   * another steps block in this workspace. The name is used in the generated python code.
+   */
+  mrcMakeNameLegal: function (this: StepsBlock, newName: string): string {
+    const otherNames = this.workspace.getBlocksByType(BLOCK_NAME, false)
+        .filter(block => block !== this)
+        .map(block => block.getFieldValue(FIELD_NAME));
+    return makeLegalName(newName, otherNames, true);
+  },
+  mrcGetName: function (this: StepsBlock): string {
+    return this.getFieldValue(FIELD_NAME);
+  },
   /**
    * mrcGetReasonCannotMoveToOtherModule is called when this block is dragged onto another tab.
    */
@@ -117,12 +134,9 @@ const STEPS = {
       const statementInput = this.getInput(INPUT_STATEMENT_PREFIX + i);
       stepItemBlock.statementTargetConnection =
           statementInput && statementInput.connection!.targetConnection;
-      const jumpTarget = this.mrcJumpTargets[i];
-      if (jumpTarget !== null && jumpTarget !== undefined) {
-        // Keep the step item's jump target dropdown in step with this block, where the step names
-        // may have been renamed or the jump target chosen.
-        stepItemBlock.setJumpTarget(jumpTarget);
-      }
+      // Keep the step item's THEN dropdown in step with this block, where the step names may
+      // have been renamed or the THEN dropdown changed.
+      stepItemBlock.setJumpTarget(this.mrcJumpTargets[i] ?? null);
     }
   },
   /**
@@ -181,7 +195,7 @@ const STEPS = {
 
     if (Object.keys(mapOldStepNameToNewStepName).length) {
       // Update jump blocks for any renamed steps.
-      updateJumpToStepBlocks(this.workspace, mapOldStepNameToNewStepName);
+      updateJumpToStepBlocks(this, mapOldStepNameToNewStepName);
     }
     
     // Update all mrc_jump_to_step blocks to recheck validity
@@ -204,19 +218,10 @@ const STEPS = {
           WARNING_ID_JUMP_TARGET);
     }
   },
-  mrcUpdateJumpTarget: function (this: StepsBlock, step: number, newValue: string): string {
-    this.mrcJumpTargets[step] = newValue;
+  mrcUpdateThen: function (this: StepsBlock, step: number, newValue: string): string {
+    this.mrcJumpTargets[step] = stepContainer.jumpTargetFromThenValue(newValue);
     this.mrcCheckJumpTargets();
     return newValue;
-  },
-  getJumpTargetOptions: function (this: StepsBlock, step: number): [string, string][] {
-    const stepNames = [...this.mrcStepNames];
-    const currentValue = this.mrcJumpTargets[step];
-    // Always include the current value so the dropdown can show it.
-    if (currentValue && !stepNames.includes(currentValue)) {
-      stepNames.unshift(currentValue);
-    }
-    return stepNames.map(name => [name, name]);
   },
   /**
    * Checks all mrc_jump_to_step blocks within this steps block to revalidate
@@ -270,11 +275,12 @@ const STEPS = {
       // Update all mrc_jump_to_step blocks that reference the old name
       const mapOldStepNameToNewStepName: {[newStepName: string]: string} = {};
       mapOldStepNameToNewStepName[oldName] = currentName;
-      updateJumpToStepBlocks(this.workspace, mapOldStepNameToNewStepName);
+      updateJumpToStepBlocks(this, mapOldStepNameToNewStepName);
       // Update this block's jumps that go to the old name.
       this.mrcJumpTargets.forEach((jumpTarget, i) => {
         if (jumpTarget === oldName) {
-          this.setFieldValue(currentName, FIELD_JUMP_TARGET_PREFIX + i);
+          this.setFieldValue(
+              stepContainer.thenValueFromJumpTarget(currentName), FIELD_THEN_PREFIX + i);
         }
       });
     }
@@ -286,7 +292,7 @@ const STEPS = {
     for (let i = 0; this.getInput(INPUT_CONDITION_PREFIX + i); i++) {
       this.removeInput(INPUT_CONDITION_PREFIX + i);
       this.removeInput(INPUT_STATEMENT_PREFIX + i);
-      this.removeInput(INPUT_JUMP_PREFIX + i, true);
+      this.removeInput(INPUT_THEN_PREFIX + i, true);
     }
     // Add inputs for each step.
     for (let i = 0; i < this.mrcStepNames.length; i++) {
@@ -297,18 +303,20 @@ const STEPS = {
         .appendField(fieldFlydown)
         .setCheck('Boolean')
         .appendField(Blockly.Msg.REPEAT_UNTIL);
-      const jumpTarget = this.mrcJumpTargets[i];
-      if (jumpTarget !== null && jumpTarget !== undefined) {
-        // The jump goes on a second line of the step's header, before its statements.
-        const dropdown: Blockly.Field = new CustomDropdownWithoutValidation(
-            () => this.getJumpTargetOptions(i));
-        dropdown.setValue(jumpTarget);
-        // The jump targets are saved in the extra state.
-        dropdown.SERIALIZABLE = false;
-        dropdown.setValidator(this.mrcUpdateJumpTarget.bind(this, i));
-        this.appendDummyInput(INPUT_JUMP_PREFIX + i)
-          .appendField(Blockly.Msg.THEN_JUMP_TO)
-          .appendField(dropdown, FIELD_JUMP_TARGET_PREFIX + i);
+      const jumpTarget = this.mrcJumpTargets[i] ?? null;
+      if (jumpTarget !== null) {
+        // A step that jumps shows where it jumps to on a second line of its header, before its
+        // statements. A step that goes on to the next step doesn't have this line; it is changed
+        // to jump (and back) in the mutator, so next isn't an option here.
+        const thenDropdown = stepContainer.createThenDropdown(
+            () => this.mrcStepNames, jumpTarget, false);
+        // The jump targets are saved in the extra state, so that they are part of the mutation
+        // when the mutator changes them. Blockly saves this field too, since it is editable; when
+        // it is loaded (after the extra state), its validator sets the same jump target again.
+        thenDropdown.setValidator(this.mrcUpdateThen.bind(this, i));
+        this.appendDummyInput(INPUT_THEN_PREFIX + i)
+          .appendField(Blockly.Msg.THEN)
+          .appendField(thenDropdown, FIELD_THEN_PREFIX + i);
       }
       this.appendStatementInput(INPUT_STATEMENT_PREFIX + i);
     }
@@ -327,19 +335,37 @@ export function isStepsInWorkspace(workspace: Blockly.Workspace): boolean {
   return blocks.length > 0;
 };
 
+/** Returns the name of the method that runs the given steps block. */
+function getStepsMethodName(block: StepsBlock): string {
+  return '_steps_' + block.mrcGetName();
+}
+
+/** Returns the python expression for the given steps block's current step. */
+export function getCurrentStepCode(block: StepsBlock): string {
+  return `self.${CURRENT_STEP_ATTRIBUTE}['${block.mrcGetName()}']`;
+}
+
+
 export const pythonFromBlock = function (
   block: StepsBlock,
   generator: ExtendedPythonGenerator,
 ) {
-  let code = 'def ' + STEPS_METHOD_NAME + '(self):\n';
-  code += generator.INDENT + 'if not getattr(self, \'' + STEPS_INITIALIZED_ATTRIBUTE + '\', False):\n';
-  code += generator.INDENT.repeat(2) + 'self._current_step = \'' + block.mrcStepNames[0] + '\'\n';
-  code += generator.INDENT.repeat(2) + 'self.' + STEPS_INITIALIZED_ATTRIBUTE + ' = True\n\n';
-  code += generator.INDENT + 'if self._current_step == None:\n';
+  const methodName = getStepsMethodName(block);
+  const currentStep = getCurrentStepCode(block);
+
+  let code = 'def ' + methodName + '(self):\n';
+  // Create the dict the first time any steps method is called. It isn't created in __init__,
+  // since the user may have defined __init__.
+  code += generator.INDENT + `if not hasattr(self, '${CURRENT_STEP_ATTRIBUTE}'):\n`;
+  code += generator.INDENT.repeat(2) + `self.${CURRENT_STEP_ATTRIBUTE} = {}\n`;
+  // Start at the first step if this steps block hasn't started yet.
+  code += generator.INDENT + `if '${block.mrcGetName()}' not in self.${CURRENT_STEP_ATTRIBUTE}:\n`;
+  code += generator.INDENT.repeat(2) + currentStep + ' = \'' + block.mrcStepNames[0] + '\'\n\n';
+  code += generator.INDENT + 'if ' + currentStep + ' == None:\n';
   code += generator.INDENT.repeat(2) + 'return\n';
 
 
-  code += generator.INDENT + 'match self._current_step:\n';
+  code += generator.INDENT + 'match ' + currentStep + ':\n';
   block.mrcStepNames.forEach((stepName, index) => {
     code += generator.INDENT.repeat(2) + `case '${stepName}':\n`;
     const stepCode = generator.statementToCode(block, INPUT_STATEMENT_PREFIX + index);
@@ -350,45 +376,32 @@ export const pythonFromBlock = function (
     code += generator.INDENT.repeat(3) + 'if ' + conditionCode + ':\n';
     const jumpTarget = block.mrcJumpTargets[index];
     if (jumpTarget !== null && jumpTarget !== undefined) {
-      code += generator.INDENT.repeat(4) + 'self._current_step = \'' + jumpTarget + '\'\n';
+      code += generator.INDENT.repeat(4) + currentStep + ' = \'' + jumpTarget + '\'\n';
     } else if (index === block.mrcStepNames.length - 1) {
-      code += generator.INDENT.repeat(4) + 'self._current_step = None\n';
+      code += generator.INDENT.repeat(4) + currentStep + ' = None\n';
     } else {
-      code += generator.INDENT.repeat(4) + 'self._current_step = \'' + block.mrcStepNames[index + 1] + '\'\n';
+      code += generator.INDENT.repeat(4) + currentStep + ' = \'' + block.mrcStepNames[index + 1] + '\'\n';
     }
   });
 
-  generator.addClassMethodDefinition(STEPS_METHOD_NAME, code);
+  generator.addClassMethodDefinition(methodName, code);
+  generator.addStepsMethodName(methodName);
 
   return ''
 }
 
 /**
- * Returns the block for defining steps, or, if a steps block is already in the workspace, a
- * button that scrolls the workspace to it.
+ * Returns a block for defining steps, with a name that isn't used by another steps block in the
+ * given workspace.
  */
-export function getStepsBlockOrButton(workspace: Blockly.WorkspaceSvg): toolboxItems.ContentsType {
-  if (isStepsInWorkspace(workspace)) {
-    return createAlreadyOnWorkspaceButton(workspace, Blockly.Msg.STEPS, BUTTON_CALLBACK_KEY);
-  }
-  return createStepsBlock();
-}
-
-export function registerToolboxButton(workspace: Blockly.WorkspaceSvg) {
-  workspace.registerButtonCallback(BUTTON_CALLBACK_KEY, function (button) {
-    const targetWorkspace = button.getTargetWorkspace();
-    const block = targetWorkspace.getBlocksByType(BLOCK_NAME)[0];
-    if (block) {
-      scrollToBlock(targetWorkspace, block);
-    }
-  });
-}
-
-function createStepsBlock(): toolboxItems.Block {
+export function createStepsBlock(workspace: Blockly.Workspace): toolboxItems.Block {
   const extraState: StepsExtraState = {
     stepNames: ['0'],
   };
+  const existingNames = workspace.getBlocksByType(BLOCK_NAME, false)
+      .map(block => block.getFieldValue(FIELD_NAME));
   const fields: {[key: string]: any} = {};
+  fields[FIELD_NAME] = makeLegalName(DEFAULT_STEPS_NAME, existingNames, true);
   const inputs: {[key: string]: any} = {};
   inputs[INPUT_CONDITION_PREFIX + 0] = createBooleanShadowValue(true);
   return new toolboxItems.Block(BLOCK_NAME, extraState, fields, inputs);

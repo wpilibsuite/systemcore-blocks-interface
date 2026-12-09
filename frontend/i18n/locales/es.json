@@ -457,7 +457,6 @@
     "REPEAT_UNTIL": "repetir hasta",
     "JUMP_TO": "saltar a",
     "THEN": "luego",
-    "THEN_JUMP_TO": "luego saltar a",
     "NEXT": "siguiente",
     "MORE_ROBOT_METHODS_LABEL": "Más Métodos del Robot",
     "MORE_MECHANISM_METHODS_LABEL": "Más Métodos del Mecanismo",

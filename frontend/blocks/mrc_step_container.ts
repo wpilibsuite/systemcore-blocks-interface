@@ -58,8 +58,8 @@ const THEN_NEXT = 'NEXT';
 const THEN_JUMP_PREFIX = 'JUMP:';
 
 /**
- * The THEN dropdown. It shows its value even if it isn't one of the options, such as a jump to a
- * step that has been removed.
+ * The THEN dropdown, used both here and in the steps block. It shows its value even if it isn't
+ * one of the options, such as a jump to a step that has been removed.
  */
 class FieldThenDropdown extends CustomDropdownWithoutValidation {
   override getText_(): string {
@@ -68,10 +68,56 @@ class FieldThenDropdown extends CustomDropdownWithoutValidation {
 }
 
 function getThenText(value: string): string {
-  if (value.startsWith(THEN_JUMP_PREFIX)) {
-    return Blockly.Msg.JUMP_TO + ' ' + value.substring(THEN_JUMP_PREFIX.length);
+  const jumpTarget = jumpTargetFromThenValue(value);
+  if (jumpTarget !== null) {
+    return Blockly.Msg.JUMP_TO + ' ' + jumpTarget;
   }
   return Blockly.Msg.NEXT;
+}
+
+/**
+ * Returns the name of the step that the given THEN dropdown value jumps to, or null if it goes on
+ * to the next step.
+ */
+export function jumpTargetFromThenValue(value: string): string | null {
+  return value.startsWith(THEN_JUMP_PREFIX) ? value.substring(THEN_JUMP_PREFIX.length) : null;
+}
+
+/**
+ * Returns the THEN dropdown value for jumping to the given step, or for going on to the next step
+ * if jumpTarget is null.
+ */
+export function thenValueFromJumpTarget(jumpTarget: string | null): string {
+  return jumpTarget === null ? THEN_NEXT : THEN_JUMP_PREFIX + jumpTarget;
+}
+
+/**
+ * Creates a THEN dropdown, whose options are a jump to each step and, if includeNext is true,
+ * next.
+ *
+ * @param getStepNames Returns the names of the steps, when the dropdown is opened.
+ * @param jumpTarget The name of the step to jump to, or null to go on to the next step.
+ * @param includeNext Whether next is one of the options.
+ */
+export function createThenDropdown(
+    getStepNames: () => string[], jumpTarget: string | null, includeNext: boolean): Blockly.Field {
+  // The FieldDropdown constructor calls the menu generator, so the generator uses this (the field)
+  // rather than referring to the field variable, which isn't initialized yet.
+  const field: Blockly.Field = new FieldThenDropdown(function (this: Blockly.FieldDropdown) {
+    const stepNames = [...getStepNames()];
+    // Always include the current jump target so the dropdown can show it.
+    const currentJumpTarget = jumpTargetFromThenValue(this.getValue() ?? THEN_NEXT);
+    if (currentJumpTarget !== null && !stepNames.includes(currentJumpTarget)) {
+      stepNames.unshift(currentJumpTarget);
+    }
+    const values = stepNames.map(name => THEN_JUMP_PREFIX + name);
+    if (includeNext) {
+      values.unshift(THEN_NEXT);
+    }
+    return values.map(value => [getThenText(value), value]);
+  });
+  field.setValue(thenValueFromJumpTarget(jumpTarget));
+  return field;
 }
 
 export type StepItemBlock = StepItemMixin & Blockly.BlockSvg;
@@ -86,8 +132,7 @@ type StepItemMixinType = typeof STEP_ITEM;
 
 const STEP_ITEM = {
   init: function (this: StepItemBlock) {
-    const thenDropdown: Blockly.Field = new FieldThenDropdown(() => this.getThenOptions());
-    thenDropdown.setValue(THEN_NEXT);
+    const thenDropdown = createThenDropdown(() => this.getMutatorStepNames(), null, true);
     this.appendDummyInput()
       .appendField(new Blockly.FieldTextInput(''), FIELD_NAME)
       .appendField(Blockly.Msg.THEN)
@@ -138,22 +183,21 @@ const STEP_ITEM = {
    * Returns the name of the step to jump to, or null if this step goes on to the next step.
    */
   getJumpTarget: function (this: StepItemBlock): string | null {
-    const value: string = this.getFieldValue(FIELD_THEN) ?? THEN_NEXT;
-    return value.startsWith(THEN_JUMP_PREFIX) ? value.substring(THEN_JUMP_PREFIX.length) : null;
+    return jumpTargetFromThenValue(this.getFieldValue(FIELD_THEN) ?? THEN_NEXT);
   },
   /**
-   * Makes this step jump to the given step.
+   * Makes this step jump to the given step, or go on to the next step if jumpTarget is null.
    */
-  setJumpTarget: function (this: StepItemBlock, jumpTarget: string): void {
-    const value = THEN_JUMP_PREFIX + jumpTarget;
+  setJumpTarget: function (this: StepItemBlock, jumpTarget: string | null): void {
+    const value = thenValueFromJumpTarget(jumpTarget);
     if (this.getFieldValue(FIELD_THEN) !== value) {
       this.setFieldValue(value, FIELD_THEN);
     }
   },
   /**
-   * Returns the THEN dropdown options: next, and a jump to each step in the mutator.
+   * Returns the names of the steps in the mutator.
    */
-  getThenOptions: function (this: StepItemBlock): [string, string][] {
+  getMutatorStepNames: function (this: StepItemBlock): string[] {
     // A block in the mutator's flyout gets the step names from the mutator's workspace.
     const workspace = this.workspace.isFlyout
         ? (this.workspace as Blockly.WorkspaceSvg).targetWorkspace
@@ -165,13 +209,7 @@ const STEP_ITEM = {
         stepNames.push(stepItemBlock.getName());
       });
     }
-    // Always include the current jump target so the dropdown can show it.
-    const currentJumpTarget = this.getJumpTarget();
-    if (currentJumpTarget !== null && !stepNames.includes(currentJumpTarget)) {
-      stepNames.unshift(currentJumpTarget);
-    }
-    const values = [THEN_NEXT, ...stepNames.map(name => THEN_JUMP_PREFIX + name)];
-    return values.map(value => [getThenText(value), value]);
+    return stepNames;
   },
 }
 
@@ -272,10 +310,7 @@ export function createMutatorBlocks(
     itemBlock.initSvg();
     itemBlock.setFieldValue(stepName, FIELD_NAME);
     itemBlock.originalName = stepName;
-    const jumpTarget = jumpTargets[i];
-    if (jumpTarget !== null && jumpTarget !== undefined) {
-      itemBlock.setJumpTarget(jumpTarget);
-    }
+    itemBlock.setJumpTarget(jumpTargets[i] ?? null);
     connection!.connect(itemBlock.previousConnection!);
     connection = itemBlock.nextConnection;
   });

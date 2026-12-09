@@ -7,8 +7,8 @@
 import * as Blockly from 'blockly/core';
 import { Order, PythonGenerator } from 'blockly/python';
 import { createGeneratorContext, GeneratorContext } from './generator_context';
+import { CURRENT_STEP_ATTRIBUTE } from '../blocks/mrc_steps';
 import * as mechanismContainerHolder from '../blocks/mrc_mechanism_component_holder';
-import { STEPS_INITIALIZED_ATTRIBUTE, STEPS_METHOD_NAME } from '../blocks/mrc_steps';
 import { OPMODE_TYPE_AUTO, OPMODE_TYPE_TELEOP, OPMODE_TYPE_UTILITY } from '../blocks/mrc_opmode_details';
 import { pascalCaseToSnakeCase } from '../storage/names';
 
@@ -142,6 +142,7 @@ export class ExtendedPythonGenerator extends PythonGenerator {
 
   private classMethods: {[key: string]: string} = Object.create(null);
   private whenMethodNames: string[] = [];
+  private stepsMethodNames: string[] = [];
 
   private importedNames: {[name: string]: string} = Object.create(null); // value is an import statement
   private fromModuleImportNames: {[module: string]: string[]} = Object.create(null); // value is an array of names being imported from the module.
@@ -312,6 +313,7 @@ export class ExtendedPythonGenerator extends PythonGenerator {
     this.mechanismInitArgNames = [];
     this.classMethods = Object.create(null);
     this.whenMethodNames = [];
+    this.stepsMethodNames = [];
     this.importedNames = Object.create(null);
     this.fromModuleImportNames = Object.create(null);
     this.opModeDetails = null;
@@ -396,6 +398,10 @@ export class ExtendedPythonGenerator extends PythonGenerator {
    */
   addClassMethodDefinition(methodName: string, code: string): void {
     this.classMethods[methodName] = code;
+  }
+
+  addStepsMethodName(stepsMethodName: string): void {
+    this.stepsMethodNames.push(stepsMethodName);
   }
 
   addWhenMethodName(whenMethodName: string): void {
@@ -583,21 +589,24 @@ export class ExtendedPythonGenerator extends PythonGenerator {
   }
 
   /**
-   * Returns code to call the steps method, indented one level, or '' if there is no steps block.
+   * Returns code to call the method of each steps block, one call per line, each indented one
+   * level. Returns '' if there are no steps blocks.
    */
   private getStepsCall(): string {
-    return (STEPS_METHOD_NAME in this.classMethods)
-        ? this.INDENT + `self.${STEPS_METHOD_NAME}()\n`
-        : '';
+    let stepsCalls = '';
+    for (const stepsMethodName of this.stepsMethodNames) {
+      stepsCalls += this.INDENT + `self.${stepsMethodName}()\n`;
+    }
+    return stepsCalls;
   }
 
   /**
-   * Returns code, indented one level, that makes the steps start over from the first step the
-   * next time the steps method is called, or '' if there is no steps block.
+   * Returns code, indented one level, that makes every steps block start over from its first step
+   * the next time its method is called. Returns '' if there are no steps blocks.
    */
   private getStepsResetCode(): string {
-    return (STEPS_METHOD_NAME in this.classMethods)
-        ? this.INDENT + `self.${STEPS_INITIALIZED_ATTRIBUTE} = False\n`
+    return this.stepsMethodNames.length
+        ? this.INDENT + `self.${CURRENT_STEP_ATTRIBUTE} = {}\n`
         : '';
   }
 

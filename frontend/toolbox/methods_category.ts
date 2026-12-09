@@ -24,7 +24,7 @@ import {
     getBaseClassBlocks,
     getBlocksForInstanceMethods,
     getInitBlockOrButton } from '../blocks/mrc_class_method_def';
-import { getStepsBlockOrButton } from '../blocks/mrc_steps';
+import { createStepsBlock } from '../blocks/mrc_steps';
 import { createWhenBlock } from '../blocks/mrc_when';
 import { Editor } from '../editor/editor';
 
@@ -98,8 +98,9 @@ class MethodsCategory {
     // Mechanism, its when_ methods are called from opmode_periodic; in an OpMode, from periodic.
     contents.push(createWhenBlock());
 
-    // The steps block is allowed once in the Robot, Mechanism, and OpMode modules.
-    contents.push(getStepsBlockOrButton(workspace));
+    // Steps blocks are allowed in the Robot, Mechanism, and OpMode modules. Each one has its own
+    // name and current step.
+    contents.push(createStepsBlock(workspace));
 
     switch (editor.getModuleType()) {
       case storageModule.ModuleType.ROBOT:
