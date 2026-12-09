@@ -511,7 +511,7 @@ export class ExtendedPythonGenerator extends PythonGenerator {
           throw new Error(`Could not find method ${START_METHOD_NAME} in class ${CLASS_NAME_OPMODE}`);
         }
         this.classMethods[startMethod.functionName] = this.insertCodeIntoMethod(
-            startMethod, '', OPMODE_START_METHOD_NAME);
+            startMethod, this.getStepsResetCode(), OPMODE_START_METHOD_NAME);
 
         // Add code to the periodic method to call robot.opmode_periodic. The when_ method calls
         // go at the top, before that, so that the when conditions are checked before anything

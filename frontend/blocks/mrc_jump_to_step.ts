@@ -9,7 +9,7 @@ import * as Blockly from 'blockly';
 import { Editor } from '../editor/editor';
 import { ExtendedPythonGenerator } from '../editor/extended_python_generator';
 import { MRC_STYLE_VARIABLES } from '../themes/styles';
-import { BLOCK_NAME as MRC_STEPS, StepsBlock, getCurrentStepCode } from './mrc_steps'
+import { BLOCK_NAME as MRC_STEPS, StepsBlock, getCurrentStepCode, isInWhenStopped } from './mrc_steps'
 import { CustomDropdownWithoutValidation } from '../fields/FieldDropdown';
 
 export const BLOCK_NAME = 'mrc_jump_to_step';
@@ -106,8 +106,12 @@ const JUMP_TO_STEP_BLOCK = {
     const legalStepNames: string[] = [];
 
     const rootBlock: Blockly.Block | null = this.getRootBlock();
-    if (rootBlock.type === MRC_STEPS) {
-      // This block is within a steps block.
+    // A jump can't go in the "when stopped" part of a steps block, which runs after the steps
+    // have stopped.
+    const inWhenStopped = rootBlock.type === MRC_STEPS &&
+        isInWhenStopped(rootBlock as StepsBlock, this);
+    if (rootBlock.type === MRC_STEPS && !inWhenStopped) {
+      // This block is within a step of a steps block.
       const stepsBlock = rootBlock as StepsBlock;
       // Add the step names to legalStepNames.
       legalStepNames.push(...stepsBlock.mrcGetStepNames());
@@ -124,7 +128,9 @@ const JUMP_TO_STEP_BLOCK = {
       if (!this.mrcHasWarning) {
         // Provide a more specific message depending on the situation
         let warningMessage: string;
-        if (rootBlock.type === MRC_STEPS) {
+        if (inWhenStopped) {
+          warningMessage = Blockly.Msg.JUMP_CANNOT_GO_IN_WHEN_STOPPED;
+        } else if (rootBlock.type === MRC_STEPS) {
           // We're in a steps block but the step doesn't exist
           if (currentStepName && currentStepName !== '') {
             const messageTemplate = Blockly.Msg.STEP_DOES_NOT_EXIST_IN_STEPS;

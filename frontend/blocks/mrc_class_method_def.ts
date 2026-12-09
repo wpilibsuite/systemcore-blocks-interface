@@ -658,6 +658,38 @@ export function getMethodNamesAlreadyOverriddenInWorkspace(
   });
 }
 
+/**
+ * Returns the block in the given workspace that overrides the base class method described by
+ * functionData. If there isn't one, adds one below the other blocks and returns it.
+ * This function should only be called when upgrading old projects.
+ */
+export function getOrAddOverrideBlock(
+    workspace: Blockly.Workspace, functionData: FunctionData): Blockly.Block {
+  const existingBlock = workspace.getBlocksByType(BLOCK_NAME).find(block => {
+    const methodDefBlock = block as ClassMethodDefBlock;
+    return !methodDefBlock.canChangeSignature() &&
+        methodDefBlock.getMethodName() === functionData.functionName;
+  });
+  if (existingBlock) {
+    return existingBlock;
+  }
+  // Without a rendered workspace, the heights of the blocks aren't known, so leave plenty of room
+  // below the lowest block.
+  let x = 10;
+  let y = 10;
+  workspace.getTopBlocks(false).forEach(block => {
+    const xy = block.getRelativeToSurfaceXY();
+    if (xy.y + 400 > y) {
+      x = xy.x;
+      y = xy.y + 400;
+    }
+  });
+  const blockJson = createClassMethodDefBlock(functionData) as {[key: string]: any};
+  return Blockly.serialization.blocks.append(
+      {type: blockJson.type, extraState: blockJson.extraState, fields: blockJson.fields, x, y},
+      workspace);
+}
+
 export function registerToolboxButton(workspace: Blockly.WorkspaceSvg) {
   workspace.registerButtonCallback(BUTTON_CALLBACK_KEY, function (button) {
     // Scroll the workspace to the block that defines the method. The button text is the method

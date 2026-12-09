@@ -15,6 +15,7 @@ import * as stepContainer from './mrc_step_container'
 import { findConnectedBlocksOfType } from './utils/find_connected_blocks';
 import { createBooleanShadowValue } from './utils/value';
 import { makeLegalName } from './utils/validator';
+import { renameStepsInControlBlocks } from './utils/steps_control';
 import * as toolboxItems from '../toolbox/items';
 
 export const BLOCK_NAME = 'mrc_steps';
@@ -26,9 +27,10 @@ const DEFAULT_STEPS_NAME = 'steps';
 
 /**
  * The attribute holding a dict of the current step of each steps block, keyed by its name. A
- * steps block that isn't in the dict starts at its first step, and one whose current step is None
- * has finished. Robots and mechanisms are not recreated for each opmode, so their opmode_start
- * sets it to an empty dict to restart all of their steps.
+ * steps block runs only after a start steps block starts it. One that isn't in the dict hasn't
+ * been started, and one whose current step is None has finished or been stopped. The dict is set to an
+ * empty dict at the start of each opmode, which, for robots and mechanisms (which are not
+ * recreated for each opmode), restarts their steps.
  */
 export const CURRENT_STEP_ATTRIBUTE = '_current_step';
 
@@ -36,6 +38,8 @@ const INPUT_CONDITION_PREFIX = 'CONDITION_';
 const INPUT_STATEMENT_PREFIX = 'STATEMENT_';
 const INPUT_THEN_PREFIX = 'THEN_';
 const FIELD_THEN_PREFIX = 'THEN_';
+const INPUT_WHEN_STOPPED_LABEL = 'WHEN_STOPPED_LABEL';
+const INPUT_WHEN_STOPPED = 'WHEN_STOPPED';
 
 const WARNING_ID_JUMP_TARGET = 'jump target';
 
@@ -71,6 +75,11 @@ const STEPS = {
     this.appendDummyInput()
       .appendField(Blockly.Msg.STEPS)
       .appendField(nameField, FIELD_NAME);
+    // The blocks that run when the steps are stopped or finish. updateShape_ keeps these inputs
+    // after the steps.
+    this.appendDummyInput(INPUT_WHEN_STOPPED_LABEL)
+      .appendField(Blockly.Msg.WHEN_STOPPED);
+    this.appendStatementInput(INPUT_WHEN_STOPPED);
     this.setInputsInline(false);
     this.setStyle(MRC_STYLE_STEPS);
     if (this.rendered) {
@@ -90,6 +99,29 @@ const STEPS = {
   },
   mrcGetName: function (this: StepsBlock): string {
     return this.getFieldValue(FIELD_NAME);
+  },
+  /**
+   * When the user renames this steps block, changes the start and stop blocks that control it.
+   * This is done here, rather than in the name's validator, because the validator is also called
+   * when a copy of this block is pasted, which must not change the blocks that control the
+   * original.
+   */
+  onchange: function (this: StepsBlock, event: Blockly.Events.Abstract): void {
+    if (this.isInFlyout || event.type !== Blockly.Events.BLOCK_CHANGE) {
+      return;
+    }
+    const changeEvent = event as Blockly.Events.BlockChange;
+    if (changeEvent.blockId === this.id && changeEvent.element === 'field' &&
+        changeEvent.name === FIELD_NAME && changeEvent.oldValue !== changeEvent.newValue) {
+      const existingGroup = Blockly.Events.getGroup();
+      Blockly.Events.setGroup(changeEvent.group || existingGroup);
+      try {
+        renameStepsInControlBlocks(
+            this.workspace, String(changeEvent.oldValue), String(changeEvent.newValue));
+      } finally {
+        Blockly.Events.setGroup(existingGroup);
+      }
+    }
   },
   saveExtraState: function (this: StepsBlock): StepsExtraState {
     const extraState: StepsExtraState = {
@@ -313,6 +345,9 @@ const STEPS = {
       }
       this.appendStatementInput(INPUT_STATEMENT_PREFIX + i);
     }
+    // Keep "when stopped" after the steps.
+    this.moveInputBefore(INPUT_WHEN_STOPPED_LABEL, null);
+    this.moveInputBefore(INPUT_WHEN_STOPPED, null);
   },
   mrcGetStepNames: function (this: StepsBlock): string[] {
     return this.mrcStepNames;
@@ -338,6 +373,65 @@ export function getCurrentStepCode(block: StepsBlock): string {
   return `self.${CURRENT_STEP_ATTRIBUTE}['${block.mrcGetName()}']`;
 }
 
+/**
+ * Returns the python expression for whether the given steps block is running, or, if running is
+ * false, whether it is not running.
+ */
+function getRunningCode(block: StepsBlock, running: boolean): string {
+  return `self.${CURRENT_STEP_ATTRIBUTE}.get('${block.mrcGetName()}') ` +
+      (running ? 'is not None' : 'is None');
+}
+
+/** Returns the name of the method that runs the given steps block's "when stopped" blocks. */
+function getWhenStoppedMethodName(block: StepsBlock): string {
+  return getStepsMethodName(block) + '_stopped';
+}
+
+/** Returns whether the given steps block has "when stopped" blocks. */
+function hasWhenStopped(block: StepsBlock): boolean {
+  return block.getInputTargetBlock(INPUT_WHEN_STOPPED) !== null;
+}
+
+/**
+ * Returns whether the given block is in the "when stopped" part of the given steps block.
+ */
+export function isInWhenStopped(stepsBlock: StepsBlock, block: Blockly.Block): boolean {
+  let child: Blockly.Block = block;
+  let parent = child.getParent();
+  while (parent && parent !== stepsBlock) {
+    child = parent;
+    parent = child.getParent();
+  }
+  return parent === stepsBlock && stepsBlock.getInputWithBlock(child)?.name === INPUT_WHEN_STOPPED;
+}
+
+/**
+ * Returns code that marks the given steps block as stopped and runs its "when stopped" blocks.
+ */
+function getFinishCode(block: StepsBlock): string {
+  let code = getCurrentStepCode(block) + ' = None\n';
+  if (hasWhenStopped(block)) {
+    code += `self.${getWhenStoppedMethodName(block)}()\n`;
+  }
+  return code;
+}
+
+/**
+ * Returns code that starts the given steps block at its first step, if it isn't running.
+ */
+export function getStartStepsCode(block: StepsBlock, generator: ExtendedPythonGenerator): string {
+  return 'if ' + getRunningCode(block, false) + ':\n' +
+      generator.INDENT + getCurrentStepCode(block) + ' = \'' + block.mrcStepNames[0] + '\'\n';
+}
+
+/**
+ * Returns code that stops the given steps block and runs its "when stopped" blocks, if it is
+ * running.
+ */
+export function getStopStepsCode(block: StepsBlock, generator: ExtendedPythonGenerator): string {
+  return 'if ' + getRunningCode(block, true) + ':\n' +
+      generator.prefixLines(getFinishCode(block), generator.INDENT);
+}
 
 export const pythonFromBlock = function (
   block: StepsBlock,
@@ -346,17 +440,12 @@ export const pythonFromBlock = function (
   const methodName = getStepsMethodName(block);
   const currentStep = getCurrentStepCode(block);
 
+  // The dict of current steps is created at the start of each opmode, before any steps method is
+  // called.
+  // Nothing happens until a start steps block starts it.
   let code = 'def ' + methodName + '(self):\n';
-  // Create the dict the first time any steps method is called. It isn't created in __init__,
-  // since the user may have defined __init__.
-  code += generator.INDENT + `if not hasattr(self, '${CURRENT_STEP_ATTRIBUTE}'):\n`;
-  code += generator.INDENT.repeat(2) + `self.${CURRENT_STEP_ATTRIBUTE} = {}\n`;
-  // Start at the first step if this steps block hasn't started yet.
-  code += generator.INDENT + `if '${block.mrcGetName()}' not in self.${CURRENT_STEP_ATTRIBUTE}:\n`;
-  code += generator.INDENT.repeat(2) + currentStep + ' = \'' + block.mrcStepNames[0] + '\'\n\n';
-  code += generator.INDENT + 'if ' + currentStep + ' == None:\n';
+  code +=generator.INDENT + 'if ' + getRunningCode(block, false) + ':\n';
   code += generator.INDENT.repeat(2) + 'return\n';
-
 
   code += generator.INDENT + 'match ' + currentStep + ':\n';
   block.mrcStepNames.forEach((stepName, index) => {
@@ -371,7 +460,8 @@ export const pythonFromBlock = function (
     if (jumpTarget !== null && jumpTarget !== undefined) {
       code += generator.INDENT.repeat(4) + currentStep + ' = \'' + jumpTarget + '\'\n';
     } else if (index === block.mrcStepNames.length - 1) {
-      code += generator.INDENT.repeat(4) + currentStep + ' = None\n';
+      // The last step is done, so the steps have finished.
+      code += generator.prefixLines(getFinishCode(block), generator.INDENT.repeat(4));
     } else {
       code += generator.INDENT.repeat(4) + currentStep + ' = \'' + block.mrcStepNames[index + 1] + '\'\n';
     }
@@ -379,6 +469,13 @@ export const pythonFromBlock = function (
 
   generator.addClassMethodDefinition(methodName, code);
   generator.addStepsMethodName(methodName);
+
+  if (hasWhenStopped(block)) {
+    const whenStoppedMethodName = getWhenStoppedMethodName(block);
+    const whenStoppedCode = generator.statementToCode(block, INPUT_WHEN_STOPPED) || generator.PASS;
+    generator.addClassMethodDefinition(
+        whenStoppedMethodName, 'def ' + whenStoppedMethodName + '(self):\n' + whenStoppedCode);
+  }
 
   return ''
 }

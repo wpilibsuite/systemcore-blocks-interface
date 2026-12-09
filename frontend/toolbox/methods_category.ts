@@ -25,6 +25,7 @@ import {
     getBlocksForInstanceMethods,
     getInitBlockOrButton } from '../blocks/mrc_class_method_def';
 import { createStepsBlock } from '../blocks/mrc_steps';
+import { getStepsControlBlocks } from '../blocks/utils/steps_control';
 import { createWhenBlock } from '../blocks/mrc_when';
 import { Editor } from '../editor/editor';
 
@@ -101,6 +102,8 @@ class MethodsCategory {
     // Steps blocks are allowed in the Robot, Mechanism, and OpMode modules. Each one has its own
     // name and current step.
     contents.push(createStepsBlock(workspace));
+    // Blocks to start and stop the steps blocks in this module, if there are any.
+    contents.push(...getStepsControlBlocks(workspace));
 
     switch (editor.getModuleType()) {
       case storageModule.ModuleType.ROBOT:
