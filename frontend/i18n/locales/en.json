@@ -41,6 +41,8 @@
   "DOWNLOAD_ZIP_FAILED": "Failed to download project zip.",
   "PORT_CONFLICT_TITLE": "Ports Used More Than Once",
   "PORT_CONFLICT_MESSAGE": "These hardware ports are used by more than one component:",
+  "STEPS_NEVER_STARTED_TITLE": "Steps That Can Never Start",
+  "STEPS_NEVER_STARTED_MESSAGE": "These steps have no \"start steps\" block, so they can never start:",
   "MISSING_COMPONENT_CLASSES_TITLE": "Missing Component Classes",
   "MISSING_COMPONENT_CLASSES_MESSAGE": "This project can't be deployed because it uses component classes that aren't available. Install the libraries they come from in Manage > Libraries, or remove the blocks that use them from these modules:",
   "OK": "OK",

@@ -42,6 +42,8 @@
   "DOWNLOAD_ZIP_FAILED": "Échec du téléchargement du zip du projet.",
   "PORT_CONFLICT_TITLE": "Ports utilisés plus d'une fois",
   "PORT_CONFLICT_MESSAGE": "Ces ports matériels sont utilisés par plus d'un composant :",
+  "STEPS_NEVER_STARTED_TITLE": "Étapes qui ne peuvent jamais démarrer",
+  "STEPS_NEVER_STARTED_MESSAGE": "Ces étapes n'ont pas de bloc \"démarrer les étapes\", elles ne peuvent donc jamais démarrer :",
   "MISSING_COMPONENT_CLASSES_TITLE": "Classes de composants manquantes",
   "MISSING_COMPONENT_CLASSES_MESSAGE": "Ce projet ne peut pas être déployé, car il utilise des classes de composants qui ne sont pas disponibles. Installez les bibliothèques dont elles proviennent dans Gérer > Bibliothèques, ou supprimez les blocs qui les utilisent de ces modules :",
   "OK": "OK",

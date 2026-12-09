@@ -42,6 +42,8 @@
   "DOWNLOAD_ZIP_FAILED": "Error al descargar el zip del proyecto.",
   "PORT_CONFLICT_TITLE": "Puertos usados más de una vez",
   "PORT_CONFLICT_MESSAGE": "Estos puertos de hardware son usados por más de un componente:",
+  "STEPS_NEVER_STARTED_TITLE": "Pasos que nunca pueden iniciarse",
+  "STEPS_NEVER_STARTED_MESSAGE": "Estos pasos no tienen un bloque \"iniciar pasos\", así que nunca pueden iniciarse:",
   "MISSING_COMPONENT_CLASSES_TITLE": "Faltan clases de componentes",
   "MISSING_COMPONENT_CLASSES_MESSAGE": "Este proyecto no se puede implementar porque usa clases de componentes que no están disponibles. Instala las bibliotecas de las que provienen en Gestionar > Bibliotecas, o quita los bloques que las usan de estos módulos:",
   "OK": "Aceptar",

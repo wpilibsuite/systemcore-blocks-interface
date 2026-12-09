@@ -328,6 +328,14 @@ export const setup = function () {
   Blockly.Blocks[BLOCK_NAME] = STEPS;
 };
 
+/**
+ * Returns the name of the steps block with the given JSON, in the Blockly serialization format.
+ * Steps blocks saved before they had names have no name field, and are named DEFAULT_STEPS_NAME.
+ */
+export function getName(blockJson: {[key: string]: any}): string {
+  return blockJson.fields?.[FIELD_NAME] ?? DEFAULT_STEPS_NAME;
+}
+
 export function isStepsInWorkspace(workspace: Blockly.Workspace): boolean {
   const blocks = workspace.getBlocksByType(BLOCK_NAME);
   return blocks.length > 0;

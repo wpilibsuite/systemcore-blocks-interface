@@ -9,6 +9,7 @@ import * as storageProject from '../storage/project';
 import * as createPythonFiles from '../storage/create_python_files';
 import * as missingComponentClasses from '../blocks/utils/missing_component_classes';
 import * as portConflicts from '../blocks/utils/port_conflicts';
+import * as stepsNeverStarted from '../blocks/utils/steps_never_started';
 import * as serverSideStorage from '../storage/server_side_storage';
 import { isDebugMode } from '../debug';
 import * as React from 'react';
@@ -136,6 +137,35 @@ export default function Header(props: HeaderProps): React.JSX.Element {
   };
 
   /**
+   * Asks the user whether to deploy (or download) anyway when there are steps that can never
+   * start, because no start steps block refers to them. Returns true if the deploy should continue.
+   */
+  const confirmStepsNeverStarted = (
+      neverStarted: stepsNeverStarted.StepsNeverStarted[], forDownload: boolean): Promise<boolean> => {
+    return new Promise<boolean>((resolve) => {
+      modal.confirm({
+        title: t('STEPS_NEVER_STARTED_TITLE'),
+        content: (
+          <div>
+            <div>{t('STEPS_NEVER_STARTED_MESSAGE')}</div>
+            <ul>
+              {neverStarted.map((module) => (
+                <li key={module.moduleName}>
+                  <b>{module.moduleName}</b>: {module.stepsNames.join(', ')}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ),
+        okText: forDownload ? t('DOWNLOAD') : t('DEPLOY_ANYWAY'),
+        cancelText: t('CANCEL'),
+        onOk: () => resolve(true),
+        onCancel: () => resolve(false),
+      });
+    });
+  };
+
+  /**
    * Tells the user that the project can't be deployed because it uses component classes that
    * don't exist, for example because the library they come from isn't installed.
    */
@@ -206,12 +236,22 @@ export default function Header(props: HeaderProps): React.JSX.Element {
 
     try {
       const conflicts = await portConflicts.findRobotPortConflicts(project, storage);
-      if (conflicts.length > 0) {
-        return await confirmPortConflicts(conflicts, forDownload);
+      if (conflicts.length > 0 && !await confirmPortConflicts(conflicts, forDownload)) {
+        return false;
       }
     } catch (error) {
       // Not being able to check the ports shouldn't stop the user from deploying.
       console.error('Failed to check for duplicate ports:', error);
+    }
+
+    try {
+      const neverStarted = await stepsNeverStarted.findProjectStepsNeverStarted(project, storage);
+      if (neverStarted.length > 0 && !await confirmStepsNeverStarted(neverStarted, forDownload)) {
+        return false;
+      }
+    } catch (error) {
+      // Not being able to check the steps shouldn't stop the user from deploying.
+      console.error('Failed to check for steps that can never start:', error);
     }
     return true;
   };
