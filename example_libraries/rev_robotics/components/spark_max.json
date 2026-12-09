@@ -456,13 +456,13 @@
                 {
                     "defaultValue": "",
                     "name": "self",
-                    "type": "rev.SparkBase"
+                    "type": "rev_blocks.SparkMax"
                 }
             ],
-            "declaringClassName": "rev.SparkBase",
+            "declaringClassName": "rev_blocks.SparkMax",
             "functionName": "get_inverted",
             "returnType": "bool",
-            "tooltip": "Common interface for returning the inversion state of a speed controller.\n\nThis call has no effect if the controller is a follower.\n\n:deprecated: Use SparkBaseConfigAccessor.GetInverted() via\n             SparkMax.configAccessor or SparkFlex.configAccessor instead\n\n:returns: isInverted The state of inversion, true is inverted."
+            "tooltip": "Returns whether the motor is inverted, set with set_inverted."
         },
         {
             "args": [
@@ -1034,7 +1034,7 @@
                 {
                     "defaultValue": "",
                     "name": "self",
-                    "type": "rev.SparkBase"
+                    "type": "rev_blocks.SparkMax"
                 },
                 {
                     "defaultValue": "",
@@ -1042,11 +1042,11 @@
                     "type": "bool"
                 }
             ],
-            "declaringClassName": "rev.SparkBase",
+            "declaringClassName": "rev_blocks.SparkMax",
             "functionName": "set_inverted",
             "isCommon": true,
             "returnType": "None",
-            "tooltip": "Common interface for inverting direction of a speed controller.\n\nThis call has no effect if the controller is a follower. To invert\na follower, see the follow() method.\n\n:deprecated: Use SparkBaseConfig.Inverted() with Configure() instead\n\n:param is_inverted: The state of inversion, true is inverted."
+            "tooltip": "Makes the motor turn the opposite way, so that a positive throttle or setpoint turns it\n    backward. This is REVLib's inverted config setting (inverted in Java and C++). It has no\n    effect on a Spark Max that follows another one: to invert a follower, use follow.\n\n    :param is_inverted: True to turn the motor the opposite way.\n    "
         },
         {
             "args": [

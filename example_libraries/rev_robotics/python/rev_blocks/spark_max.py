@@ -62,6 +62,26 @@ class SparkMax(rev.SparkMax):
     config.set_idle_mode(idle_mode)
     self._configure(config)
 
+  # These replace the rev.SparkMax methods with the same names, which are deprecated because they
+  # don't use a config.
+
+  def set_inverted(self, is_inverted: bool) -> None:
+    """Makes the motor turn the opposite way, so that a positive throttle or setpoint turns it
+    backward. This is REVLib's inverted config setting (inverted in Java and C++). It has no
+    effect on a Spark Max that follows another one: to invert a follower, use follow.
+
+    :param is_inverted: True to turn the motor the opposite way.
+    """
+    config = rev.SparkMaxConfig()
+    config.inverted(is_inverted)
+    # Inversion isn't copied by copy_settings_from, since motors in a group often turn opposite
+    # ways.
+    self._configure(config, remember=False)
+
+  def get_inverted(self) -> bool:
+    """Returns whether the motor is inverted, set with set_inverted."""
+    return self.config_accessor.get_inverted()
+
   def set_current_limit(self, amps: int) -> None:
     """Limits the current that the motor can draw, which protects the motor and keeps it from
     browning out the robot. This is REVLib's smart_current_limit (smartCurrentLimit in Java and
