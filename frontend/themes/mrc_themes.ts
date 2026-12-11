@@ -7,7 +7,7 @@ import DeuteranopiaTheme from '@blockly/theme-deuteranopia';
 import TritanopiaTheme from '@blockly/theme-tritanopia';
 import HighContrastTheme from '@blockly/theme-highcontrast';
 
-import { add_mrc_styles, MRC_STYLE_EVENT_HANDLER } from './styles';
+import { add_mrc_styles, MRC_STYLE_CLASS_BLOCKS } from './styles';
 
 export const DARK_THEME_NAME = 'mrc_theme_dark';
 export const LIGHT_THEME_NAME = 'mrc_theme_light';
@@ -58,15 +58,8 @@ const create_themes = function (): Blockly.Theme[] {
     // method definition already exists on the workspace.
     let cssClasses = '';
     themes.forEach(theme => {
-        let fill = theme.blockStyles[MRC_STYLE_EVENT_HANDLER].colourPrimary;
-        if (!fill.startsWith('#')) {
-            try {
-                fill = Blockly.utils.colour.hueToHex(Number(fill));
-            } catch (e) {
-                console.error(
-                    'Unable to determine method definition button color for theme ' + theme.name);
-            }
-        }
+        // The class blocks colour is always a hex colour (see createClassBlocksStyle).
+        const fill = theme.blockStyles[MRC_STYLE_CLASS_BLOCKS].colourPrimary;
         cssClasses +=
             '.classMethodDefButtonStyle_' + theme.name + ' {\n' +
             '    fill: ' + fill + ';\n' +
