@@ -23,26 +23,107 @@ export const MRC_STYLE_WHEN = 'mrc_style_when';
 export const MRC_STYLE_DRIVER_STATION = 'mrc_style_driver_station';
 export const MRC_CATEGORY_STYLE_COMPONENTS = 'mrc_category_style_components';
 
+/**
+ * Returns the given block colour, which may be a hue (as in the Classic theme), as a hex colour.
+ */
+const toHexColour = function (colour: string): string {
+    const hue = Number(colour);
+    if (colour.trim() !== '' && !isNaN(hue)) {
+        return Blockly.utils.colour.hueToHex(hue);
+    }
+    return Blockly.utils.colour.parse(colour) ?? colour;
+};
+
+/**
+ * Returns the relative luminance (0 for black, 1 for white) of the given hex colour.
+ * See https://www.w3.org/TR/WCAG21/#dfn-relative-luminance
+ */
+const getLuminance = function (hexColour: string): number {
+    const [r, g, b] = Blockly.utils.colour.hexToRgb(hexColour).map(value => {
+        const c = value / 255;
+        return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+
+/**
+ * Method colours with a luminance below this are too dark to darken further, so the class blocks
+ * colour is made lighter than them instead.
+ */
+const DARK_METHOD_COLOUR_LUMINANCE = 0.05;
+
+/**
+ * Returns the colour (black or white) that is blended into the method colour to make the class
+ * blocks colour.
+ */
+const getClassBlocksBlendColour = function (methodHexColour: string): string {
+    return getLuminance(methodHexColour) < DARK_METHOD_COLOUR_LUMINANCE ? '#ffffff' : '#000000';
+};
+
+/**
+ * Creates the style for class blocks, which have the same hue as the method blocks but a
+ * different brightness, so that they can be told apart by those with colour blindness.
+ */
+const createClassBlocksStyle = function (methodColour: string): Blockly.Theme.BlockStyle {
+    const methodHexColour = toHexColour(methodColour);
+    const colourPrimary = Blockly.utils.colour.blend(
+        methodHexColour, getClassBlocksBlendColour(methodHexColour), 0.6) ?? methodHexColour;
+    // These are the colours the Geras and Thrasos renderers generate for a style without them.
+    return {
+        colourPrimary,
+        colourSecondary: Blockly.utils.colour.blend('#ffffff', colourPrimary, 0.6) ?? colourPrimary,
+        colourTertiary: Blockly.utils.colour.blend('#ffffff', colourPrimary, 0.3) ?? colourPrimary,
+        hat: '',
+    };
+};
+
+/**
+ * Returns the colour for shadow blocks that have the method colour, such as the gamepad block in
+ * the sample when block. It is lighter than the method colour if the class blocks are darker, and
+ * darker if they are lighter, so that a shadow block plugged into a class block (like a when
+ * block) can be told apart from it. The renderers generate a shadow colour that is a little
+ * darker than the method colour, which is close to the class blocks colour.
+ *
+ * The theme's own shadow colour is kept if it is already on the right side of the method colour.
+ */
+const createMethodShadowColour = function (methodStyle: Blockly.Theme.BlockStyle): string {
+    const methodHexColour = toHexColour(methodStyle.colourPrimary);
+    const classBlocksAreDarker = getClassBlocksBlendColour(methodHexColour) === '#000000';
+    if (methodStyle.colourSecondary) {
+        const themeShadowColour = toHexColour(methodStyle.colourSecondary);
+        const themeShadowIsLighter = getLuminance(themeShadowColour) > getLuminance(methodHexColour);
+        if (themeShadowIsLighter === classBlocksAreDarker) {
+            return themeShadowColour;
+        }
+    }
+    return Blockly.utils.colour.blend(
+        methodHexColour, classBlocksAreDarker ? '#ffffff' : '#000000', 0.6) ?? methodHexColour;
+};
+
 export const add_mrc_styles = function (theme: Blockly.Theme): Blockly.Theme {
     const procedureStyle = theme.blockStyles['procedure_blocks'];
     const variableStyle = theme.blockStyles['variable_blocks'];
     const logicStyle = theme.blockStyles['logic_blocks'];
+    const classBlocksStyle = createClassBlocksStyle(procedureStyle.colourPrimary);
+    const methodShadowColour = createMethodShadowColour(procedureStyle);
 
     theme.setBlockStyle(MRC_STYLE_FUNCTIONS, {
-        ...procedureStyle
+        ...procedureStyle,
+        colourSecondary: methodShadowColour,
     });
     theme.setBlockStyle(MRC_STYLE_DRIVER_STATION, {
-        ...procedureStyle
+        ...procedureStyle,
+        colourSecondary: methodShadowColour,
     });
     theme.setBlockStyle(MRC_STYLE_EVENT_HANDLER, {
         ...procedureStyle,
         hat: "cap"
     });
     theme.setBlockStyle(MRC_STYLE_STEPS, {
-        ...procedureStyle,
+        ...classBlocksStyle,
     });
     theme.setBlockStyle(MRC_STYLE_WHEN, {
-        ...procedureStyle,
+        ...classBlocksStyle,
         hat: "cap"
     });
     theme.setBlockStyle(MRC_STYLE_ENUM, {
@@ -52,10 +133,7 @@ export const add_mrc_styles = function (theme: Blockly.Theme): Blockly.Theme {
         ...variableStyle
     });
     theme.setBlockStyle(MRC_STYLE_CLASS_BLOCKS, {
-        colourPrimary: "#4a148c",
-        colourSecondary: "#AD7BE9",
-        colourTertiary: "#CDB6E9",
-        hat: ""
+        ...classBlocksStyle,
     });
 
     theme.setBlockStyle(MRC_STYLE_COMMENTS, {
@@ -92,10 +170,8 @@ export const add_mrc_styles = function (theme: Blockly.Theme): Blockly.Theme {
         colourTertiary: "#498449",
         hat: ""
     });
-    const functionCategoryStyle = theme.categoryStyles['procedure_category'];
-    
     theme.setCategoryStyle(MRC_CATEGORY_STYLE_METHODS, {
-        ...functionCategoryStyle,
+        colour: classBlocksStyle.colourPrimary,
     });
     theme.setCategoryStyle(MRC_CATEGORY_STYLE_COMPONENTS, {
         colour: '#4A148C',
