@@ -6,7 +6,7 @@
  */
 import * as Blockly from 'blockly';
 
-import { MRC_STYLE_MECHANISMS } from '../themes/styles';
+import { MRC_STYLE_CLASS_BLOCKS } from '../themes/styles';
 import { makeLegalName } from './utils/validator';
 import * as workspaces from './utils/workspaces';
 import { Editor } from '../editor/editor';
@@ -59,7 +59,7 @@ const MECHANISM_COMPONENT_HOLDER = {
   init: function (this: MechanismComponentHolderBlock): void {
     this.setInputsInline(false);
     this.setOutput(false);
-    this.setStyle(MRC_STYLE_MECHANISMS);
+    this.setStyle(MRC_STYLE_CLASS_BLOCKS);
     this.mrcMechanismBlockIds = '';
     this.mrcComponentBlockIds = '';
     this.mrcPrivateComponentBlockIds = '';
