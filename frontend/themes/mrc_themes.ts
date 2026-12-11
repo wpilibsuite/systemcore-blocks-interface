@@ -2,6 +2,7 @@
 
 import * as Blockly from 'blockly/core';
 
+import DarkTheme from '@blockly/theme-dark';
 import DeuteranopiaTheme from '@blockly/theme-deuteranopia';
 import TritanopiaTheme from '@blockly/theme-tritanopia';
 import HighContrastTheme from '@blockly/theme-highcontrast';
@@ -29,19 +30,11 @@ const create_theme = function (name: string, base: Blockly.Theme, dark: boolean 
         base: base,
     });
     if (dark) {
-        // These all come from the Blockly Dark theme plugin at
-        // https://github.com/google/blockly-samples/blob/master/plugins/theme-dark/src/index.ts
-        newTheme.setComponentStyle('workspaceBackgroundColour', '#1e1e1e');
-        newTheme.setComponentStyle('toolboxBackgroundColour', '#333');
-        newTheme.setComponentStyle('toolboxForegroundColour', '#fff');
-        newTheme.setComponentStyle('flyoutBackgroundColour', '#252526');
-        newTheme.setComponentStyle('flyoutForegroundColour', '#ccc');
-        newTheme.setComponentStyle('flyoutOpacity', 1);
-        newTheme.setComponentStyle('scrollbarColour', '#797979');
-        newTheme.setComponentStyle('insertionMarkerColour', '#fff');
-        newTheme.setComponentStyle('insertionMarkerOpacity', 0.3);
-        newTheme.setComponentStyle('scrollbarOpacity', 0.4);
-        newTheme.setComponentStyle('cursorColour', '#d0d0d0');
+        // Use the component styles (background, toolbox, flyout, scrollbar, etc.) of the
+        // Blockly Dark theme plugin, keeping the block styles of the base theme.
+        for (const [componentName, styleValue] of Object.entries(DarkTheme.componentStyles)) {
+            newTheme.setComponentStyle(componentName, styleValue);
+        }
         newTheme.setComponentStyle('gridColour', DARK_GRID_COLOUR);
     } else {
         newTheme.setComponentStyle('gridColour', LIGHT_GRID_COLOUR);
@@ -51,7 +44,7 @@ const create_theme = function (name: string, base: Blockly.Theme, dark: boolean 
 
 const create_themes = function (): Blockly.Theme[] {
     const themes: Blockly.Theme[] = [
-        create_theme(DARK_THEME_NAME, Blockly.Themes.Classic, true),
+        create_theme(DARK_THEME_NAME, DarkTheme, true),
         create_theme(LIGHT_THEME_NAME, Blockly.Themes.Classic),
         create_theme(DEUTERANOPIA_THEME_NAME, DeuteranopiaTheme),
         create_theme(TRITANOPIA_THEME_NAME, TritanopiaTheme),
