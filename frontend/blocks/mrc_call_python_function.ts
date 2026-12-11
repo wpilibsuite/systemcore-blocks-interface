@@ -31,7 +31,7 @@ import {
     FieldTypedVariableOrDefault,
     getAllowedVariableTypes } from '../fields/field_typed_variable';
 import { createFieldNonEditableText } from '../fields/FieldNonEditableText';
-import { MRC_STYLE_FUNCTIONS } from '../themes/styles'
+import { MRC_STYLE_CLASS_BLOCKS, MRC_STYLE_FUNCTIONS } from '../themes/styles'
 import * as toolboxItems from '../toolbox/items';
 import { localizeInstalledLibraryText } from '../libraries/library_i18n';
 import { isLibraryPythonModule } from '../libraries/library_registry';
@@ -365,6 +365,9 @@ const CALL_PYTHON_FUNCTION = {
       extraState: CallPythonFunctionExtraState
   ): void {
     this.mrcFunctionKind = extraState.functionKind as FunctionKind;
+    // A call to a method of the same class has the class colour, like the method definitions.
+    this.setStyle(this.mrcFunctionKind === FunctionKind.INSTANCE_WITHIN ?
+        MRC_STYLE_CLASS_BLOCKS : MRC_STYLE_FUNCTIONS);
     this.mrcReturnType = extraState.returnType;
     this.mrcArgs = [];
     extraState.args.forEach((arg) => {
