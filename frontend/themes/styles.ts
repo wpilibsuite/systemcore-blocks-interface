@@ -10,7 +10,8 @@ export const MRC_STYLE_FUNCTIONS = 'mrc_style_function';
 export const MRC_STYLE_STEPS = 'mrc_style_steps';
 export const MRC_STYLE_ENUM = 'mrc_style_enum';
 export const MRC_STYLE_VARIABLES = 'mrc_style_variables';
-export const MRC_STYLE_COMMENTS = 'mrc_style_comments';
+// Comment blocks are in the Text category, so they have the style of the text blocks.
+export const MRC_STYLE_COMMENTS = 'text_blocks';
 export const MRC_STYLE_MISC = 'mrc_style_misc';
 export const MRC_STYLE_NONE = 'mrc_style_none';
 export const MRC_STYLE_CLASS_BLOCKS = 'mrc_style_class_blocks';
@@ -58,12 +59,6 @@ export const add_mrc_styles = function (theme: Blockly.Theme): Blockly.Theme {
         hat: ""
     });
 
-    theme.setBlockStyle(MRC_STYLE_COMMENTS, {
-        colourPrimary: "#5b5ba5",
-        colourSecondary: "#dedeed",
-        colourTertiary: "#494984",
-        hat: ""
-    });
     theme.setBlockStyle(MRC_STYLE_MISC, {
         colourPrimary: "#5b5ba5",
         colourSecondary: "#dedeed",

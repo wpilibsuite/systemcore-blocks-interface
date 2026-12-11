@@ -1,6 +1,7 @@
 // Copyright (c) FIRST and other WPILib contributors.
 
 import * as CallPythonFunction from './mrc_call_python_function';
+import * as ControlsForEach from './controls_for_each';
 import * as ClassMethodDef from './mrc_class_method_def';
 import * as Component from './mrc_component';
 import * as ComponentReference from './mrc_component_reference';
@@ -34,6 +35,7 @@ import { registerVariableMap } from './utils/variable_types';
 
 const customBlocks = [
   CallPythonFunction,
+  ControlsForEach,
   ClassMethodDef,
   Component,
   ComponentReference,

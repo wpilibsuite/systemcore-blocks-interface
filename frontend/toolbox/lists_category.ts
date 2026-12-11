@@ -154,5 +154,9 @@ export const getCategory = () => ({
         kind: 'block',
         type: 'lists_reverse',
       },
+      {
+        kind: 'block',
+        type: 'controls_forEach',
+      },
     ],
   });
