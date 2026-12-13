@@ -25,7 +25,6 @@ import { applyExpandedCategories, getToolboxJSON } from '../toolbox/toolbox';
 import * as toolboxItems from '../toolbox/items';
 import { EMPTY_LIBRARY_TOOLBOX, LibraryComponents, LibraryToolbox } from '../toolbox/library_toolbox';
 import { mrcAddMechanismBlockToRobotBlocks } from '../blocks/mrc_mechanism_component_holder';
-import * as mechanismBlock from '../blocks/mrc_mechanism';
 
 const EMPTY_TOOLBOX: Blockly.utils.toolbox.ToolboxInfo = {
   kind: 'categoryToolbox',
@@ -41,6 +40,7 @@ const MRC_ON_ANCESTOR_MOVE = 'mrcOnAncestorMove';
 const MRC_ON_MODULE_CURRENT = 'mrcOnModuleCurrent';
 const MRC_ON_MUTATOR_OPEN = 'mrcOnMutatorOpen';
 const MRC_ON_VARIABLE_TYPE_CHANGE = 'mrcOnVariableTypeChange';
+const MRC_ON_MECHANISM_COMPONENTS_CHANGED = 'mrcOnMechanismComponentsChanged';
 const MRC_SHOW_SIMPLE_CLASS_NAMES = 'mrcShowSimpleClassNames';
 
 export class Editor {
@@ -626,40 +626,30 @@ export class Editor {
    * would only have the components that the mechanism had when the robot was last saved.
    */
   private async updateRobotForMechanism(mechanismContentText: string): Promise<void> {
-    const isThisMechanism = (block: Blockly.Block): boolean => {
-      const mechanism = block as mechanismBlock.MechanismBlock;
-      // A block from before mechanism blocks had the mechanism's module id is found by class name,
-      // like checkMechanism does.
-      return mechanism.mrcMechanismModuleId
-          ? mechanism.mrcMechanismModuleId === this.module.moduleId
-          : mechanism.getFieldValue(mechanismBlock.FIELD_TYPE) === this.module.className;
-    };
-
     const robotEditor = Editor.getEditorForModulePath(this.robotPath);
     if (robotEditor && robotEditor.blocklyWorkspace.rendered) {
       // The robot is open, so its editor is updated and saved. Otherwise its editor could save its
       // blocks over the ones saved here.
       robotEditor.setMechanismModuleContent(
           this.module.className, storageModuleContent.parseModuleContentText(mechanismContentText));
-      for (const block of robotEditor.blocklyWorkspace.getBlocksByType(mechanismBlock.BLOCK_NAME)) {
-        if (isThisMechanism(block)) {
-          (block as mechanismBlock.MechanismBlock).checkMechanism(robotEditor);
+      for (const block of robotEditor.blocklyWorkspace.getAllBlocks()) {
+        if (MRC_ON_MECHANISM_COMPONENTS_CHANGED in block && typeof block[MRC_ON_MECHANISM_COMPONENTS_CHANGED] === 'function') {
+          block[MRC_ON_MECHANISM_COMPONENTS_CHANGED](robotEditor, this.module.moduleId, this.module.className);
         }
       }
       await robotEditor.saveModule();
       return;
     }
 
-    // The robot isn't open, so its blocks are updated in a headless workspace. This editor finds
-    // this mechanism's components (from its workspace) for checkMechanism.
+    // The robot isn't open, so its blocks are updated in a headless workspace.
     const robotContentText = await this.storage.fetchFileContentText(this.robotPath);
     const robotContent = storageModuleContent.parseModuleContentText(robotContentText);
     const headlessWorkspace = workspaces.createHeadlessWorkspace(storageModule.ModuleType.ROBOT);
     try {
       Blockly.serialization.workspaces.load(robotContent.getBlocks(), headlessWorkspace);
-      for (const block of headlessWorkspace.getBlocksByType(mechanismBlock.BLOCK_NAME)) {
-        if (isThisMechanism(block)) {
-          (block as mechanismBlock.MechanismBlock).checkMechanism(this);
+      for (const block of headlessWorkspace.getAllBlocks()) {
+        if (MRC_ON_MECHANISM_COMPONENTS_CHANGED in block && typeof block[MRC_ON_MECHANISM_COMPONENTS_CHANGED] === 'function') {
+          block[MRC_ON_MECHANISM_COMPONENTS_CHANGED](this, this.module.moduleId, this.module.className);
         }
       }
       robotContent.setBlocks(Blockly.serialization.workspaces.save(headlessWorkspace));
