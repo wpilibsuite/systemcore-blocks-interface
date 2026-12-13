@@ -8,7 +8,7 @@
 import * as Blockly from 'blockly';
 import { Order } from 'blockly/python';
 
-import { MRC_STYLE_FUNCTIONS } from '../themes/styles';
+import { MRC_STYLE_CLASS_BLOCKS } from '../themes/styles';
 import { createFieldNonEditableText } from '../fields/FieldNonEditableText'
 import { createParameterFieldFlydown, createReturnFieldFlydown } from '../fields/field_flydown';
 import { ExtendedPythonGenerator } from '../editor/extended_python_generator';
@@ -105,7 +105,7 @@ const CLASS_METHOD_DEF = {
     this.appendDummyInput(INPUT_TITLE)
         .appendField('', FIELD_METHOD_NAME);
     this.setOutput(false);
-    this.setStyle(MRC_STYLE_FUNCTIONS);
+    this.setStyle(MRC_STYLE_CLASS_BLOCKS);
     this.appendStatementInput(INPUT_STACK).appendField('');
     this.setPreviousStatement(false);
     this.setNextStatement(false);
