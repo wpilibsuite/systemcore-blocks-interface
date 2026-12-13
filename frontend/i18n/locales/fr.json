@@ -590,7 +590,21 @@
       "LIST_ADD_ITEM": "Ajoute l'élément à la fin de la liste.",
       "MATH_MAX": "Renvoie la plus grande de deux valeurs numériques.",
       "MATH_MIN": "Renvoie la plus petite de deux valeurs numériques.",
-      "TEXT_FORMAT_NUMBER": "Renvoie le nombre sous forme de texte, arrondi au nombre de décimales indiqué."
+      "TEXT_FORMAT_NUMBER": "Renvoie le nombre sous forme de texte, arrondi au nombre de décimales indiqué.",
+      "ROBOT_INIT_METHOD": "Appelée une fois au démarrage du code du robot. Placez ici le code pour préparer le robot.",
+      "MECHANISM_INIT_METHOD": "Appelée une fois quand le robot crée ce mécanisme. Placez ici le code pour préparer le mécanisme.",
+      "OPMODE_INIT_METHOD": "Appelée une fois quand cet opmode est sélectionné sur la station de pilotage. Placez ici le code pour préparer l'opmode.",
+      "OPMODE_START_METHOD": "Appelée une fois chaque fois qu'un opmode démarre, quand le robot est activé.",
+      "OPMODE_PERIODIC_METHOD": "Appelée en boucle pendant qu'un opmode s'exécute.",
+      "OPMODE_END_METHOD": "Appelée une fois chaque fois qu'un opmode s'arrête, quand le robot est désactivé ou qu'un autre opmode est sélectionné.",
+      "DRIVER_STATION_CONNECTED_METHOD": "Appelée quand la station de pilotage se connecte. Placez ici le code qui a besoin d'informations de la station de pilotage, comme l'alliance.",
+      "NONE_PERIODIC_METHOD": "Appelée en boucle tant qu'aucun opmode n'est sélectionné, y compris quand la station de pilotage est déconnectée.",
+      "DISABLED_PERIODIC_METHOD": "Appelée en boucle tant que cet opmode est sélectionné sur la station de pilotage et que le robot est désactivé.",
+      "START_METHOD": "Appelée une fois quand cet opmode démarre, quand le robot est activé. Elle est appelée avant periodic.",
+      "PERIODIC_METHOD": "Appelée en boucle pendant que cet opmode s'exécute.",
+      "END_METHOD": "Appelée une fois quand cet opmode s'arrête, quand le robot est désactivé ou qu'un autre opmode est sélectionné.",
+      "WHEN": "Pendant qu'un opmode s'exécute, vérifie la condition en boucle. Chaque fois qu'elle est vraie, les blocs à l'intérieur sont exécutés.",
+      "STEPS": "Exécute les étapes dans l'ordre pendant qu'un opmode s'exécute. Les blocs d'une étape sont exécutés en boucle jusqu'à ce que sa condition soit vraie, puis l'étape suivante commence. Chaque fois qu'un opmode démarre, les étapes recommencent à la première étape."
     },
     "CATEGORY": {
       "LISTS": "Listes",

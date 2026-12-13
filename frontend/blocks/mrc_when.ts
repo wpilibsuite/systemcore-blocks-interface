@@ -32,6 +32,7 @@ const WHEN_BLOCK = {
     this.setStyle(MRC_STYLE_WHEN);
     this.setPreviousStatement(false);
     this.setNextStatement(false);
+    this.setTooltip(Blockly.Msg.WHEN_TOOLTIP);
   },
 };
 
