@@ -52,6 +52,8 @@ const CONTAINER_PADDING = '12px';
  */
 export default function ProjectManageModal(props: ProjectManageModalProps): React.JSX.Element {
   const {t} = I18Next.useTranslation();
+  // useCreateUploadedVersion returns a function that creates a version for an uploaded project, 
+  // which is used after uploading a project to ensure versioning is handled correctly.
   const createUploadedVersion = useCreateUploadedVersion();
   const { askToCreateVersion, createVersionPrompt } =
       useCreateVersionPrompt(props.setAlertErrorMessage);

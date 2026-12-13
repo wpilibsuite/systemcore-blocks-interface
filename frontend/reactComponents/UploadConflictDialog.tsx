@@ -70,6 +70,8 @@ export default function UploadConflictDialog(props: UploadConflictDialogProps): 
   const [existingFiles, setExistingFiles] = React.useState<{[fileName: string]: string}>({});
   const [choices, setChoices] = React.useState<{[fileName: string]: MergeChoice}>({});
   const [loading, setLoading] = React.useState(false);
+  // useCreateUploadedVersion returns a function that creates a version for an uploaded project, 
+  // which is used after uploading a project to ensure versioning is handled correctly.
   const createUploadedVersion = useCreateUploadedVersion();
 
   React.useEffect(() => {
