@@ -201,8 +201,8 @@ export class SearchableFlyout extends Blockly.VerticalFlyout {
   }
 
   /** Keeps the flyout from getting narrower while searching. */
-  protected override reflowInternal_(): void {
-    super.reflowInternal_();
+  override reflow(): void {
+    super.reflow();
     if (!this.query || !this.isSearchable()) {
       return;
     }
