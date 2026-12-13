@@ -48,6 +48,7 @@ For each PR, make sure the categories that are appropriate for your PR have been
 
 # If it is plumbing between modules
 * [ ] Ran through [testing_before_release_checklist.md](testing_before_release_checklist.md)
+* [ ] Added a component to a mechanism, both with the robot tab open and closed, and without going to the robot tab, deployed (or downloaded) and verified that robot.py passes the new component's args to the mechanism
 
 # If it changes libraries (blocks_lib)
 * [ ] Made the matching change in both `frontend/libraries/blocks_lib.ts` and `backend/blocks_lib.py`

@@ -40,6 +40,7 @@ const MRC_ON_ANCESTOR_MOVE = 'mrcOnAncestorMove';
 const MRC_ON_MODULE_CURRENT = 'mrcOnModuleCurrent';
 const MRC_ON_MUTATOR_OPEN = 'mrcOnMutatorOpen';
 const MRC_ON_VARIABLE_TYPE_CHANGE = 'mrcOnVariableTypeChange';
+const MRC_ON_MECHANISM_COMPONENTS_CHANGED = 'mrcOnMechanismComponentsChanged';
 const MRC_SHOW_SIMPLE_CLASS_NAMES = 'mrcShowSimpleClassNames';
 
 export class Editor {
@@ -605,15 +606,62 @@ export class Editor {
   public async saveModule(): Promise<string> {
     const moduleContentText = this.getModuleContentText();
     if (moduleContentText !== this.moduleContentText) {
-      try {
-        await this.storage.saveFile(this.modulePath, moduleContentText);
-        this.moduleContentText = moduleContentText;
-        await storageProject.saveProjectInfo(this.storage, this.projectName, this.projectInfo);
-      } catch (e) {
-        throw e;
+      const mechanismComponentsChanged =
+          this.module.moduleType === storageModule.ModuleType.MECHANISM &&
+          getAllComponentsText(moduleContentText) !== getAllComponentsText(this.moduleContentText);
+      await this.storage.saveFile(this.modulePath, moduleContentText);
+      if (mechanismComponentsChanged) {
+        // This is done before this.moduleContentText is set, so that if it fails, it is tried again
+        // the next time the module is saved.
+        await this.updateRobotForMechanism(moduleContentText);
       }
+      this.moduleContentText = moduleContentText;
+      await storageProject.saveProjectInfo(this.storage, this.projectName, this.projectInfo);
     }
     return moduleContentText;
+  }
+
+  /**
+   * Updates the robot's blocks for this mechanism, so they have the arguments for this mechanism's
+   * components, and saves the robot. It is called with this mechanism's content when its components
+   * have changed. Otherwise the saved robot (and the code that is generated from it when deploying)
+   * would only have the components that the mechanism had when the robot was last saved.
+   */
+  private async updateRobotForMechanism(mechanismContentText: string): Promise<void> {
+    const robotEditor = Editor.getEditorForModulePath(this.robotPath);
+    if (robotEditor && robotEditor.blocklyWorkspace.rendered) {
+      // The robot is open, so its editor is updated and saved. Otherwise its editor could save its
+      // blocks over the ones saved here.
+      robotEditor.setMechanismModuleContent(
+          this.module.className, storageModuleContent.parseModuleContentText(mechanismContentText));
+      for (const block of robotEditor.blocklyWorkspace.getAllBlocks()) {
+        if (MRC_ON_MECHANISM_COMPONENTS_CHANGED in block && typeof block[MRC_ON_MECHANISM_COMPONENTS_CHANGED] === 'function') {
+          block[MRC_ON_MECHANISM_COMPONENTS_CHANGED](robotEditor, this.module.moduleId, this.module.className);
+        }
+      }
+      await robotEditor.saveModule();
+      return;
+    }
+
+    // The robot isn't open, so its blocks are updated in a headless workspace.
+    const robotContentText = await this.storage.fetchFileContentText(this.robotPath);
+    const robotContent = storageModuleContent.parseModuleContentText(robotContentText);
+    const headlessWorkspace = workspaces.createHeadlessWorkspace(storageModule.ModuleType.ROBOT);
+    try {
+      Blockly.serialization.workspaces.load(robotContent.getBlocks(), headlessWorkspace);
+      for (const block of headlessWorkspace.getAllBlocks()) {
+        if (MRC_ON_MECHANISM_COMPONENTS_CHANGED in block && typeof block[MRC_ON_MECHANISM_COMPONENTS_CHANGED] === 'function') {
+          block[MRC_ON_MECHANISM_COMPONENTS_CHANGED](this, this.module.moduleId, this.module.className);
+        }
+      }
+      robotContent.setBlocks(Blockly.serialization.workspaces.save(headlessWorkspace));
+    } finally {
+      workspaces.destroyHeadlessWorkspace(headlessWorkspace);
+    }
+    const updatedRobotContentText = robotContent.getModuleContentText();
+    if (updatedRobotContentText !== robotContentText) {
+      await this.storage.saveFile(this.robotPath, updatedRobotContentText);
+    }
   }
 
   /**
@@ -849,4 +897,13 @@ export class Editor {
       }
     }
   }
+}
+
+/**
+ * Returns all of the components (including private components) of a module, as text, for finding
+ * out whether they have changed.
+ */
+function getAllComponentsText(moduleContentText: string): string {
+  const moduleContent = storageModuleContent.parseModuleContentText(moduleContentText);
+  return JSON.stringify([...moduleContent.getComponents(), ...moduleContent.getPrivateComponents()]);
 }
