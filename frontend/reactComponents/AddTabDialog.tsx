@@ -88,6 +88,8 @@ export default function AddTabDialog(props: AddTabDialogProps) {
     } else if (e.target.value === 'mechanism') {
       setTabType(TabType.MECHANISM);
     }
+    // Put the focus back in the name box so the user can type the name.
+    inputRef.current?.focus();
   };
 
   return (
