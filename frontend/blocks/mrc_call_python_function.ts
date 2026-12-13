@@ -361,9 +361,12 @@ const CALL_PYTHON_FUNCTION = {
     if (this.mrcComponentClassName) {
       extraState.componentClassName = this.mrcComponentClassName;
     }
-    const libraryPythonName = this.getLibraryPythonName();
-    if (libraryPythonName) {
-      this.mrcLibrary = getBlockLibrary(libraryPythonName, this.mrcLibrary);
+    // Blocks in a library's toolbox are defined without the library, and a block dragged from the
+    // flyout is copied by saving it, so this is where those blocks get their library. This also
+    // updates the saved version when the library is upgraded.
+    const pythonName = this.getPythonName();
+    if (pythonName) {
+      this.mrcLibrary = getBlockLibrary(pythonName, this.mrcLibrary);
     }
     if (this.mrcLibrary) {
       extraState.library = libraryInfoToString(this.mrcLibrary);
@@ -815,11 +818,6 @@ const CALL_PYTHON_FUNCTION = {
 
     const warnings: string[] = [];
 
-    const libraryPythonName = this.getLibraryPythonName();
-    if (libraryPythonName) {
-      this.mrcLibrary = getBlockLibrary(libraryPythonName, this.mrcLibrary);
-    }
-
     switch (this.mrcFunctionKind) {
       case FunctionKind.MODULE:
         this.checkModuleFunction(warnings);
@@ -854,7 +852,7 @@ const CALL_PYTHON_FUNCTION = {
         this.checkMechanismInstanceMethod(editor, warnings);
         break;
     }
-    const missingLibrary = libraryPythonName ? this.mrcGetMissingLibrary() : null;
+    const missingLibrary = this.mrcGetMissingLibrary();
     if (missingLibrary) {
       // The module or class can't be found because its library isn't installed, so say that
       // instead.
@@ -878,33 +876,29 @@ const CALL_PYTHON_FUNCTION = {
     }
   },
   /**
-   * Returns the python module or class name whose library this block comes from, or '' if this
-   * block doesn't call python code from a module or class. Component methods are handled
-   * separately, using the library of the component class.
+   * Returns the python module or class name that this block calls python code from, whether or not
+   * it comes from a library, or '' if this block doesn't call python code from a module or class.
+   * The library that the block comes from, if any, is the one that provides the name's top level
+   * python package.
    */
-  getLibraryPythonName: function(this: CallPythonFunctionBlock): string {
-    switch (this.mrcFunctionKind) {
-      case FunctionKind.MODULE:
-      case FunctionKind.STATIC:
-      case FunctionKind.CONSTRUCTOR:
-      case FunctionKind.INSTANCE:
-      case FunctionKind.INSTANCE_VARIABLE:
-        return this.mrcModuleOrClassName || this.mrcDefaultModuleName;
-      default:
-        return '';
-    }
+  getPythonName: function(this: CallPythonFunctionBlock): string {
+    return getPythonNameFromExtraState({
+      functionKind: this.mrcFunctionKind,
+      moduleOrClassName: this.mrcModuleOrClassName,
+      defaultModuleName: this.mrcDefaultModuleName,
+      componentClassName: this.mrcComponentClassName,
+    });
   },
   /**
    * mrcGetMissingLibrary is called by the editor to find the libraries that need to be installed.
    * Returns the library that this block comes from if it is known and the library isn't
-   * installed, otherwise null. For a component method, that is when the component class doesn't
-   * exist.
+   * installed, otherwise null.
    */
   mrcGetMissingLibrary: function(this: CallPythonFunctionBlock): LibraryInfo | null {
-    if (this.mrcFunctionKind === FunctionKind.INSTANCE_COMPONENT) {
-      return this.mrcLibrary && !getClassData(this.mrcComponentClassName) ? this.mrcLibrary : null;
+    if (!this.mrcLibrary) {
+      return null;
     }
-    return getMissingLibrary(this.getLibraryPythonName(), this.mrcLibrary);
+    return getMissingLibrary(this.getPythonName(), this.mrcLibrary);
   },
   checkModuleFunction: function(this: CallPythonFunctionBlock, warnings: string[]): void {
     // If this block is calling a module function, check whether the module and function still
@@ -1171,10 +1165,6 @@ const CALL_PYTHON_FUNCTION = {
 
     const classData = getClassData(this.mrcComponentClassName);
     if (classData) {
-      // Remember the library that the class comes from, and its version, so that the user can be
-      // told which library to install if the class isn't available later. This also adds them to
-      // blocks that were saved before they were kept.
-      this.mrcLibrary = classData.library ? {...classData.library} : null;
       let foundComponentMethod = false;
       for (const functionData of classData.instanceMethods) {
         if (this.getFieldValue(FIELD_FUNCTION_NAME) === functionData.functionName) {
@@ -1198,12 +1188,9 @@ const CALL_PYTHON_FUNCTION = {
       if (!foundComponentMethod) {
         warnings.push(Blockly.Msg.WARNING_CALL_COMPONENT_INSTANCE_METHOD_MISSING_METHOD);
       }
-    } else if (this.mrcLibrary) {
-      warnings.push(
-          Blockly.Msg.WARNING_CALL_COMPONENT_INSTANCE_METHOD_MISSING_COMPONENT_CLASS_FROM_LIBRARY
-              .replace('{{libraryName}}', this.mrcLibrary.name)
-              .replace('{{libraryVersion}}', this.mrcLibrary.version));
     } else {
+      // If the class's library isn't installed, checkFunction replaces this with a warning that
+      // names the library.
       warnings.push(Blockly.Msg.WARNING_CALL_COMPONENT_INSTANCE_METHOD_MISSING_COMPONENT_CLASS);
     }
   },
@@ -2392,35 +2379,39 @@ export function upgradeBlockJsonTo_0_6_0(blockJson: any): boolean {
 }
 
 /**
- * Upgrades a block saved before 0.11.0: if it calls a method on a component whose class comes
- * from an installed library, or calls a function in a module or class from an installed library,
- * adds the library and its version. Returns true if the block was changed. If the library isn't
- * installed, the block is left alone, since the library is unknown.
+ * Returns the python module or class name that a block with the given extra state calls python
+ * code from, or '' if it doesn't call python code from a module or class. For a component method,
+ * that is the component class.
  */
-export function upgradeBlockJsonTo_0_11_0(blockJson: any): boolean {
-  const extraState = blockJson.extraState;
-  if (!extraState || extraState.library) {
-    return false;
-  }
+function getPythonNameFromExtraState(extraState: {
+    functionKind: string,
+    moduleOrClassName?: string,
+    defaultModuleName?: string,
+    componentClassName?: string}): string {
   switch (extraState.functionKind) {
-    case FunctionKind.INSTANCE_COMPONENT: {
-      const library = extraState.componentClassName
-          ? getClassData(extraState.componentClassName)?.library
-          : undefined;
-      if (library) {
-        extraState.library = libraryInfoToString(library);
-        return true;
-      }
-      return false;
-    }
     case FunctionKind.MODULE:
     case FunctionKind.STATIC:
     case FunctionKind.CONSTRUCTOR:
     case FunctionKind.INSTANCE:
     case FunctionKind.INSTANCE_VARIABLE:
-      return addLibraryToExtraState(
-          extraState, extraState.moduleOrClassName || extraState.defaultModuleName);
+      return extraState.moduleOrClassName || extraState.defaultModuleName || '';
+    case FunctionKind.INSTANCE_COMPONENT:
+      return extraState.componentClassName || '';
     default:
-      return false;
+      return '';
   }
+}
+
+/**
+ * Upgrades a block saved before 0.11.0: if it calls python code from an installed library,
+ * including a method on a component whose class comes from one, adds the library and its version.
+ * Returns true if the block was changed. If the library isn't installed, the block is left alone,
+ * since the library is unknown.
+ */
+export function upgradeBlockJsonTo_0_11_0(blockJson: any): boolean {
+  const extraState = blockJson.extraState;
+  if (!extraState) {
+    return false;
+  }
+  return addLibraryToExtraState(extraState, getPythonNameFromExtraState(extraState));
 }

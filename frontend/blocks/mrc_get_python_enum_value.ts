@@ -109,6 +109,9 @@ const GET_PYTHON_ENUM_VALUE = {
     if (this.mrcImportModule) {
       extraState.importModule = this.mrcImportModule;
     }
+    // Blocks in a library's toolbox are defined without the library, and a block dragged from the
+    // flyout is copied by saving it, so this is where those blocks get their library. This also
+    // updates the saved version when the library is upgraded.
     this.mrcLibrary = getBlockLibrary(this.mrcEnumType, this.mrcLibrary);
     if (this.mrcLibrary) {
       extraState.library = libraryInfoToString(this.mrcLibrary);
@@ -180,7 +183,6 @@ const GET_PYTHON_ENUM_VALUE = {
   checkBlock: function(this: GetPythonEnumValueBlock): void {
     const warnings: string[] = [];
 
-    this.mrcLibrary = getBlockLibrary(this.mrcEnumType, this.mrcLibrary);
     const missingLibrary = this.mrcGetMissingLibrary();
     const enumClassName = this.mrcEnumType;
     const enumData = getEnumData(enumClassName);

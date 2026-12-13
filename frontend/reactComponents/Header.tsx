@@ -183,7 +183,7 @@ export default function Header(props: HeaderProps): React.JSX.Element {
                 <b>{t('MISSING_LIBRARY', {
                   libraryName: missingLibrary.library.name,
                   libraryVersion: missingLibrary.library.version,
-                })}</b>: {missingLibrary.moduleNames.join(', ')}
+                })}</b>: {missingLibrary.moduleClassNames.join(', ')}
               </li>
             ))}
           </ul>

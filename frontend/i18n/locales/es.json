@@ -662,7 +662,6 @@
       "CALL_COMPONENT_INSTANCE_METHOD_PRIVATE_COMPONENT": "Este bloque llama a un método en un componente privado en el mecanismo {{mechanismClassName}}.",
       "CALL_COMPONENT_INSTANCE_METHOD_MISSING_COMPONENT": "Este bloque llama a un método en un componente que ya no existe.",
       "CALL_COMPONENT_INSTANCE_METHOD_MISSING_COMPONENT_CLASS": "Este bloque llama a un método de un componente cuya clase ya no existe.",
-      "CALL_COMPONENT_INSTANCE_METHOD_MISSING_COMPONENT_CLASS_FROM_LIBRARY": "Este bloque llama a un método de un componente cuya clase no está disponible. La clase proviene de la biblioteca {{libraryName}}, versión {{libraryVersion}}. Instala esa biblioteca en Bibliotecas....",
       "CALL_COMPONENT_INSTANCE_METHOD_MISSING_METHOD": "Este bloque llama a un método que ya no existe en el componente.",
       "CALL_MECHANISM_COMPONENT_INSTANCE_METHOD_MISSING_MECHANISM": "Este bloque llama a un método de un componente que pertenece a un mecanismo que ya no existe.",
       "CALL_ROBOT_INSTANCE_METHOD_INSIDE_MECHANISM": "No se permite utilizar este bloque dentro de un mecanismo.",

@@ -19,13 +19,13 @@ const MRC_GET_MISSING_LIBRARY = 'mrcGetMissingLibrary';
 export type MissingLibrary = {
   library: LibraryInfo,
   /** The class names of the modules that use the library, for example 'Robot'. */
-  moduleNames: string[],
+  moduleClassNames: string[],
 };
 
 /** The blocks of one module, in the Blockly serialization format. */
 export type ModuleBlocks = {
   /** The class name of the module, for example 'Robot'. */
-  moduleName: string,
+  moduleClassName: string,
   moduleType: storageModule.ModuleType,
   blocks: {[key: string]: any},
 };
@@ -70,10 +70,10 @@ export function findMissingLibraries(modules: ModuleBlocks[]): MissingLibrary[] 
       const key = libraryInfoToString(library);
       let missingLibrary = missing.get(key);
       if (!missingLibrary) {
-        missingLibrary = { library, moduleNames: [] };
+        missingLibrary = { library, moduleClassNames: [] };
         missing.set(key, missingLibrary);
       }
-      missingLibrary.moduleNames.push(module.moduleName);
+      missingLibrary.moduleClassNames.push(module.moduleClassName);
     }
   }
   return [...missing.values()].sort((a, b) =>
@@ -83,7 +83,8 @@ export function findMissingLibraries(modules: ModuleBlocks[]): MissingLibrary[] 
 
 /**
  * Returns the libraries that the given project's blocks come from but that aren't installed. The
- * modules are read from storage, so save the open modules first.
+ * modules are read from storage, so the caller must save any open modules before calling this, or
+ * their unsaved changes are missed.
  */
 export async function findProjectMissingLibraries(
     project: storageProject.Project,
@@ -92,7 +93,7 @@ export async function findProjectMissingLibraries(
   for (const module of [project.robot, ...project.mechanisms, ...project.opModes]) {
     const moduleContentText = await storage.fetchFileContentText(module.modulePath);
     modules.push({
-      moduleName: module.className,
+      moduleClassName: module.className,
       moduleType: module.moduleType,
       blocks: storageModuleContent.parseModuleContentText(moduleContentText).getBlocks(),
     });

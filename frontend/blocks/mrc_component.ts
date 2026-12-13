@@ -42,6 +42,10 @@ import {
     parseLibraryInfo,
     upgradePortTypeString } from './utils/python_json_types';
 import { localizeInstalledLibraryText } from '../libraries/library_i18n';
+import {
+    addLibraryToExtraState,
+    getBlockLibrary,
+    getMissingLibrary } from './utils/library_blocks';
 import { renameMethodCallers } from './mrc_call_python_function'
 import { renameComponentOrMechanism as renameComponentNameInComponentReferenceBlocks } from './mrc_component_reference'
 
@@ -180,6 +184,8 @@ const COMPONENT = {
     if (this.mrcTooltip) {
       extraState.tooltip = this.mrcTooltip;
     }
+    // Keep the library up to date, so the saved version changes when the library is upgraded.
+    this.mrcLibrary = getBlockLibrary(this.mrcClassName, this.mrcLibrary);
     if (this.mrcLibrary) {
       extraState.library = libraryInfoToString(this.mrcLibrary);
     }
@@ -379,11 +385,14 @@ const COMPONENT = {
   },
   /**
    * mrcGetMissingLibrary is called by the editor to find the libraries that need to be installed.
-   * Returns the library that the component class comes from if the class doesn't exist and the
-   * library is known, otherwise null.
+   * Returns the library that the component class comes from if it is known and the library isn't
+   * installed, otherwise null.
    */
   mrcGetMissingLibrary: function(this: ComponentBlock): LibraryInfo | null {
-    return this.mrcLibrary && !getClassData(this.mrcClassName) ? this.mrcLibrary : null;
+    if (!this.mrcLibrary) {
+      return null;
+    }
+    return getMissingLibrary(this.mrcClassName, this.mrcLibrary);
   },
   /**
    * Checks whether the component class exists and if not, puts a warning on the block.
@@ -392,18 +401,16 @@ const COMPONENT = {
     const componentType = this.mrcClassName;
     const classData = getClassData(componentType);
     if (classData) {
-      // Remember the library that the class comes from, and its version, so that the user can be
-      // told which library to install if the class isn't available later. This also adds them to
-      // blocks that were saved before they were kept.
-      this.mrcLibrary = classData.library ? {...classData.library} : null;
       // Remove previous warning.
       this.setWarningText(null, WARNING_ID_COMPONENT_MISSING_COMPONENT_CLASS);
     } else {
-      // Otherwise, add a warning to the block.
-      const warningText = this.mrcLibrary
+      // Otherwise, add a warning to the block, naming the library to install if that is why the
+      // class is missing.
+      const missingLibrary = this.mrcGetMissingLibrary();
+      const warningText = missingLibrary
           ? Blockly.Msg.WARNING_COMPONENT_MISSING_COMPONENT_CLASS_FROM_LIBRARY
-              .replace('{{libraryName}}', this.mrcLibrary.name)
-              .replace('{{libraryVersion}}', this.mrcLibrary.version)
+              .replace('{{libraryName}}', missingLibrary.name)
+              .replace('{{libraryVersion}}', missingLibrary.version)
           : Blockly.Msg.WARNING_COMPONENT_MISSING_COMPONENT_CLASS;
       this.setWarningText(warningText, WARNING_ID_COMPONENT_MISSING_COMPONENT_CLASS);
       const icon = this.getIcon(Blockly.icons.IconType.WARNING);
@@ -486,14 +493,7 @@ export const pythonFromBlock = function (
  */
 export function upgradeBlockJsonTo_0_11_0(blockJson: any): boolean {
   const extraState = blockJson.extraState;
-  if (extraState && extraState.className && !extraState.library) {
-    const library = getClassData(extraState.className)?.library;
-    if (library) {
-      extraState.library = libraryInfoToString(library);
-      return true;
-    }
-  }
-  return false;
+  return extraState ? addLibraryToExtraState(extraState, extraState.className) : false;
 }
 
 export function getAllPossibleComponents(

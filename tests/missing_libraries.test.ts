@@ -67,14 +67,16 @@ describe('missing libraries', () => {
   test('finds the libraries that blocks come from that are not installed, and the modules', () => {
     const modules = [
       {
-        moduleName: 'Teleop',
+        moduleClassName: 'Teleop',
         moduleType: storageModule.ModuleType.OPMODE,
         blocks: makeBlocks(
             enumBlock('enum', 'demo_pkg.Color', 'demo@1.2.3'),
+            // A second block from the same library doesn't list the module twice.
+            enumBlock('enum2', 'demo_pkg.Shape', 'demo@1.2.3'),
             moduleFunctionBlock('call', 'other_pkg.util', 'other@2.0.0')),
       },
       {
-        moduleName: 'Auto',
+        moduleClassName: 'Auto',
         moduleType: storageModule.ModuleType.OPMODE,
         blocks: makeBlocks(
             moduleFunctionBlock('call', 'demo_pkg.util', 'demo@1.2.3'),
@@ -84,13 +86,13 @@ describe('missing libraries', () => {
       },
     ];
     expect(findMissingLibraries(modules)).toEqual([
-      { library: { name: 'demo', version: '1.2.3' }, moduleNames: ['Teleop', 'Auto'] },
-      { library: { name: 'other', version: '2.0.0' }, moduleNames: ['Teleop'] },
+      { library: { name: 'demo', version: '1.2.3' }, moduleClassNames: ['Teleop', 'Auto'] },
+      { library: { name: 'other', version: '2.0.0' }, moduleClassNames: ['Teleop'] },
     ]);
 
     setInstalledLibraries([DEMO_LIBRARY]);
     expect(findMissingLibraries(modules)).toEqual([
-      { library: { name: 'other', version: '2.0.0' }, moduleNames: ['Teleop'] },
+      { library: { name: 'other', version: '2.0.0' }, moduleClassNames: ['Teleop'] },
     ]);
   });
 });

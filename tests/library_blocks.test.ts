@@ -51,6 +51,20 @@ function makeBlocks(library?: string): any {
           },
           fields: { FUNC: 'do_something' },
         },
+        {
+          type: 'mrc_component', id: 'component', x: 10, y: 300,
+          extraState: { componentId: 'component', className: 'demo_pkg.Sensor', params: [], ...libraryState },
+          fields: { NAME: 'sensor' },
+        },
+        {
+          type: 'mrc_call_python_function', id: 'componentMethod', x: 10, y: 400,
+          extraState: {
+            functionKind: 'instance_component', returnType: 'None', args: [],
+            componentClassName: 'demo_pkg.Sensor', componentName: 'sensor', componentId: 'component',
+            ...libraryState,
+          },
+          fields: { COMPONENT_NAME: 'sensor', FUNCTION_NAME: 'get_value' },
+        },
       ],
     },
   };
@@ -67,7 +81,7 @@ function withWorkspace(blocks: any, func: (workspace: Blockly.Workspace) => void
   }
 }
 
-const BLOCK_IDS = ['enum', 'getVariable', 'call'];
+const BLOCK_IDS = ['enum', 'getVariable', 'call', 'component', 'componentMethod'];
 
 describe('blocks that use python code from a library', () => {
   beforeAll(() => {
