@@ -33,7 +33,7 @@ export const BLOCK_NAME = 'mrc_mechanism';
 export const OUTPUT_NAME = 'mrc_mechansim';
 
 export const FIELD_NAME = 'NAME';
-export const FIELD_TYPE = 'TYPE';
+const FIELD_TYPE = 'TYPE';
 export const INPUT_ARG_PREFIX = 'ARG';
 const FIELD_COMPONENT_NAME_PREFIX = 'COMPONENT'
 const FIELD_ARG_NAME_PREFIX = 'ARGNAME';
@@ -231,6 +231,26 @@ const MECHANISM = {
     }
     mrcDescendantsMayHaveChanged(this.workspace, editor);
   },
+  /**
+   * mrcOnMechanismComponentsChanged is called for each MechanismBlock when a mechanism's components
+   * are changed.
+   */
+  mrcOnMechanismComponentsChanged: function(this: MechanismBlock,
+      editor: Editor, mechanismModuleId: string, mechanismClassName: string): void {
+    // Check if the given mechanism information matches the mechanism that this block represents.
+    if (this.mrcMechanismModuleId) {
+      // Check if the mechanism module id matches.
+      if (this.mrcMechanismModuleId !== mechanismModuleId) {
+        return;
+      }
+    } else {
+      // Check if the mechanism class name matches.
+      if (this.getFieldValue(FIELD_TYPE) !== mechanismClassName) {
+        return;
+      }
+    };
+    this.checkMechanism(editor);
+  },
   checkBlockIsInHolder: function(this: MechanismBlock): void {
     const rootBlock: Blockly.Block | null = this.getRootBlock();
     if (rootBlock && rootBlock.type === MRC_MECHANISM_COMPONENT_HOLDER) {
@@ -252,8 +272,10 @@ const MECHANISM = {
   },
   /**
    * checkMechanism checks the block, updates it, and/or adds a warning balloon if necessary.
-   * It is called from mrcOnModuleCurrent and mrcOnLoad above, and by Editor.updateRobotForMechanism
-   * when the mechanism's components change.
+   * It is called from mrcOnModuleCurrent, mrcOnLoad, mrcOnCreate, and
+   * mrcOnMechanismComponentsChanged above.
+   * Note that when called from mrcOnMechanismComponentsChanged, the workspace may be a headless
+   * workspace.
    */
   checkMechanism: function(this: MechanismBlock, editor: Editor): void {
     const warnings: string[] = [];
@@ -442,8 +464,7 @@ const MECHANISM = {
               }
             }
           }
-          // The robot can be updated in a headless workspace when it isn't open (see
-          // Editor.updateRobotForMechanism), and a headless block has no SVG.
+          // Don't forget... If this block is in a headless workspace, it has no SVG.
           if (newBlock instanceof Blockly.BlockSvg) {
             newBlock.initSvg();
           } else {
