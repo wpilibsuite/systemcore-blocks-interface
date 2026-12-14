@@ -4,6 +4,7 @@
  * @author alan@porpoiseful.com (Alan Smith)
  */
 import * as storageProject from '../storage/project';
+import * as Icons from './GamepadIcons';
 import * as GenericGamepad from './hid_devices/gamepad_generic';
 import * as GenericHID from './hid_devices/generic_hid';
 import * as Hids from './hid_devices/first_ds_hids';
@@ -33,7 +34,7 @@ interface GamepadConfigModule {
 
 interface GamepadTypeInfo {
   type: GamepadType;
-  icon: string;
+  icon: Icons.GamepadIcon;
   /** The name of the wpilib class that is instantiated for the type, or null if there is none. */
   wpilibClassName: string | null;
   config: GamepadConfigModule;
@@ -44,10 +45,11 @@ interface GamepadTypeInfo {
  * hidClassName is the ClassName of the controller in that file. The wpilib class is the ClassName
  * followed by 'Controller'.
  */
-function makeHidInfo(type: GamepadType, hidClassName: string): GamepadTypeInfo {
+function makeHidInfo(
+    type: GamepadType, hidClassName: string, icon: Icons.GamepadIcon): GamepadTypeInfo {
   return {
     type,
-    icon: '🎮',
+    icon,
     wpilibClassName: hidClassName + 'Controller',
     config: Hids.forClass(hidClassName),
   };
@@ -55,16 +57,21 @@ function makeHidInfo(type: GamepadType, hidClassName: string): GamepadTypeInfo {
 
 /** All of the types, in the order they are shown to the user. */
 const GAMEPAD_TYPES: GamepadTypeInfo[] = [
-  { type: GAMEPAD_TYPE_NONE, icon: '❌', wpilibClassName: null, config: None },
-  { type: GAMEPAD_TYPE_GENERIC_GAMEPAD, icon: '🎮', wpilibClassName: 'Gamepad', config: GenericGamepad },
-  makeHidInfo(DEFAULT_GAMEPAD_TYPE, 'LogitechF310'),
-  makeHidInfo('XBOX Gamepad', 'Xbox'),
-  makeHidInfo('PlayStation 4 Gamepad', 'DualShock4'),
-  makeHidInfo('PlayStation 5 Gamepad', 'DualSense'),
-  makeHidInfo('Steam Controller', 'Steam'),
-  makeHidInfo('Switch Pro Controller', 'SwitchPro'),
-  makeHidInfo('Switch 2 Pro Controller', 'Switch2Pro'),
-  { type: 'Generic HID', icon: '🕹️', wpilibClassName: 'GenericHID', config: GenericHID },
+  { type: GAMEPAD_TYPE_NONE, icon: Icons.NoneIcon, wpilibClassName: null, config: None },
+  {
+    type: GAMEPAD_TYPE_GENERIC_GAMEPAD,
+    icon: Icons.GenericGamepadIcon,
+    wpilibClassName: 'Gamepad',
+    config: GenericGamepad,
+  },
+  makeHidInfo(DEFAULT_GAMEPAD_TYPE, 'LogitechF310', Icons.LogitechF310Icon),
+  makeHidInfo('XBOX Gamepad', 'Xbox', Icons.XboxIcon),
+  makeHidInfo('PlayStation 4 Gamepad', 'DualShock4', Icons.DualShock4Icon),
+  makeHidInfo('PlayStation 5 Gamepad', 'DualSense', Icons.DualSenseIcon),
+  makeHidInfo('Steam Controller', 'Steam', Icons.SteamIcon),
+  makeHidInfo('Switch Pro Controller', 'SwitchPro', Icons.SwitchProIcon),
+  makeHidInfo('Switch 2 Pro Controller', 'Switch2Pro', Icons.Switch2ProIcon),
+  { type: 'Generic HID', icon: Icons.GenericHidIcon, wpilibClassName: 'GenericHID', config: GenericHID },
 ];
 
 const GAMEPAD_TYPE_INFOS = new Map<GamepadType, GamepadTypeInfo>(
@@ -95,9 +102,9 @@ export const GamepadTypeUtils = {
     return GAMEPAD_TYPE_INFOS.get(type)?.wpilibClassName ?? null;
   },
 
-  /** Gets icon for gamepad type. */
-  getGamepadIcon(type: GamepadType): string {
-    return GAMEPAD_TYPE_INFOS.get(type)?.icon ?? '🎮';
+  /** Gets the icon component for the gamepad type. */
+  getGamepadIcon(type: GamepadType): Icons.GamepadIcon {
+    return GAMEPAD_TYPE_INFOS.get(type)?.icon ?? Icons.GenericGamepadIcon;
   },
 
   /** Removes all NONE entries from gamepad config. */
