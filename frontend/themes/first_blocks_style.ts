@@ -92,11 +92,11 @@
  * gives each kind of value its own shape (see shapeFor), so it is easy to see
  * what kind of value goes where: booleans are hexagonal, numbers are round,
  * text has a tab shaped like a plug, objects (such as components and lists)
- * have the classic puzzle tab, like Thrasos, and ports are square. A
- * connection that takes any value also has the puzzle tab, until a block with
- * a type is connected to it, when it takes that block's shape instead. A
- * reporter block with a tab output is drawn like a Thrasos one, with square
- * corners and a straight right side.
+ * have a tab that widens to its end, like a dovetail, and ports are square. A
+ * connection that takes any value has the classic puzzle tab, like Thrasos,
+ * until a block with a type is connected to it, when it takes that block's
+ * shape instead. A reporter block with a tab output is drawn like a Thrasos
+ * one, with square corners and a straight right side.
  *
  * Zelos outlines each block with a 1px line in the style's colourTertiary,
  * which at compact size (and with our styles, some of whose colourTertiary is
@@ -119,6 +119,9 @@ const COMPACT_GRID_UNIT = 2;
 /** The shape type of the plug tab, after the ones in ConstantProvider.SHAPES. */
 const PLUG_SHAPE_TYPE = 6;
 
+/** The shape type of the object tab, after the plug tab. */
+const OBJECT_SHAPE_TYPE = 7;
+
 /**
  * Corner radius of the square shape for ports. Zelos uses CORNER_RADIUS, which
  * at this block height makes it look too much like the round shape.
@@ -134,6 +137,20 @@ const FIELD_TEXT_COLOUR = '#333';
 
 /** How far the slanted ends of the plug tab go along the block's edge. */
 const PLUG_TAB_SLANT_HEIGHT = 4;
+
+/**
+ * How far the base of the object tab (where it meets the block) is inset from
+ * each end of the connection.
+ */
+const OBJECT_TAB_INSET = 4;
+
+/**
+ * How much wider the object tab gets at each side from its base to its end,
+ * making it a dovetail. 0 makes it a rectangle (use an OBJECT_TAB_INSET of 3
+ * for the same size as the other tabs' ends). Must not be more than
+ * OBJECT_TAB_INSET, so the end stays within the connection.
+ */
+const OBJECT_TAB_FLARE = 3;
 
 /**
  * How much black is mixed into a block's colour for its outline. Zelos mixes
@@ -179,9 +196,13 @@ class FirstBlocksStyleConstantProvider extends Blockly.zelos.ConstantProvider {
   /** The shape of a text connection: a tab that narrows to its end, like a plug. */
   PLUG_TAB: Blockly.blockRendering.PuzzleTab | null = null;
 
+  /** The shape of an object connection: a tab that widens to its end, like a dovetail. */
+  OBJECT_TAB: Blockly.blockRendering.PuzzleTab | null = null;
+
   override init(): void {
     super.init();
     this.PLUG_TAB = this.makePlugTab_();
+    this.OBJECT_TAB = this.makeObjectTab_();
   }
 
   protected override makeSquared() {
@@ -211,6 +232,27 @@ class FirstBlocksStyleConstantProvider extends Blockly.zelos.ConstantProvider {
     };
   }
 
+  private makeObjectTab_(): Blockly.blockRendering.PuzzleTab {
+    const width = this.TAB_WIDTH;
+    const height = this.TAB_HEIGHT;
+    const endHeight = height - 2 * (OBJECT_TAB_INSET - OBJECT_TAB_FLARE);
+    const makePath = (dir: number) =>
+        Blockly.utils.svgPaths.lineOnAxis('v', dir * OBJECT_TAB_INSET) +
+        Blockly.utils.svgPaths.line([
+          Blockly.utils.svgPaths.point(-width, -dir * OBJECT_TAB_FLARE)]) +
+        Blockly.utils.svgPaths.lineOnAxis('v', dir * endHeight) +
+        Blockly.utils.svgPaths.line([
+          Blockly.utils.svgPaths.point(width, -dir * OBJECT_TAB_FLARE)]) +
+        Blockly.utils.svgPaths.lineOnAxis('v', dir * OBJECT_TAB_INSET);
+    return {
+      type: OBJECT_SHAPE_TYPE,
+      width,
+      height,
+      pathDown: makePath(1),
+      pathUp: makePath(-1),
+    };
+  }
+
   override shapeFor(connection: Blockly.RenderedConnection) {
     if (connection.type === Blockly.ConnectionType.INPUT_VALUE ||
         connection.type === Blockly.ConnectionType.OUTPUT_VALUE) {
@@ -220,8 +262,7 @@ class FirstBlocksStyleConstantProvider extends Blockly.zelos.ConstantProvider {
       if (!checks && connection.targetConnection) {
         checks = connection.targetConnection.getCheck();
       }
-      // A connection that takes any value (no checks) has a puzzle tab, like
-      // one that takes an object.
+      // A connection that takes any value (no checks) has a puzzle tab.
       if (!checks || checks.length === 0) {
         return this.PUZZLE_TAB;
       }
@@ -237,7 +278,7 @@ class FirstBlocksStyleConstantProvider extends Blockly.zelos.ConstantProvider {
       if (checks.some(check => isPortType(check))) {
         return this.SQUARED!;
       }
-      return this.PUZZLE_TAB;
+      return this.OBJECT_TAB!;
     }
     return super.shapeFor(connection);
   }
@@ -587,15 +628,16 @@ class FirstBlocksStyleRenderInfo extends Blockly.zelos.RenderInfo {
   }
 
   protected override getNegativeSpacing_(elem: Blockly.blockRendering.Measurable): number {
-    // Zelos doesn't know how much space to leave around a puzzle or plug tab
-    // inside its output shapes, so don't pull an inline input with one into
+    // Zelos doesn't know how much space to leave around a puzzle, plug or
+    // object tab inside its output shapes, so don't pull an inline input with one into
     // them.
     if (elem && Blockly.blockRendering.Types.isInlineInput(elem)) {
       const connectedBlock = elem.connectedBlock;
       const innerShape = connectedBlock ?
           (connectedBlock.pathObject as Blockly.zelos.PathObject).outputShapeType :
           elem.shape.type;
-      if (innerShape === this.constants_.SHAPES.PUZZLE || innerShape === PLUG_SHAPE_TYPE) {
+      if (innerShape === this.constants_.SHAPES.PUZZLE || innerShape === PLUG_SHAPE_TYPE ||
+          innerShape === OBJECT_SHAPE_TYPE) {
         return 0;
       }
     }
