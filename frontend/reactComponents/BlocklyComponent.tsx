@@ -223,6 +223,9 @@ export default function BlocklyComponent(props: BlocklyComponentProps): React.JS
       case 'he':
         Blockly.setLocale(He as any);
         break;
+      case 'fr':
+        Blockly.setLocale(Fr as any);
+        break;  
       default:
         Blockly.setLocale(En as any);
         break;
