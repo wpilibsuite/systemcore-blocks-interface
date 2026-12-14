@@ -92,11 +92,11 @@
  * gives each kind of value its own shape (see shapeFor), so it is easy to see
  * what kind of value goes where: booleans are hexagonal, numbers are round,
  * text has a tab shaped like a plug, objects (such as components and lists)
- * have a tab that widens to its end, like a dovetail, and ports are square. A
- * connection that takes any value has the classic puzzle tab, like Thrasos,
- * until a block with a type is connected to it, when it takes that block's
- * shape instead. A reporter block with a tab output is drawn like a Thrasos
- * one, with square corners and a straight right side.
+ * have a tab with two prongs, and ports are square. A connection that takes
+ * any value has the classic puzzle tab, like Thrasos, until a block with a
+ * type is connected to it, when it takes that block's shape instead. A
+ * reporter block with a tab output is drawn like a Thrasos one, with square
+ * corners and a straight right side.
  *
  * Zelos outlines each block with a 1px line in the style's colourTertiary,
  * which at compact size (and with our styles, some of whose colourTertiary is
@@ -138,19 +138,17 @@ const FIELD_TEXT_COLOUR = '#333';
 /** How far the slanted ends of the plug tab go along the block's edge. */
 const PLUG_TAB_SLANT_HEIGHT = 4;
 
-/**
- * How far the base of the object tab (where it meets the block) is inset from
- * each end of the connection.
- */
-const OBJECT_TAB_INSET = 4;
+/** Height of each of the two prongs of the object tab. */
+const OBJECT_TAB_PRONG_HEIGHT = 4;
+
+/** Height of the notch between the two prongs of the object tab. */
+const OBJECT_TAB_NOTCH_HEIGHT = 3;
 
 /**
- * How much wider the object tab gets at each side from its base to its end,
- * making it a dovetail. 0 makes it a rectangle (use an OBJECT_TAB_INSET of 3
- * for the same size as the other tabs' ends). Must not be more than
- * OBJECT_TAB_INSET, so the end stays within the connection.
+ * How far the notch between the prongs goes into the object tab from its end.
+ * The rest of the tab's width is its solid base.
  */
-const OBJECT_TAB_FLARE = 3;
+const OBJECT_TAB_NOTCH_DEPTH = 5;
 
 /**
  * How much black is mixed into a block's colour for its outline. Zelos mixes
@@ -196,7 +194,7 @@ class FirstBlocksStyleConstantProvider extends Blockly.zelos.ConstantProvider {
   /** The shape of a text connection: a tab that narrows to its end, like a plug. */
   PLUG_TAB: Blockly.blockRendering.PuzzleTab | null = null;
 
-  /** The shape of an object connection: a tab that widens to its end, like a dovetail. */
+  /** The shape of an object connection: a tab with two prongs. */
   OBJECT_TAB: Blockly.blockRendering.PuzzleTab | null = null;
 
   override init(): void {
@@ -235,15 +233,18 @@ class FirstBlocksStyleConstantProvider extends Blockly.zelos.ConstantProvider {
   private makeObjectTab_(): Blockly.blockRendering.PuzzleTab {
     const width = this.TAB_WIDTH;
     const height = this.TAB_HEIGHT;
-    const endHeight = height - 2 * (OBJECT_TAB_INSET - OBJECT_TAB_FLARE);
+    // The prongs and the notch are centred in the connection.
+    const inset = (height - 2 * OBJECT_TAB_PRONG_HEIGHT - OBJECT_TAB_NOTCH_HEIGHT) / 2;
     const makePath = (dir: number) =>
-        Blockly.utils.svgPaths.lineOnAxis('v', dir * OBJECT_TAB_INSET) +
-        Blockly.utils.svgPaths.line([
-          Blockly.utils.svgPaths.point(-width, -dir * OBJECT_TAB_FLARE)]) +
-        Blockly.utils.svgPaths.lineOnAxis('v', dir * endHeight) +
-        Blockly.utils.svgPaths.line([
-          Blockly.utils.svgPaths.point(width, -dir * OBJECT_TAB_FLARE)]) +
-        Blockly.utils.svgPaths.lineOnAxis('v', dir * OBJECT_TAB_INSET);
+        Blockly.utils.svgPaths.lineOnAxis('v', dir * inset) +
+        Blockly.utils.svgPaths.lineOnAxis('h', -width) +
+        Blockly.utils.svgPaths.lineOnAxis('v', dir * OBJECT_TAB_PRONG_HEIGHT) +
+        Blockly.utils.svgPaths.lineOnAxis('h', OBJECT_TAB_NOTCH_DEPTH) +
+        Blockly.utils.svgPaths.lineOnAxis('v', dir * OBJECT_TAB_NOTCH_HEIGHT) +
+        Blockly.utils.svgPaths.lineOnAxis('h', -OBJECT_TAB_NOTCH_DEPTH) +
+        Blockly.utils.svgPaths.lineOnAxis('v', dir * OBJECT_TAB_PRONG_HEIGHT) +
+        Blockly.utils.svgPaths.lineOnAxis('h', width) +
+        Blockly.utils.svgPaths.lineOnAxis('v', dir * inset);
     return {
       type: OBJECT_SHAPE_TYPE,
       width,
