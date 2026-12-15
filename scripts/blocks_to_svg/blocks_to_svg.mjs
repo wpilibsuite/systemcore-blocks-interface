@@ -113,6 +113,9 @@ async function bundleRenderer(outDir) {
     define: {
       __APP_VERSION__: JSON.stringify(JSON.parse(fs.readFileSync(path.join(REPO_DIR, 'package.json'), 'utf-8')).version),
       __APP_NAME__: JSON.stringify('blocks_to_svg'),
+      // Library mode leaves process.env.NODE_ENV in the bundle, but there is no process in the
+      // browser, and code that is bundled (like antd, used by frontend/i18n/languages.ts) uses it.
+      'process.env.NODE_ENV': JSON.stringify('production'),
     },
     build: {
       lib: {
