@@ -33,8 +33,19 @@ import {
     BLOCK_NAME as MRC_MECHANISM_COMPONENT_HOLDER,
     MechanismComponentHolderBlock,
     mrcDescendantsMayHaveChanged } from './mrc_mechanism_component_holder';
-import { ClassData, FunctionData, isPortType, upgradePortTypeString } from './utils/python_json_types';
+import {
+    ClassData,
+    FunctionData,
+    isPortType,
+    LibraryInfo,
+    libraryInfoToString,
+    parseLibraryInfo,
+    upgradePortTypeString } from './utils/python_json_types';
 import { localizeInstalledLibraryText } from '../libraries/library_i18n';
+import {
+    addLibraryToExtraState,
+    getBlockLibrary,
+    getMissingLibrary } from './utils/library_blocks';
 import { renameMethodCallers } from './mrc_call_python_function'
 import { renameComponentOrMechanism as renameComponentNameInComponentReferenceBlocks } from './mrc_component_reference'
 
@@ -83,6 +94,12 @@ type ComponentExtraState = {
   tooltip?: string,
   params?: ConstructorArg[],
   /**
+   * The third party library that the component class comes from, as name@version (see
+   * libraryInfoToString). Specified only if the class comes from a library. It is saved so that
+   * the user can be told which library to install if the class isn't available.
+   */
+  library?: string,
+  /**
    * The module type. Note that this is only present when blocks are created for the toolbox. It is not
    * saved to the blocks file.
    */
@@ -96,6 +113,7 @@ interface ComponentMixin extends ComponentMixinType {
   mrcImportModule: string,
   mrcClassName: string,
   mrcTooltip: string,
+  mrcLibrary: LibraryInfo | null,
 
   /**
    * mrcHasNotInHolderWarning is set to true if we set the NOT_IN_HOLDER warning text on the block.
@@ -114,6 +132,7 @@ const COMPONENT = {
    */
   init: function (this: ComponentBlock): void {
     this.mrcHasNotInHolderWarning = false;
+    this.mrcLibrary = null;
     this.setStyle(MRC_STYLE_COMPONENTS);
     this.setTooltip(() => {
       return localizeInstalledLibraryText(this.mrcTooltip);
@@ -165,6 +184,11 @@ const COMPONENT = {
     if (this.mrcTooltip) {
       extraState.tooltip = this.mrcTooltip;
     }
+    // Keep the library up to date, so the saved version changes when the library is upgraded.
+    this.mrcLibrary = getBlockLibrary(this.mrcClassName, this.mrcLibrary);
+    if (this.mrcLibrary) {
+      extraState.library = libraryInfoToString(this.mrcLibrary);
+    }
     return extraState;
   },
   /**
@@ -175,6 +199,7 @@ const COMPONENT = {
     this.mrcImportModule = extraState.importModule ? extraState.importModule : '';
     this.mrcClassName = extraState.className ? extraState.className : '';
     this.mrcTooltip = extraState.tooltip ? extraState.tooltip : '';
+    this.mrcLibrary = extraState.library ? parseLibraryInfo(extraState.library) : null;
     this.mrcArgs = [];
 
     if (extraState.params) {
@@ -359,6 +384,17 @@ const COMPONENT = {
     }
   },
   /**
+   * mrcGetMissingLibrary is called by the editor to find the libraries that need to be installed.
+   * Returns the library that the component class comes from if it is known and the library isn't
+   * installed, otherwise null.
+   */
+  mrcGetMissingLibrary: function(this: ComponentBlock): LibraryInfo | null {
+    if (!this.mrcLibrary) {
+      return null;
+    }
+    return getMissingLibrary(this.mrcClassName, this.mrcLibrary);
+  },
+  /**
    * Checks whether the component class exists and if not, puts a warning on the block.
    */
   checkComponentClass: function(this: ComponentBlock): void {
@@ -368,10 +404,15 @@ const COMPONENT = {
       // Remove previous warning.
       this.setWarningText(null, WARNING_ID_COMPONENT_MISSING_COMPONENT_CLASS);
     } else {
-      // Otherwise, add a warning to the block.
-      this.setWarningText(
-          Blockly.Msg.WARNING_COMPONENT_MISSING_COMPONENT_CLASS,
-          WARNING_ID_COMPONENT_MISSING_COMPONENT_CLASS);
+      // Otherwise, add a warning to the block, naming the library to install if that is why the
+      // class is missing.
+      const missingLibrary = this.mrcGetMissingLibrary();
+      const warningText = missingLibrary
+          ? Blockly.Msg.WARNING_COMPONENT_MISSING_COMPONENT_CLASS_FROM_LIBRARY
+              .replace('{{libraryName}}', missingLibrary.name)
+              .replace('{{libraryVersion}}', missingLibrary.version)
+          : Blockly.Msg.WARNING_COMPONENT_MISSING_COMPONENT_CLASS;
+      this.setWarningText(warningText, WARNING_ID_COMPONENT_MISSING_COMPONENT_CLASS);
       const icon = this.getIcon(Blockly.icons.IconType.WARNING);
       if (icon) {
         icon.setBubbleVisible(true);
@@ -445,6 +486,16 @@ export const pythonFromBlock = function (
   return generator.addErrorHandlingCode(block, block.mrcGetFullLabel(), code);
 }
 
+/**
+ * Upgrades a block saved before 0.11.0: if its component class comes from an installed library,
+ * adds the library and its version. Returns true if the block was changed. If the library isn't
+ * installed, the block is left alone, since the library is unknown.
+ */
+export function upgradeBlockJsonTo_0_11_0(blockJson: any): boolean {
+  const extraState = blockJson.extraState;
+  return extraState ? addLibraryToExtraState(extraState, extraState.className) : false;
+}
+
 export function getAllPossibleComponents(
     moduleType: storageModule.ModuleType,
     showSimpleClassNames: boolean,
@@ -506,6 +557,9 @@ function createComponentBlock(
     params: [],
     moduleType: moduleType,
   };
+  if (classData.library) {
+    extraState.library = libraryInfoToString(classData.library);
+  }
   if (!constructorData.componentArgs) {
     throw new Error('ConstructorData does not have componentArgs.');
   }

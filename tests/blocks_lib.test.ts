@@ -267,8 +267,12 @@ describe('parseBlocksLib', () => {
 
 describe('normalizeComponentClass', () => {
   test('fills in the optional fields', () => {
-    const classData = blocksLib.normalizeComponentClass(COMPONENT as any, 'demo');
+    const library = { name: 'demo', version: '1.0.0' };
+    const classData = blocksLib.normalizeComponentClass(COMPONENT as any, library);
     expect(classData.isComponent).toBe(true);
+    expect(classData.library).toEqual(library);
+    expect(classData.constructors[0].library).toEqual(library);
+    expect(classData.instanceMethods[0].library).toEqual(library);
     expect(classData.staticMethods).toEqual([]);
     expect(classData.enums).toEqual([]);
     expect(classData.constructors[0].declaringClassName).toBe('demo_pkg.Sensor');
@@ -282,8 +286,11 @@ describe('normalizeComponentClass', () => {
 
 describe('normalizePythonData', () => {
   test('fills in the optional fields', () => {
+    const library = { name: 'demo', version: '1.0.0' };
     const pythonData = blocksLib.normalizePythonData(
-        { ...PYTHON_DATA, aliases: undefined, subclasses: undefined } as any);
+        { ...PYTHON_DATA, aliases: undefined, subclasses: undefined } as any, library);
+    expect(pythonData.classes[0].library).toEqual(library);
+    expect(pythonData.classes[0].instanceMethods[0].library).toEqual(library);
     expect(pythonData.modules[0].functions).toEqual([]);
     expect(pythonData.modules[0].moduleVariables).toEqual([]);
     expect(pythonData.classes[0].isComponent).toBe(false);

@@ -13,21 +13,36 @@ import * as componentBlock from '../mrc_component';
 import * as storageModuleContent from '../../storage/module_content';
 import * as storageProject from '../../storage/project';
 import { getClassData } from './python';
+import { LibraryInfo, parseLibraryInfo } from './python_json_types';
 
 /** A component class that doesn't exist, and the modules that use it. */
 export type MissingComponentClass = {
   className: string,
   /** The class names of the modules that use the component class, for example 'Robot'. */
   moduleNames: string[],
+  /**
+   * The third party library that the class came from, as saved in the blocks that use it.
+   * Specified only if it is known.
+   */
+  library?: LibraryInfo,
 };
 
 /**
- * Returns the names of the component classes used by the given blocks, which are in the Blockly
- * serialization format. Disabled blocks, and the blocks inside them, are left out, since they
- * don't produce any code.
+ * Returns the component classes used by the given blocks, which are in the Blockly serialization
+ * format, mapped to the library that the blocks say each class comes from, or null if they don't
+ * say. Disabled blocks, and the blocks inside them, are left out, since they don't produce any
+ * code.
  */
-export function collectComponentClassNamesFromBlocksJson(blocks: {[key: string]: any}): Set<string> {
-  const classNames = new Set<string>();
+export function collectComponentClassesFromBlocksJson(
+    blocks: {[key: string]: any}): Map<string, LibraryInfo | null> {
+  const classes = new Map<string, LibraryInfo | null>();
+  const add = (className: string, library: string | undefined): void => {
+    // Blocks saved before the library was kept don't have it, so use the library from any block
+    // that has it.
+    if (!classes.get(className)) {
+      classes.set(className, library ? parseLibraryInfo(library) : null);
+    }
+  };
   const walk = (blockJson: any): void => {
     if (!blockJson || typeof blockJson !== 'object') {
       return;
@@ -37,10 +52,10 @@ export function collectComponentClassNamesFromBlocksJson(blocks: {[key: string]:
     if (!isDisabled) {
       const extraState = blockJson.extraState || {};
       if (blockJson.type === componentBlock.BLOCK_NAME && extraState.className) {
-        classNames.add(extraState.className);
+        add(extraState.className, extraState.library);
       }
       if (blockJson.type === callPythonFunctionBlock.BLOCK_NAME && extraState.componentClassName) {
-        classNames.add(extraState.componentClassName);
+        add(extraState.componentClassName, extraState.library);
       }
       for (const inputName in blockJson.inputs || {}) {
         walk(blockJson.inputs[inputName]?.block);
@@ -50,7 +65,7 @@ export function collectComponentClassNamesFromBlocksJson(blocks: {[key: string]:
     walk(blockJson.next?.block);
   };
   storageModuleContent.getTopLevelBlocksJson(blocks).forEach(walk);
-  return classNames;
+  return classes;
 }
 
 /**
@@ -60,16 +75,22 @@ export function collectComponentClassNamesFromBlocksJson(blocks: {[key: string]:
 export function findMissingComponentClasses(
     moduleNameToBlocks: {[moduleName: string]: {[key: string]: any}}): MissingComponentClass[] {
   const classNameToModuleNames: {[className: string]: string[]} = {};
+  const classNameToLibrary: {[className: string]: LibraryInfo} = {};
   for (const moduleName in moduleNameToBlocks) {
-    for (const className of collectComponentClassNamesFromBlocksJson(moduleNameToBlocks[moduleName])) {
+    const classes = collectComponentClassesFromBlocksJson(moduleNameToBlocks[moduleName]);
+    for (const [className, library] of classes) {
       if (!getClassData(className)) {
         (classNameToModuleNames[className] ??= []).push(moduleName);
+        if (library && !classNameToLibrary[className]) {
+          classNameToLibrary[className] = library;
+        }
       }
     }
   }
   return Object.keys(classNameToModuleNames).sort().map(className => ({
     className,
     moduleNames: classNameToModuleNames[className],
+    ...(classNameToLibrary[className] ? {library: classNameToLibrary[className]} : {}),
   }));
 }
 
