@@ -20,6 +20,9 @@ interface ConfigGamepadsDialogProps {
 /** Number of gamepads to configure (0-5). */
 const GAMEPAD_COUNT = 6;
 
+/** Size of the controller icons, in pixels; the details are lost at the usual 14px. */
+const GAMEPAD_ICON_SIZE = 28;
+
 /**
  * Dialog component for configuring gamepad controller types.
  * Allows users to select controller type for gamepads 0-5.
@@ -83,14 +86,18 @@ export default function ConfigGamepadsDialog(props: ConfigGamepadsDialogProps) {
           value={controllerType}
           onChange={(value) => handleGamepadTypeChange(record.gamepadId, value as GamepadType)}
           style={{ width: '100%' }}
-          options={GamepadTypeUtils.getAllTypes().map(type => ({
-            value: type,
-            label: (
-              <span>
-                {GamepadTypeUtils.getGamepadIcon(type)} {type}
-              </span>
-            ),
-          }))}
+          options={GamepadTypeUtils.getAllTypes().map(type => {
+            const GamepadIcon = GamepadTypeUtils.getGamepadIcon(type);
+            return {
+              value: type,
+              label: (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                  <GamepadIcon style={{ fontSize: GAMEPAD_ICON_SIZE }} />
+                  {type}
+                </span>
+              ),
+            };
+          })}
         />
       ),
     },
