@@ -71,6 +71,13 @@
  * getCSS_ override above, like every other field - while the block itself
  * keeps its normal category colour, matching Thrasos.
  *
+ * Zelos's FIELD_DROPDOWN_NO_BORDER_RECT_SHADOW = true similarly leaves out
+ * the border rect of dropdowns on shadow blocks and of the variable field on
+ * variables_get blocks (see FieldDropdown and FieldVariable
+ * .shouldAddBorderRect_()), so their dark text would be drawn straight on the
+ * block's colour. Setting it to false gives them a border rect like every
+ * other field, as Thrasos does.
+ *
  * Zelos also draws every value input inline (RenderInfo.isInline is always
  * true, whatever block.getInputsInline() says), so, for example, a port
  * block plugged into a component looks like one of the component's own
@@ -174,6 +181,7 @@ class FirstBlocksStyleConstantProvider extends Blockly.zelos.ConstantProvider {
     this.CORNER_RADIUS = 8;
     this.FIELD_BORDER_RECT_RADIUS = 4;
     this.FULL_BLOCK_FIELDS = false;
+    this.FIELD_DROPDOWN_NO_BORDER_RECT_SHADOW = false;
   }
 
   /** The shape of a text connection: a tab that narrows to its end, like a plug. */
