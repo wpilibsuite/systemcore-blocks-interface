@@ -18,7 +18,10 @@ import {
     ArgData,
     ClassData,
     FunctionData,
-    ModuleData } from './utils/python_json_types';
+    LibraryInfo,
+    libraryInfoToString,
+    ModuleData,
+    parseLibraryInfo } from './utils/python_json_types';
 import * as outputContainer from './mrc_output_container';
 import * as value from './utils/value';
 import * as variable from './utils/variable';
@@ -39,6 +42,11 @@ import * as storageModule from '../storage/module';
 import * as storageModuleContent from '../storage/module_content';
 import { makeOneContents } from '../toolbox/python_data_toolbox';
 import { disableBlockBecauseEventsWereRemoved } from './utils/obsolete';
+import {
+    addLibraryToExtraState,
+    getBlockLibrary,
+    getMissingLibrary,
+    getMissingLibraryWarning } from './utils/library_blocks';
 
 
 // A block to call a python function.
@@ -93,6 +101,7 @@ interface CallPythonFunctionMixin extends CallPythonFunctionMixinType {
   mrcEventId: string,
   mrcMechanismId: string,
   mrcComponentClassName: string,
+  mrcLibrary: LibraryInfo | null,
   mrcMechanismClassName: string,
   mrcModuleOrClassName: string,
   mrcMapComponentNameToId: {[componentName: string]: string},
@@ -162,6 +171,14 @@ type CallPythonFunctionExtraState = {
    */
   componentClassName?: string,
   /**
+   * The third party library that the called function comes from, as name@version (see
+   * libraryInfoToString). Specified only if the function comes from a library: for
+   * INSTANCE_COMPONENT, the library of the component class, and for MODULE, STATIC, CONSTRUCTOR,
+   * INSTANCE, and INSTANCE_VARIABLE, the library that provides the module or class. It is saved
+   * so that the user can be told which library to install if it isn't installed.
+   */
+  library?: string,
+  /**
    * The mechanism class name. Specified only if the function kind is INSTANCE_MECHANISM.
    */
   mechanismClassName?: string,
@@ -188,6 +205,7 @@ const CALL_PYTHON_FUNCTION = {
    * Block initialization.
    */
   init: function(this: CallPythonFunctionBlock): void {
+    this.mrcLibrary = null;
     this.setStyle(MRC_STYLE_FUNCTIONS);
     this.setTooltip(() => {
       this.updateComponentIdAndName();
@@ -343,6 +361,16 @@ const CALL_PYTHON_FUNCTION = {
     if (this.mrcComponentClassName) {
       extraState.componentClassName = this.mrcComponentClassName;
     }
+    // Blocks in a library's toolbox are defined without the library, and a block dragged from the
+    // flyout is copied by saving it, so this is where those blocks get their library. This also
+    // updates the saved version when the library is upgraded.
+    const pythonName = this.getPythonName();
+    if (pythonName) {
+      this.mrcLibrary = getBlockLibrary(pythonName, this.mrcLibrary);
+    }
+    if (this.mrcLibrary) {
+      extraState.library = libraryInfoToString(this.mrcLibrary);
+    }
     if (this.mrcMechanismClassName) {
       extraState.mechanismClassName = this.mrcMechanismClassName;
     }
@@ -385,6 +413,7 @@ const CALL_PYTHON_FUNCTION = {
     this.mrcEventId = extraState.eventId ? extraState.eventId : '';
     this.mrcMechanismId = extraState.mechanismId ? extraState.mechanismId : '';
     this.mrcComponentClassName = extraState.componentClassName ? extraState.componentClassName : '';
+    this.mrcLibrary = extraState.library ? parseLibraryInfo(extraState.library) : null;
     this.mrcMechanismClassName = extraState.mechanismClassName ? extraState.mechanismClassName : '';
     this.mrcModuleOrClassName = extraState.moduleOrClassName ? extraState.moduleOrClassName : '';
     this.mrcHideOutput = extraState.hideOutput === true;
@@ -826,6 +855,12 @@ const CALL_PYTHON_FUNCTION = {
         this.checkMechanismInstanceMethod(editor, warnings);
         break;
     }
+    const missingLibrary = this.mrcGetMissingLibrary();
+    if (missingLibrary) {
+      // The module or class can't be found because its library isn't installed, so say that
+      // instead.
+      warnings.splice(0, warnings.length, getMissingLibraryWarning(missingLibrary));
+    }
 
     if (warnings.length) {
       // Add a warnings to the block.
@@ -842,6 +877,31 @@ const CALL_PYTHON_FUNCTION = {
       // Clear the existing warning on the block.
       this.setWarningText(null, WARNING_ID_FUNCTION_CHANGED);
     }
+  },
+  /**
+   * Returns the python module or class name that this block calls python code from, whether or not
+   * it comes from a library, or '' if this block doesn't call python code from a module or class.
+   * The library that the block comes from, if any, is the one that provides the name's top level
+   * python package.
+   */
+  getPythonName: function(this: CallPythonFunctionBlock): string {
+    return getPythonNameFromExtraState({
+      functionKind: this.mrcFunctionKind,
+      moduleOrClassName: this.mrcModuleOrClassName,
+      defaultModuleName: this.mrcDefaultModuleName,
+      componentClassName: this.mrcComponentClassName,
+    });
+  },
+  /**
+   * mrcGetMissingLibrary is called by the editor to find the libraries that need to be installed.
+   * Returns the library that this block comes from if it is known and the library isn't
+   * installed, otherwise null.
+   */
+  mrcGetMissingLibrary: function(this: CallPythonFunctionBlock): LibraryInfo | null {
+    if (!this.mrcLibrary) {
+      return null;
+    }
+    return getMissingLibrary(this.getPythonName(), this.mrcLibrary);
   },
   checkModuleFunction: function(this: CallPythonFunctionBlock, warnings: string[]): void {
     // If this block is calling a module function, check whether the module and function still
@@ -1132,6 +1192,8 @@ const CALL_PYTHON_FUNCTION = {
         warnings.push(Blockly.Msg.WARNING_CALL_COMPONENT_INSTANCE_METHOD_MISSING_METHOD);
       }
     } else {
+      // If the class's library isn't installed, checkFunction replaces this with a warning that
+      // names the library.
       warnings.push(Blockly.Msg.WARNING_CALL_COMPONENT_INSTANCE_METHOD_MISSING_COMPONENT_CLASS);
     }
   },
@@ -1995,6 +2057,7 @@ function createInstanceComponentBlock(
         componentClassName: component.className,
         componentName: component.name,
         componentId: component.componentId,
+        ...(functionData.library ? {library: libraryInfoToString(functionData.library)} : {}),
       },
       fields,
       functionData,
@@ -2016,6 +2079,7 @@ function createInstanceMechanismComponentBlock(
         componentClassName: component.className,
         componentName: component.name,
         componentId: component.componentId,
+        ...(functionData.library ? {library: libraryInfoToString(functionData.library)} : {}),
         mechanismId: mechanismInRobot.mechanismId,
       },
       fields,
@@ -2315,4 +2379,42 @@ export function upgradeBlockJsonTo_0_6_0(blockJson: any): boolean {
     }
   }
   return false;
+}
+
+/**
+ * Returns the python module or class name that a block with the given extra state calls python
+ * code from, or '' if it doesn't call python code from a module or class. For a component method,
+ * that is the component class.
+ */
+function getPythonNameFromExtraState(extraState: {
+    functionKind: string,
+    moduleOrClassName?: string,
+    defaultModuleName?: string,
+    componentClassName?: string}): string {
+  switch (extraState.functionKind) {
+    case FunctionKind.MODULE:
+    case FunctionKind.STATIC:
+    case FunctionKind.CONSTRUCTOR:
+    case FunctionKind.INSTANCE:
+    case FunctionKind.INSTANCE_VARIABLE:
+      return extraState.moduleOrClassName || extraState.defaultModuleName || '';
+    case FunctionKind.INSTANCE_COMPONENT:
+      return extraState.componentClassName || '';
+    default:
+      return '';
+  }
+}
+
+/**
+ * Upgrades a block saved before 0.11.0: if it calls python code from an installed library,
+ * including a method on a component whose class comes from one, adds the library and its version.
+ * Returns true if the block was changed. If the library isn't installed, the block is left alone,
+ * since the library is unknown.
+ */
+export function upgradeBlockJsonTo_0_11_0(blockJson: any): boolean {
+  const extraState = blockJson.extraState;
+  if (!extraState) {
+    return false;
+  }
+  return addLibraryToExtraState(extraState, getPythonNameFromExtraState(extraState));
 }

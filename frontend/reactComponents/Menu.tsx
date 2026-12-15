@@ -44,6 +44,11 @@ export interface MenuProps {
   openSettings: () => void;
   openLibraries: () => void;
   libraries: blocksLib.Library[];
+  /**
+   * Whether the installed libraries have been loaded. Projects are upgraded when they are fetched,
+   * and some upgrades use the libraries, so the most recent project isn't fetched before then.
+   */
+  librariesLoaded: boolean;
   theme: string;
   renderer: string;
   saveCurrentTab: () => Promise<void>;
@@ -156,7 +161,7 @@ export function Component(props: MenuProps): React.JSX.Element {
     // Wait until the project names have been loaded. Before then, every project would look like
     // it no longer exists, and its settings and the most recent projectId would be removed. If
     // there are no projects, initializeProjectNames creates one, so the names won't stay empty.
-    if (props.storage && projectNames.length) {
+    if (props.storage && projectNames.length && props.librariesLoaded) {
       const projectIdToName = await storageProject.fetchProjectIds(props.storage, projectNames);
       await userSettings.removeStaleProjectSettings(props.storage, [...projectIdToName.keys()]);
       const mostRecentProjectId = await userSettings.fetchMostRecentProjectId(props.storage);
@@ -254,10 +259,10 @@ export function Component(props: MenuProps): React.JSX.Element {
     initializeProjectNames();
   }, [props.storage]);
 
-  // Fetch most recent project when projectNames change
+  // Fetch most recent project when projectNames change, or once the libraries have been loaded.
   React.useEffect(() => {
     fetchMostRecentProject();
-  }, [projectNames]);
+  }, [projectNames, props.librariesLoaded]);
 
   // Update menu items and save project when project or language changes
   React.useEffect(() => {

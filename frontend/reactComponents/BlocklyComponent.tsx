@@ -9,6 +9,7 @@ import * as En from 'blockly/msg/en';
 import * as Es from 'blockly/msg/es';
 import * as He from 'blockly/msg/he';
 import * as Fr from 'blockly/msg/fr';
+import * as Tr from 'blockly/msg/tr';
 
 import { customTokens } from '../blocks/tokens';
 
@@ -159,6 +160,9 @@ export default function BlocklyComponent(props: BlocklyComponentProps): React.JS
       case 'he':
         Blockly.setLocale(He as any);
         break;
+      case 'tr':
+        Blockly.setLocale(Tr as any);
+        break;
       case 'fr':
         Blockly.setLocale(Fr as any);
         break;
@@ -226,6 +230,9 @@ export default function BlocklyComponent(props: BlocklyComponentProps): React.JS
       case 'fr':
         Blockly.setLocale(Fr as any);
         break;  
+      case 'tr':
+        Blockly.setLocale(Tr as any);
+        break;
       default:
         Blockly.setLocale(En as any);
         break;
