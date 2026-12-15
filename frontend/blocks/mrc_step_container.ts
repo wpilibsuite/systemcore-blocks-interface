@@ -18,17 +18,28 @@ export const setup = function () {
 // The step container block.
 
 const INPUT_STACK = 'STACK';
+const FIELD_WHEN_STOPPED = 'WHEN_STOPPED';
 
 export type StepContainerBlock = StepContainerMixin & Blockly.BlockSvg;
-interface StepContainerMixin extends StepContainerMixinType { }
+interface StepContainerMixin extends StepContainerMixinType {
+  /** The connection of the steps block's "when stopped" blocks, saved by saveConnections. */
+  whenStoppedTargetConnection?: Blockly.Connection | null;
+}
 type StepContainerMixinType = typeof STEP_CONTAINER;
 
 const STEP_CONTAINER = {
   init: function (this: StepContainerBlock) {
     this.appendDummyInput().appendField(Blockly.Msg.STEPS);
     this.appendStatementInput(INPUT_STACK);
+    // Whether the steps block has a "when stopped" section, shown after the steps as it is there.
+    this.appendDummyInput()
+      .appendField(new Blockly.FieldCheckbox(false), FIELD_WHEN_STOPPED)
+      .appendField(Blockly.Msg.WHEN_STOPPED);
     this.setStyle(MRC_STYLE_CLASS_BLOCKS);
     this.contextMenu = false;
+  },
+  getHasWhenStopped: function (this: StepContainerBlock): boolean {
+    return this.getFieldValue(FIELD_WHEN_STOPPED) === 'TRUE';
   },
   getStepItemBlocks: function (this: StepContainerBlock): StepItemBlock[] {
     const stepItemBlocks: StepItemBlock[] = [];
@@ -118,8 +129,8 @@ function updateMutatorFlyout(workspace: Blockly.WorkspaceSvg) {
     usedNames.push(block.getFieldValue(FIELD_NAME));
   });
 
-  // Find the first unused number starting from 0
-  let counter = 0;
+  // Find the first unused number starting from 1
+  let counter = 1;
   let uniqueName = counter.toString();
   while (usedNames.includes(uniqueName)) {
     counter++;
@@ -181,9 +192,11 @@ export function getMutatorIcon(block: Blockly.BlockSvg): Blockly.icons.MutatorIc
   return new Blockly.icons.MutatorIcon([STEP_ITEM_BLOCK_NAME], block);
 }
 
-export function createMutatorBlocks(workspace: Blockly.Workspace, stepNames: string[]): StepContainerBlock {
+export function createMutatorBlocks(
+    workspace: Blockly.Workspace, stepNames: string[], hasWhenStopped: boolean): StepContainerBlock {
   // First create the container block.
   const containerBlock = workspace.newBlock(STEP_CONTAINER_BLOCK_NAME) as StepContainerBlock;
+  containerBlock.setFieldValue(hasWhenStopped ? 'TRUE' : 'FALSE', FIELD_WHEN_STOPPED);
   containerBlock.initSvg();
 
   // Then add one step item block for each step.

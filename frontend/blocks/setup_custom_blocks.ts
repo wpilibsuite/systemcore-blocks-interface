@@ -25,6 +25,8 @@ import * as Steps from './mrc_steps';
 import * as When from './mrc_when';
 import * as StepContainer from './mrc_step_container';
 import * as JumpToStep from './mrc_jump_to_step';
+import * as StartSteps from './mrc_start_steps';
+import * as StopSteps from './mrc_stop_steps';
 import * as GamepadBoolean from './mrc_gamepad_boolean';
 import * as GamepadAnalog from './mrc_gamepad_analog';
 import * as GamepadRumble from './mrc_gamepad_rumble';
@@ -58,6 +60,8 @@ const customBlocks = [
   When,
   StepContainer,
   JumpToStep,
+  StartSteps,
+  StopSteps,
   GamepadBoolean,
   GamepadAnalog,
   GamepadRumble,

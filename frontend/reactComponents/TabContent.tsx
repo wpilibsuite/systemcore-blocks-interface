@@ -20,7 +20,6 @@ import { LibraryToolbox } from '../toolbox/library_toolbox';
 import { Library } from '../libraries/blocks_lib';
 import { LibraryInfo } from '../blocks/utils/python_json_types';
 import * as classMethodDef from '../blocks/mrc_class_method_def'
-import * as steps from '../blocks/mrc_steps';
 import * as mrcComponent from '../blocks/mrc_component'
 import * as moveComponentRequest from '../blocks/utils/move_component_request'
 import * as variablesCategory from '../toolbox/variables_category';
@@ -173,7 +172,6 @@ export const TabContent = React.forwardRef<TabContentRef, TabContentProps>(({
   const setupWorkspace = React.useCallback(async (_modulePath: string, newWorkspace: Blockly.WorkspaceSvg) => {
     newWorkspace.addChangeListener(handleBlocksChanged);
     classMethodDef.registerToolboxButton(newWorkspace);
-    steps.registerToolboxButton(newWorkspace);
     newWorkspace.registerButtonCallback(
         variablesCategory.DELETE_UNUSED_VARIABLES_CALLBACK_KEY, () => {
           setUnusedVariables(variablesCategory.getUnusedVariables(newWorkspace).map(variable => ({
