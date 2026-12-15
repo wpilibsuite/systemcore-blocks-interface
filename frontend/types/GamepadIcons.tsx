@@ -145,20 +145,6 @@ const NONE: Shape = [
   'M13 47L47 13L51 17L17 51Z',
 ];
 
-/** The shapes, by name. Exported so that they can be previewed. */
-export const GAMEPAD_ICON_SHAPES = {
-  NONE,
-  GENERIC_GAMEPAD,
-  LOGITECH_F310,
-  XBOX,
-  DUALSHOCK_4,
-  DUALSENSE,
-  STEAM,
-  SWITCH_PRO,
-  SWITCH_2_PRO,
-  GENERIC_HID,
-};
-
 /** An icon component; its size is the font size and its color is the text color. */
 export type GamepadIcon = React.ComponentType<React.ComponentProps<typeof Icon>>;
 
