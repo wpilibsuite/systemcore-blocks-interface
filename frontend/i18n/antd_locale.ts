@@ -9,11 +9,13 @@ import dayjs from 'dayjs';
 import 'dayjs/locale/es';
 import 'dayjs/locale/fr';
 import 'dayjs/locale/he';
+import 'dayjs/locale/tr';
 import type { ConfigProviderProps } from 'antd';
 import enUS from 'antd/locale/en_US';
 import esES from 'antd/locale/es_ES';
 import frFR from 'antd/locale/fr_FR';
 import heIL from 'antd/locale/he_IL';
+import trTR from 'antd/locale/tr_TR';
 
 type Locale = NonNullable<ConfigProviderProps['locale']>;
 
@@ -23,6 +25,7 @@ const ANTD_LOCALES: {[language: string]: Locale} = {
   es: esES,
   fr: frFR,
   he: heIL,
+  tr: trTR,
 };
 
 /** The dayjs locale for each language. dayjs includes English. */
@@ -31,6 +34,7 @@ const DAYJS_LOCALES: {[language: string]: string} = {
   es: 'es',
   fr: 'fr',
   he: 'he',
+  tr: 'tr',
 };
 
 /** Returns the Ant Design locale for a language, or English if there isn't one. */

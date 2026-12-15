@@ -9,6 +9,10 @@ import * as React from 'react';
 import { Storage } from '../storage/common_storage';
 import * as userSettings from '../storage/user_settings';
 import { FIRST_BLOCKS_STYLE_RENDERER_NAME } from '../themes/first_blocks_style';
+import {
+  DEFAULT_SEARCH_TOOLTIPS,
+  setSearchTooltips,
+  setSearchTooltipsListener } from '../toolbox/searchable_flyout';
 
 /** Default values for user settings. */
 export const DEFAULT_LANGUAGE = 'en';
@@ -97,6 +101,9 @@ export const UserSettingsProvider: React.FC<UserSettingsProviderProps> = ({
               savedSettings.showSimpleClassNames ?? DEFAULT_SHOW_SIMPLE_CLASS_NAMES,
           renderer: savedSettings.renderer ?? DEFAULT_RENDERER,
         });
+        // The toolbox search's Tooltips checkbox is shown by the Blockly flyouts, not React, so
+        // it's set and saved directly.
+        setSearchTooltips(savedSettings.searchToolboxTooltips ?? DEFAULT_SEARCH_TOOLTIPS);
       } catch (err) {
         setError(`Failed to load user settings: ${err}`);
         console.error('Error loading user settings:', err);
@@ -112,6 +119,19 @@ export const UserSettingsProvider: React.FC<UserSettingsProviderProps> = ({
       setIsLoading(false);
     }
   }, [storage, currentProjectName]);
+
+  /** Save the toolbox search's Tooltips checkbox when the user changes it. */
+  React.useEffect(() => {
+    if (!storage) {
+      return;
+    }
+    setSearchTooltipsListener((searchTooltips: boolean) => {
+      userSettings.updateUserSettings(storage, saved => {
+        saved.searchToolboxTooltips = searchTooltips;
+      }).catch(err => console.error('Error saving toolbox search setting:', err));
+    });
+    return () => setSearchTooltipsListener(null);
+  }, [storage]);
 
   /** Update language setting. */
   const updateLanguage = async (language: string): Promise<void> => {

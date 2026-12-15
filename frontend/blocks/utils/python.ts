@@ -31,11 +31,13 @@ export const MODULE_NAME_WPILIB_BLOCKS = 'wpilib_blocks';
 export const OPMODE_START_METHOD_NAME = 'opmode_start';
 export const OPMODE_PERIODIC_METHOD_NAME = 'opmode_periodic';
 export const OPMODE_END_METHOD_NAME = 'opmode_end';
-
+export const OPMODE_DISABLED_PERIODIC_METHOD_NAME = 'disabled_periodic';
 export const CLASS_NAME_ROBOT_BASE = 'wpilib.OpModeRobot';
+export const ROBOT_DRIVER_STATION_CONNECTED_METHOD_NAME = 'driver_station_connected';
+export const ROBOT_NONE_PERIODIC_METHOD_NAME = 'none_periodic';
 export const ROBOT_METHOD_NAMES_OVERRIDEABLE: string[] = [
-  'driver_station_connected',
-  'none_periodic',
+  ROBOT_DRIVER_STATION_CONNECTED_METHOD_NAME,
+  ROBOT_NONE_PERIODIC_METHOD_NAME,
 ];
 // opmode_start, opmode_periodic, and opmode_end do not actually existing in wpilib.OpModeRobot,
 // so we provide FunctionData for them here:
@@ -87,7 +89,7 @@ export const START_METHOD_NAME = 'start';
 export const PERIODIC_METHOD_NAME = 'periodic';
 export const END_METHOD_NAME = 'end';
 export const OPMODE_METHOD_NAMES_OVERRIDEABLE: string[] = [
-  'disabled_periodic',
+  OPMODE_DISABLED_PERIODIC_METHOD_NAME,
   END_METHOD_NAME,
   PERIODIC_METHOD_NAME,
   START_METHOD_NAME,

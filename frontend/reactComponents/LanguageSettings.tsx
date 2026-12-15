@@ -18,6 +18,7 @@ const LANGUAGE_OPTIONS: LanguageOption[] = [
     { code: 'es', nameKey: 'SPANISH' },
     { code: 'fr', nameKey: 'FRENCH' },
     { code: 'he', nameKey: 'HEBREW' },
+    { code: 'tr', nameKey: 'TURKISH' },
 ];
 
 export interface LanguageSettingsProps {

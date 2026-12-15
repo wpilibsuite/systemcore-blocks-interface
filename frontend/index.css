@@ -128,3 +128,45 @@ code {
 .mrcDiffCurrent > .mrcDiffGroupOutline > .mrcDiffGroupOutlineStrokes > path {
   stroke-width: 10px;
 }
+
+/* The toggle button, before the search bar at the top of a toolbox flyout, for whether the search
+ * includes the blocks' tooltips. It has an outline and a light background so it looks like a
+ * button even when it isn't pressed. --mrc-flyout-search-foreground is set by
+ * searchable_flyout.ts for the current theme. */
+.mrcFlyoutSearchTooltips {
+  --mrc-flyout-search-pressed: #1677ff;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin-right: 6px;
+  padding: 0;
+  border: 1px solid var(--mrc-flyout-search-foreground, #000);
+  border-radius: 4px;
+  color: var(--mrc-flyout-search-foreground, #000);
+  background-color: color-mix(in srgb, var(--mrc-flyout-search-foreground, #000) 12%, transparent);
+  cursor: pointer;
+  transition: background-color 0.1s, border-color 0.1s;
+}
+
+.mrcFlyoutSearchTooltips:hover {
+  background-color: color-mix(in srgb, var(--mrc-flyout-search-foreground, #000) 28%, transparent);
+}
+
+.mrcFlyoutSearchTooltips[aria-pressed='true'] {
+  border-color: var(--mrc-flyout-search-pressed);
+  color: #fff;
+  background-color: var(--mrc-flyout-search-pressed);
+}
+
+.mrcFlyoutSearchTooltips[aria-pressed='true']:hover {
+  border-color: #4096ff;
+  background-color: #4096ff;
+}
+
+.mrcFlyoutSearchTooltips:focus-visible {
+  outline: 2px solid var(--mrc-flyout-search-pressed);
+  outline-offset: 1px;
+}

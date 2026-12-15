@@ -8,12 +8,14 @@ import * as Blockly from 'blockly/core';
 import * as En from 'blockly/msg/en';
 import * as Es from 'blockly/msg/es';
 import * as He from 'blockly/msg/he';
+import * as Tr from 'blockly/msg/tr';
 import { customTokens } from '../blocks/tokens';
 
 import { themes } from '../themes/mrc_themes';
 import '../themes/first_blocks_style'; // Registers the first_blocks_style renderer.
 import {pluginInfo as HardwareConnectionsPluginInfo} from '../blocks/utils/connection_checker';
 import {pluginInfo as TabDropDraggerPluginInfo} from '../blocks/utils/tab_drop_dragger';
+import {pluginInfo as SearchableFlyoutPluginInfo} from '../toolbox/searchable_flyout';
 import { BLOCKLY_MEDIA_PATH, getGridColour, getGridConfig, getZoomConfig } from './BlocklyWorkspaceConfig';
 import { DEFAULT_ZOOM } from './UserSettingsProvider';
 
@@ -122,6 +124,7 @@ export default function BlocklyComponent(props: BlocklyComponentProps): React.JS
     plugins: {
       ...HardwareConnectionsPluginInfo,
       ...TabDropDraggerPluginInfo,
+      ...SearchableFlyoutPluginInfo,
     },
   });
 
@@ -154,6 +157,9 @@ export default function BlocklyComponent(props: BlocklyComponentProps): React.JS
         break;
       case 'he':
         Blockly.setLocale(He as any);
+        break;
+      case 'tr':
+        Blockly.setLocale(Tr as any);
         break;
       default:
         Blockly.setLocale(En as any);
@@ -215,6 +221,9 @@ export default function BlocklyComponent(props: BlocklyComponentProps): React.JS
         break;
       case 'he':
         Blockly.setLocale(He as any);
+        break;
+      case 'tr':
+        Blockly.setLocale(Tr as any);
         break;
       default:
         Blockly.setLocale(En as any);

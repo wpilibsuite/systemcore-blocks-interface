@@ -149,8 +149,10 @@ export function valueForComponentArgInput(argType: string, argDefaultValue: stri
         }
       }
     }
+    // The enum value is a shadow block so that it can't be deleted, but a different value can
+    // still be chosen.
     return {
-      block: createEnumBlock(enumValue, enumData, showSimpleClassNames),
+      shadow: createEnumBlock(enumValue, enumData, showSimpleClassNames),
     };
   }
 
