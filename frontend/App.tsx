@@ -39,7 +39,7 @@ import { getLibraryToolbox } from './toolbox/library_toolbox';
 
 import { initialize as initializePythonBlocks } from './blocks/utils/python';
 import { antdThemeFromString } from './reactComponents/ThemeSettings';
-import { getAntdLocale, setDayjsLocale } from './i18n/antd_locale';
+import { getAntdLocale, setDayjsLocale } from './i18n/languages';
 import { useTranslation } from 'react-i18next';
 import {
   UserSettingsProvider,
