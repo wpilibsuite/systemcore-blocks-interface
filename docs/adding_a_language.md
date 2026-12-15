@@ -37,12 +37,13 @@ file, including the new one, needs a name for it. Add it next to the other langu
 
 Each language in `LANGUAGE_OPTIONS` has the Ant Design, dayjs, and Blockly locales for it, so the
 text that those libraries show (such as the date picker's months and Blockly's context menus) is in
-the user's language. Import the three locales at the top of the file, with the others:
+the user's language. Import the three locales at the top of the file, in a group of their own
+like the other languages':
 
 ```ts
+import antdIs from 'antd/locale/is_IS';
 import dayjsIs from 'dayjs/locale/is';
-import isIS from 'antd/locale/is_IS';
-import * as BlocklyIs from 'blockly/msg/is';
+import * as blocklyIs from 'blockly/msg/is';
 ```
 
 Then add an entry to `LANGUAGE_OPTIONS`. The languages are shown in the settings dialog in the
@@ -52,9 +53,9 @@ order they are in the list.
   {
     code: 'is',
     nameKey: 'ICELANDIC',
-    antdLocale: isIS,
+    antdLocale: antdIs,
     dayjsLocale: dayjsIs,
-    blocklyMessages: BlocklyIs as unknown as BlocklyMessages,
+    blocklyMessages: blocklyIs as unknown as BlocklyMessages,
   },
 ```
 

@@ -7,25 +7,30 @@
  * and its name (nameKey) in every locale file; tests/languages.test.ts checks all of this.
  * @author alan@porpoiseful.com (Alan Smith)
  */
-import dayjs from 'dayjs';
-import dayjsEn from 'dayjs/locale/en';
-import dayjsEs from 'dayjs/locale/es';
-import dayjsFr from 'dayjs/locale/fr';
-import dayjsHe from 'dayjs/locale/he';
-import dayjsTr from 'dayjs/locale/tr';
 import type { ConfigProviderProps } from 'antd';
-import enUS from 'antd/locale/en_US';
-import esES from 'antd/locale/es_ES';
-import frFR from 'antd/locale/fr_FR';
-import heIL from 'antd/locale/he_IL';
-import trTR from 'antd/locale/tr_TR';
 import * as Blockly from 'blockly/core';
-import * as BlocklyEn from 'blockly/msg/en';
-import * as BlocklyEs from 'blockly/msg/es';
-import * as BlocklyFr from 'blockly/msg/fr';
-import * as BlocklyHe from 'blockly/msg/he';
-import * as BlocklyTr from 'blockly/msg/tr';
+import dayjs from 'dayjs';
 import { customTokens } from '../blocks/tokens';
+
+import antdEn from 'antd/locale/en_US';
+import dayjsEn from 'dayjs/locale/en';
+import * as blocklyEn from 'blockly/msg/en';
+
+import antdEs from 'antd/locale/es_ES';
+import dayjsEs from 'dayjs/locale/es';
+import * as blocklyEs from 'blockly/msg/es';
+
+import antdFr from 'antd/locale/fr_FR';
+import dayjsFr from 'dayjs/locale/fr';
+import * as blocklyFr from 'blockly/msg/fr';
+
+import antdHe from 'antd/locale/he_IL';
+import dayjsHe from 'dayjs/locale/he';
+import * as blocklyHe from 'blockly/msg/he';
+
+import antdTr from 'antd/locale/tr_TR';
+import dayjsTr from 'dayjs/locale/tr';
+import * as blocklyTr from 'blockly/msg/tr';
 
 type AntdLocale = NonNullable<ConfigProviderProps['locale']>;
 type BlocklyMessages = {[key: string]: string};
@@ -51,37 +56,37 @@ export const LANGUAGE_OPTIONS: LanguageOption[] = [
   {
     code: 'en',
     nameKey: 'ENGLISH',
-    antdLocale: enUS,
+    antdLocale: antdEn,
     dayjsLocale: dayjsEn,
-    blocklyMessages: BlocklyEn as unknown as BlocklyMessages,
+    blocklyMessages: blocklyEn as unknown as BlocklyMessages,
   },
   {
     code: 'es',
     nameKey: 'SPANISH',
-    antdLocale: esES,
+    antdLocale: antdEs,
     dayjsLocale: dayjsEs,
-    blocklyMessages: BlocklyEs as unknown as BlocklyMessages,
+    blocklyMessages: blocklyEs as unknown as BlocklyMessages,
   },
   {
     code: 'fr',
     nameKey: 'FRENCH',
-    antdLocale: frFR,
+    antdLocale: antdFr,
     dayjsLocale: dayjsFr,
-    blocklyMessages: BlocklyFr as unknown as BlocklyMessages,
+    blocklyMessages: blocklyFr as unknown as BlocklyMessages,
   },
   {
     code: 'he',
     nameKey: 'HEBREW',
-    antdLocale: heIL,
+    antdLocale: antdHe,
     dayjsLocale: dayjsHe,
-    blocklyMessages: BlocklyHe as unknown as BlocklyMessages,
+    blocklyMessages: blocklyHe as unknown as BlocklyMessages,
   },
   {
     code: 'tr',
     nameKey: 'TURKISH',
-    antdLocale: trTR,
+    antdLocale: antdTr,
     dayjsLocale: dayjsTr,
-    blocklyMessages: BlocklyTr as unknown as BlocklyMessages,
+    blocklyMessages: blocklyTr as unknown as BlocklyMessages,
   },
 ];
 
