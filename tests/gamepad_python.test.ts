@@ -79,6 +79,13 @@ describe('gamepad python', () => {
     [Gamepad.PORT_FIELD_NAME]: port,
   }), ledsGenerator);
 
+  // A statement block that can't use the gamepad generates a line that doesn't refer to it, with
+  // a comment that says why.
+  const expectDoesNothing = (code: string) => {
+    expect(code).not.toMatch(/gamepad_\d/);
+    expect(code).toMatch(/# .*does nothing/);
+  };
+
   test('blocks on a port with a controller call it', () => {
     expect(boolean('0', '0')).toBe('self.robot.gamepad_0.get_a_button_pressed()');
     expect(analog('0', '4')).toBe('self.robot.gamepad_0.get_left_trigger()');
@@ -91,15 +98,15 @@ describe('gamepad python', () => {
     for (const port of NO_CONTROLLER_PORTS) {
       expect(boolean(port, '0')).toBe('False');
       expect(analog(port, '0')).toBe('0.0');
-      expect(rumble(port)).toMatch(/^# /);
-      expect(leds(port)).toMatch(/^# /);
+      expectDoesNothing(rumble(port));
+      expectDoesNothing(leds(port));
     }
   });
 
   test('blocks for something the controller does not have do not use it', () => {
     expect(boolean('0', '20')).toBe('False'); // XBOX controllers have no touchpad.
     expect(analog('0', '9')).toBe('0.0');
-    expect(leds('0')).toMatch(/^# /); // XBOX controllers have no LEDs.
+    expectDoesNothing(leds('0')); // XBOX controllers have no LEDs.
   });
 
   test('the LEDs block only generates its color if the controller has LEDs', () => {

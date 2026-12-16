@@ -45,7 +45,7 @@ export const pythonFromBlock = function(
   // Check the port first, so that the color (and anything it imports) isn't generated for a line
   // that does nothing.
   if (GamepadTypeUtils.getLEDConfig(generator.getGamepadType(gamepad)) === null) {
-    return '# There is no controller with LEDs on this port, so this line does nothing.\n';
+    return 'pass # There is no controller with LEDs on this port, so this line does nothing.\n';
   }
   let colorCode = generator.valueToCode(block, INPUT_COLOR, Order.NONE);
   if (!colorCode) {

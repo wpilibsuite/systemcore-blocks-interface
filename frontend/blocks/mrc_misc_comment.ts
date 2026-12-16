@@ -29,5 +29,6 @@ export const pythonFromBlock = function(
     block: Blockly.Block,
     _: PythonGenerator,
 ) {
-  return '# ' + block.getFieldValue('COMMENT') + '\n';
+  // Start with pass so that a body that only has a comment block is still valid Python.
+  return 'pass # ' + block.getFieldValue('COMMENT') + '\n';
 };

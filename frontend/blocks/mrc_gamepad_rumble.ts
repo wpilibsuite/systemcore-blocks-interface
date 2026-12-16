@@ -58,7 +58,7 @@ function methodForRumble(
   const config = GamepadTypeUtils.getRumbleConfig(gamepadType)?.get(rumble);
 
   if (config === undefined) {
-    return '# There is no controller with this rumble motor on this port, so this line does ' +
+    return 'pass # There is no controller with this rumble motor on this port, so this line does ' +
         'nothing.\n';
   }
 
