@@ -15,12 +15,19 @@ import {
   setBlocklyLocale,
   setDayjsLocale,
 } from '../frontend/i18n/languages';
+import { formatLocaleFile } from '../scripts/translation_review/review.mjs';
 
 /** The app's messages, keyed by language. */
 const APP_MESSAGES: {[language: string]: {[key: string]: unknown}} = Object.fromEntries(
     Object.entries(import.meta.glob<{[key: string]: unknown}>(
         '../frontend/i18n/locales/*.json', { eager: true, import: 'default' }))
         .map(([file, messages]) => [file.replace(/^.*\/|\.json$/g, ''), messages]));
+
+/** The text of each locale file, keyed by language. */
+const LOCALE_FILES: {[language: string]: string} = Object.fromEntries(
+    Object.entries(import.meta.glob<string>(
+        '../frontend/i18n/locales/*.json', { eager: true, query: '?raw', import: 'default' }))
+        .map(([file, text]) => [file.replace(/^.*\/|\.json$/g, ''), text]));
 
 const CODES = LANGUAGE_OPTIONS.map((option) => option.code);
 
@@ -54,6 +61,31 @@ describe('languages', () => {
       expect(typeof APP_MESSAGES[code][option.nameKey], `${code}.json has no ${option.nameKey}`)
           .toBe('string');
     }
+  });
+
+  // A language uses its own plural forms (see Intl.PluralRules), and i18next uses the _other one
+  // for any that are missing. So a plural message only needs the English forms that the language
+  // uses: Japanese, for example, has no _one form.
+  test.each(Object.keys(APP_MESSAGES))('%s.json has every message that en.json has', (code) => {
+    const english = flattenMessages(APP_MESSAGES['en']);
+    const messages = flattenMessages(APP_MESSAGES[code]);
+    const pluralForms = new Intl.PluralRules(code).resolvedOptions().pluralCategories as string[];
+    const missing = [...english.keys()].filter((key) => {
+      const pluralForm = getPluralForm(key, english);
+      if (pluralForm && !pluralForms.includes(pluralForm)) {
+        return false;
+      }
+      return typeof messages.get(key) !== typeof english.get(key);
+    });
+    expect(missing, `${code}.json is missing messages that en.json has`).toEqual([]);
+  });
+
+  // npm run translation-review saves locale files with formatLocaleFile, so a file in another
+  // format would get changes that have nothing to do with its messages.
+  test.each(Object.keys(LOCALE_FILES))('%s.json is formatted like the script saves it', (code) => {
+    expect(LOCALE_FILES[code] === formatLocaleFile(JSON.parse(LOCALE_FILES[code])),
+        `${code}.json isn't formatted with 2 space indentation, like JSON.stringify(messages, ` +
+        'null, 2) with a newline at the end').toBe(true);
   });
 
   test.each(CODES)('%s has an Ant Design locale', (code) => {
