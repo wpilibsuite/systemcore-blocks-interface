@@ -662,6 +662,8 @@
       "PAGINATION_TOTAL": "{{start}}-{{end}} de {{total}} elementos"
     },
     "WARNING":{
+      "GET_ENUM_VALUE_MISSING_ENUM": "Este bloque obtiene un valor de una enumeración que ya no existe.",
+      "GET_ENUM_VALUE_MISSING_VALUE": "Este bloque obtiene un valor de enumeración que ya no existe.",
       "GET_MODULE_VARIABLE_MISSING_MODULE": "Este bloque obtiene una variable de módulo en un módulo que ya no existe.",
       "GET_MODULE_VARIABLE_MISSING_VARIABLE": "Este bloque obtiene una variable de módulo que ya no existe.",
       "GET_CLASS_VARIABLE_MISSING_CLASS": "Este bloque obtiene una variable de clase en una clase que ya no existe.",

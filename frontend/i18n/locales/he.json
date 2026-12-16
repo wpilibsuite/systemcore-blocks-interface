@@ -667,6 +667,8 @@
       "PAGINATION_TOTAL": "{{start}}-{{end}} מתוך {{total}} פריטים"
     },
     "WARNING": {
+      "GET_ENUM_VALUE_MISSING_ENUM": "בלוק זה מקבל ערך ספירה מספירה שכבר אינה קיימת.",
+      "GET_ENUM_VALUE_MISSING_VALUE": "בלוק זה מקבל ערך ספירה שכבר אינו קיים.",
       "GET_MODULE_VARIABLE_MISSING_MODULE": "בלוק זה מקבל משתנה מודול בתוך מודול שכבר אינו קיים.",
       "GET_MODULE_VARIABLE_MISSING_VARIABLE": "בלוק זה מקבל משתנה מודול שכבר אינו קיים.",
       "GET_CLASS_VARIABLE_MISSING_CLASS": "בלוק זה מקבל משתנה מחלקה במחלקה שכבר אינה קיימת.",
