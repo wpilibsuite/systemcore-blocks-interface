@@ -60,7 +60,7 @@ order they are in the list.
 ```
 
 To find a library's name for the language, look in `node_modules/antd/es/locale/`,
-`node_modules/dayjs/locale/`, and `node_modules/blockly/msg/`. Right now, all three libraries must
+`node_modules/dayjs/locale/`, and `node_modules/blockly/msg/`. All three libraries must
 have the language.
 
 ## Checking
