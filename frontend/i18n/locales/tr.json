@@ -1,4 +1,5 @@
 {
+  "__TODO__": "These strings were created with the assistance of various AI tools and need to be reviewed by a native Turkish speaker. If you are a native speaker, see \"Reviewing translations\" in docs/adding_a_language.md for how to review them.",
   "moveComponentDialog": {
     "title": "{{componentName}} bileşenini şuraya taşı"
   },
@@ -16,7 +17,6 @@
   "MOVE_BLOCKS_CHANGES_OTHER_TABS": "Bu işlem diğer sekmeleri de değiştirir, bu yüzden Geri Al işlemi hepsini geri alamaz.",
   "MOVE_BLOCKS_SUCCESS": "Bloklar {{name}} içine taşındı ve sekmeler arası çağrı yapan bloklar güncellendi.",
   "MOVE_BLOCKS_FAILED": "Bloklar {{name}} içine taşınamadı.",
-  "__TODO__": "These strings were created with the assistance of various AI tools and need to be reviewed by a native Turkish speaker.",
   "mechanism_delete": "Mekanizmayı Sil",
   "mechanism_rename": "Mekanizmayı Yeniden Adlandır",
   "mechanism_copy": "Mekanizmayı Kopyala",
@@ -416,7 +416,7 @@
     "CODE_PANEL_RESIZE_TITLE": "Kod Panelini Yeniden Boyutlandır",
     "CODE_PANEL_RESIZE_DESC": "Kod panelini yeniden boyutlandırmak için bu kenarı sola veya sağa sürükleyin."
   },
-  "BLOCKLY":{
+  "BLOCKLY": {
     "OF_TYPE": "türünde",
     "MOVE_COMPONENT_TO_MECHANISM": "Bu bileşeni bir mekanizmaya taşı",
     "WITH": "ile",
@@ -563,7 +563,7 @@
       "PORT_HAS_NO_LEDS": "{{port}} numaralı oyun kumandası portundaki kumandada LED yok, bu yüzden bu blok hiçbir şey yapmaz.",
       "PORT_HAS_NO_INPUT": "{{port}} numaralı oyun kumandası portundaki kumandada {{name}} yok, bu yüzden bu blok hiçbir şey yapmaz. Başka birini seçin."
     },
-    "TOOLTIP":{
+    "TOOLTIP": {
       "GAMEPAD_SET_LEDS": "Oyun kumandasındaki LED'lerin rengini ayarlar. Tek LED rengi olan kumandalar kırmızı, yeşil ve mavinin en parlak olanını kullanır.",
       "EVALUATE_BUT_IGNORE_RESULT": "Bağlı bloğu çalıştırır ve sonucu yok sayar. Bir fonksiyonu çağırıp dönüş değerini yok saymanızı sağlar.",
       "SHOW_OUTPUT": "Bu bloğun çıktısını gizleyip bir komut olarak kullanılabilmesi için işareti kaldırın. Fonksiyonun döndürdüğü değer yok sayılır.",
@@ -630,7 +630,7 @@
       "WHEN": "Bir OpMode çalışırken koşulu tekrar tekrar kontrol eder. Koşul her doğru olduğunda içindeki bloklar çalıştırılır.",
       "STEPS": "Bir OpMode çalışırken adımları sırayla çalıştırır. Bir adımdaki bloklar, adımın koşulu doğru olana kadar tekrar tekrar çalıştırılır, ardından sonraki adım başlar. Bir OpMode her başladığında adımlar ilk adımdan yeniden başlar."
     },
-    "CATEGORY":{
+    "CATEGORY": {
       "LISTS": "Listeler",
       "HARDWARE": "Donanım",
       "COMPONENTS": "Bileşenler",
@@ -662,7 +662,7 @@
       "ALERTS_TOOLTIP": "Sorunları ve uyarıları panolarda gösterin.",
       "PAGINATION_TOTAL": "{{total}} öğeden {{start}}-{{end}}"
     },
-    "WARNING":{
+    "WARNING": {
       "GET_ENUM_VALUE_MISSING_ENUM": "Bu blok, artık var olmayan bir enum'dan bir enum değeri alıyor.",
       "GET_ENUM_VALUE_MISSING_VALUE": "Bu blok, artık var olmayan bir enum değerini alıyor.",
       "GET_MODULE_VARIABLE_MISSING_MODULE": "Bu blok, artık var olmayan bir modüldeki bir modül değişkenini alıyor.",
@@ -717,7 +717,7 @@
       "COMPONENT_REFERENCE_MISSING_COMPONENT": "Bu blok, artık var olmayan bir bileşeni temsil ediyor.",
       "COMPONENT_REFERENCE_MISSING_MECHANISM": "Bu blok, artık var olmayan bir mekanizmaya ait bir bileşeni temsil ediyor."
     },
-    "ERROR":{
+    "ERROR": {
       "VAR_KIND_MUST_BE_MODULE_CLASS_OR_INSTANCE": "mrcVarKind \"module\", \"class\" veya \"instance\" olmalıdır."
     }
   }
