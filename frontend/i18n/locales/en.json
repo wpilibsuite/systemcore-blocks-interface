@@ -626,7 +626,8 @@
       "PERIODIC_METHOD": "Called repeatedly while this opmode is running.",
       "END_METHOD": "Called once when this opmode stops, when the robot is disabled or a different opmode is selected.",
       "WHEN": "While an opmode is running, checks the condition repeatedly. Each time it is true, the blocks inside are run.",
-      "STEPS": "Runs the steps in order while an opmode is running. The blocks in a step are run repeatedly until its condition is true, and then the next step starts. Each time an opmode starts, the steps start over from the first step."
+      "STEPS": "Runs the steps in order while an opmode is running. The blocks in a step are run repeatedly until its condition is true, and then the next step starts. Each time an opmode starts, the steps start over from the first step.",
+      "LIBRARY_SPOT": "From the {{libraryName}} library, version {{libraryVersion}}"
     },
     "CATEGORY":{
       "LISTS": "Lists",

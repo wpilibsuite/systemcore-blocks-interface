@@ -15,6 +15,7 @@ import { Editor } from '../editor/editor';
 import { ExtendedPythonGenerator } from '../editor/extended_python_generator';
 import { CustomDropdownWithoutValidation } from '../fields/FieldDropdown';
 import { createFieldNonEditableText } from '../fields/FieldNonEditableText';
+import { updateLibrarySpotColor } from './utils/library_blocks';
 import { MRC_STYLE_COMPONENTS } from '../themes/styles'
 import * as toolboxItems from '../toolbox/items';
 import * as storageModule from '../storage/module';
@@ -136,6 +137,8 @@ const COMPONENT_REFERENCE = {
         .appendField(dropdown, FIELD_COMPONENT_NAME)
         .appendField(Blockly.Msg['OF_TYPE'])
         .appendField(createFieldNonEditableText(''), FIELD_COMPONENT_CLASS_NAME);
+    // The library isn't saved in this block, so there is no spot if the library isn't installed.
+    updateLibrarySpotColor(this, this.mrcComponentClassName, null, INPUT_TITLE);
   },
   getComponentNameMenuGenerator: function(this: ComponentReferenceBlock): Blockly.MenuGeneratorFunction {
     const menuGenerator: Blockly.MenuGeneratorFunction = () => {
@@ -231,6 +234,7 @@ const COMPONENT_REFERENCE = {
    * mrcOnModuleCurrent is called for each ComponentReferenceBlock when the module becomes the current module.
    */
   mrcOnModuleCurrent: function(this: ComponentReferenceBlock, editor: Editor): void {
+    updateLibrarySpotColor(this, this.mrcComponentClassName, null, INPUT_TITLE);
     this.checkBlock(editor);
   },
   /**

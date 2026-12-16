@@ -45,7 +45,8 @@ import { localizeInstalledLibraryText } from '../libraries/library_i18n';
 import {
     addLibraryToExtraState,
     getBlockLibrary,
-    getMissingLibrary } from './utils/library_blocks';
+    getMissingLibrary,
+    updateLibrarySpotColor } from './utils/library_blocks';
 import { renameMethodCallers } from './mrc_call_python_function'
 import { renameComponentOrMechanism as renameComponentNameInComponentReferenceBlocks } from './mrc_component_reference'
 
@@ -226,6 +227,7 @@ const COMPONENT = {
         }
       }
     }
+    updateLibrarySpotColor(this, this.mrcClassName, this.mrcLibrary, INPUT_TITLE);
   },
   mrcNameFieldValidator(this: ComponentBlock, nameField: Blockly.FieldTextInput, name: string): string {
     if (this.isInFlyout) {
@@ -293,6 +295,7 @@ const COMPONENT = {
    * The component class may have been added or removed by installing or removing a library.
    */
   mrcOnModuleCurrent: function(this: ComponentBlock, _editor: Editor): void {
+    updateLibrarySpotColor(this, this.mrcClassName, this.mrcLibrary, INPUT_TITLE);
     this.checkComponentClass();
   },
   /**

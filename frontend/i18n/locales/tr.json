@@ -611,7 +611,8 @@
       "PERIODIC_METHOD": "Bu OpMode çalışırken tekrar tekrar çağrılır.",
       "END_METHOD": "Bu OpMode durduğunda, robot devre dışı bırakıldığında veya farklı bir OpMode seçildiğinde bir kez çağrılır.",
       "WHEN": "Bir OpMode çalışırken koşulu tekrar tekrar kontrol eder. Koşul her doğru olduğunda içindeki bloklar çalıştırılır.",
-      "STEPS": "Bir OpMode çalışırken adımları sırayla çalıştırır. Bir adımdaki bloklar, adımın koşulu doğru olana kadar tekrar tekrar çalıştırılır, ardından sonraki adım başlar. Bir OpMode her başladığında adımlar ilk adımdan yeniden başlar."
+      "STEPS": "Bir OpMode çalışırken adımları sırayla çalıştırır. Bir adımdaki bloklar, adımın koşulu doğru olana kadar tekrar tekrar çalıştırılır, ardından sonraki adım başlar. Bir OpMode her başladığında adımlar ilk adımdan yeniden başlar.",
+      "LIBRARY_SPOT": "{{libraryName}} kütüphanesinden, sürüm {{libraryVersion}}"
     },
     "CATEGORY":{
       "LISTS": "Listeler",

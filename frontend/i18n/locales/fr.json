@@ -627,7 +627,8 @@
       "PERIODIC_METHOD": "Appelée en boucle pendant que cet opmode s'exécute.",
       "END_METHOD": "Appelée une fois quand cet opmode s'arrête, quand le robot est désactivé ou qu'un autre opmode est sélectionné.",
       "WHEN": "Pendant qu'un opmode s'exécute, vérifie la condition en boucle. Chaque fois qu'elle est vraie, les blocs à l'intérieur sont exécutés.",
-      "STEPS": "Exécute les étapes dans l'ordre pendant qu'un opmode s'exécute. Les blocs d'une étape sont exécutés en boucle jusqu'à ce que sa condition soit vraie, puis l'étape suivante commence. Chaque fois qu'un opmode démarre, les étapes recommencent à la première étape."
+      "STEPS": "Exécute les étapes dans l'ordre pendant qu'un opmode s'exécute. Les blocs d'une étape sont exécutés en boucle jusqu'à ce que sa condition soit vraie, puis l'étape suivante commence. Chaque fois qu'un opmode démarre, les étapes recommencent à la première étape.",
+      "LIBRARY_SPOT": "De la bibliothèque {{libraryName}}, version {{libraryVersion}}"
     },
     "CATEGORY": {
       "LISTS": "Listes",
