@@ -23,6 +23,12 @@
 //   --renderer <name>     The Blockly renderer. Defaults to first_blocks_style.
 //   --module-type <type>  robot, mechanism, or opmode, for JSON that isn't a module file.
 //                         Defaults to the type in the file name, like Foo.robot.json, or opmode.
+//   --project-info <file> The project's project.info.json, whose gamepad config sets the gamepad
+//                         type on each port. Defaults to the project.info.json in the same
+//                         directory as the JSON file, if there is one, or else the gamepad config
+//                         of a new project is used.
+//   --gamepads <config>   Gamepad types by port, like "0=XBOX Gamepad,2=Steam Controller", which
+//                         replace the ones from the project info. Use None to remove a port.
 //
 // The blocks are rendered by the frontend code, bundled with vite, in headless Chromium with
 // Playwright, so npm install (and npx playwright install chromium) has to have been run.
@@ -37,17 +43,33 @@ import { build } from 'vite';
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPO_DIR = path.resolve(SCRIPT_DIR, '..', '..');
 const MODULE_TYPES = ['robot', 'mechanism', 'opmode'];
+const PROJECT_INFO_FILE_NAME = 'project.info.json';
 
 // npm run changes to the repo directory, but sets INIT_CWD to the directory it was run from.
 const CALLER_DIR = process.env.INIT_CWD ?? process.cwd();
 
 const USAGE = 'Usage: node scripts/blocks_to_svg/blocks_to_svg.mjs ' +
     '[-o <file>] [--lang <languages>] [--block <type[:name]>] [--theme <name>] [--renderer <name>] [--module-type <type>] ' +
+    '[--project-info <file>] [--gamepads <port=type,...>] ' +
     '<blocks.json> [output_dir]';
+
+/** Parses a --gamepads value, like "0=XBOX Gamepad,2=Steam Controller", into a gamepad config. */
+function parseGamepads(value) {
+  const gamepads = {};
+  for (const entry of value.split(',').map(entry => entry.trim()).filter(entry => entry)) {
+    const match = entry.match(/^(\d+)\s*=\s*(.+)$/);
+    if (!match) {
+      throw new Error(`--gamepads entries must be port=type, like 0=XBOX Gamepad, not "${entry}"`);
+    }
+    gamepads[Number(match[1])] = match[2];
+  }
+  return gamepads;
+}
 
 function parseArgs(args) {
   const options = { theme: 'light', renderer: 'first_blocks_style', moduleType: null };
   let output = null;
+  let projectInfoFile = null;
   let languages = ['en'];
   const positional = [];
   for (let i = 0; i < args.length; i++) {
@@ -56,7 +78,7 @@ function parseArgs(args) {
       console.log(USAGE);
       process.exit(0);
     }
-    const match = arg.match(/^(-o|--output|--lang|--block|--theme|--renderer|--module-type)(?:=(.*))?$/);
+    const match = arg.match(/^(-o|--output|--lang|--block|--theme|--renderer|--module-type|--project-info|--gamepads)(?:=(.*))?$/);
     if (match) {
       const value = match[2] ?? args[++i];
       if (value === undefined) {
@@ -64,6 +86,10 @@ function parseArgs(args) {
       }
       if (match[1] === '-o' || match[1] === '--output') {
         output = value;
+      } else if (match[1] === '--project-info') {
+        projectInfoFile = path.resolve(CALLER_DIR, value);
+      } else if (match[1] === '--gamepads') {
+        options.gamepads = parseGamepads(value);
       } else if (match[1] === '--lang') {
         languages = value.split(',').map(language => language.trim()).filter(language => language);
       } else {
@@ -92,13 +118,28 @@ function parseArgs(args) {
   } else if (!MODULE_TYPES.includes(options.moduleType)) {
     throw new Error(`--module-type must be one of ${MODULE_TYPES.join(', ')}`);
   }
+  if (projectInfoFile === null) {
+    const file = path.join(path.dirname(inputFile), PROJECT_INFO_FILE_NAME);
+    projectInfoFile = fs.existsSync(file) ? file : null;
+  }
   if (languages.length === 0) {
     throw new Error(`--lang needs at least one language\n${USAGE}`);
   }
   // With more than one language, each file gets the language before its extension.
   const outputFiles = languages.map(language => [language, languages.length === 1 ? outputFile :
       outputFile.replace(/(\.[^./\\]*)?$/, extension => `.${language}${extension}`)]);
-  return { inputFile, outputFiles, options };
+  return { inputFile, outputFiles, projectInfoFile, options };
+}
+
+/** Returns the version and gamepad config in the given project.info.json. */
+function readProjectInfo(projectInfoFile) {
+  let projectInfo;
+  try {
+    projectInfo = JSON.parse(fs.readFileSync(projectInfoFile, 'utf-8'));
+  } catch (e) {
+    throw new Error(`Can't read ${projectInfoFile}: ${e.message}`);
+  }
+  return { version: projectInfo.version, gamepadConfig: projectInfo.gamepadConfig };
 }
 
 /**
@@ -113,6 +154,9 @@ async function bundleRenderer(outDir) {
     define: {
       __APP_VERSION__: JSON.stringify(JSON.parse(fs.readFileSync(path.join(REPO_DIR, 'package.json'), 'utf-8')).version),
       __APP_NAME__: JSON.stringify('blocks_to_svg'),
+      // Library mode leaves process.env.NODE_ENV in the bundle, but there is no process in the
+      // browser, and code that is bundled (like antd, used by frontend/i18n/languages.ts) uses it.
+      'process.env.NODE_ENV': JSON.stringify('production'),
     },
     build: {
       lib: {
@@ -130,8 +174,12 @@ async function bundleRenderer(outDir) {
 }
 
 async function main() {
-  const { inputFile, outputFiles, options } = parseArgs(process.argv.slice(2));
+  const { inputFile, outputFiles, projectInfoFile, options } = parseArgs(process.argv.slice(2));
   const jsonText = fs.readFileSync(inputFile, 'utf-8');
+  if (projectInfoFile !== null) {
+    options.projectInfo = readProjectInfo(projectInfoFile);
+    console.log(`Using the gamepad config in ${projectInfoFile}`);
+  }
 
   const bundleDir = fs.mkdtempSync(path.join(os.tmpdir(), 'blocks-to-svg-'));
   try {

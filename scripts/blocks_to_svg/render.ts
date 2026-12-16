@@ -12,13 +12,18 @@ import * as Es from 'blockly/msg/es';
 import * as He from 'blockly/msg/he';
 import 'blockly/blocks';
 import i18n from 'i18next';
+import * as semver from 'semver';
 
 import * as CustomBlocks from '../../frontend/blocks/setup_custom_blocks';
+import * as fieldGamepads from '../../frontend/fields/field_gamepads';
 import { customTokens } from '../../frontend/blocks/tokens';
 import { initialize as initializePythonBlocks } from '../../frontend/blocks/utils/python';
 import * as workspaces from '../../frontend/blocks/utils/workspaces';
 import * as storageModule from '../../frontend/storage/module';
+import type { GamepadConfig } from '../../frontend/storage/project';
+import { upgradeGamepadConfigTo_0_10_0 } from '../../frontend/storage/upgrade_project';
 import { themes } from '../../frontend/themes/mrc_themes';
+import { GamepadTypeUtils } from '../../frontend/types/GamepadType';
 import '../../frontend/themes/first_blocks_style'; // Registers the first_blocks_style renderer.
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -49,6 +54,13 @@ export interface RenderOptions {
    * mrc_class_method_def:periodic), type, or id. If not given, all the blocks are rendered.
    */
   block?: string;
+  /**
+   * The version and gamepad config from the project's project.info.json, for the gamepad types on
+   * the ports. If not given, the gamepad config of a new project is used.
+   */
+  projectInfo?: {version?: string, gamepadConfig?: GamepadConfig};
+  /** Gamepad types by port, which replace the ones in projectInfo. */
+  gamepads?: GamepadConfig;
 }
 
 let initialized = false;
@@ -78,6 +90,28 @@ async function setLanguage(language: string): Promise<void> {
   await i18n.changeLanguage(language);
   Blockly.setLocale((BLOCKLY_MESSAGES[language] ?? En) as any);
   Blockly.setLocale(customTokens(i18n.t.bind(i18n) as (key: string) => string));
+}
+
+/**
+ * Returns the gamepad config for the given options: the one in the project info (upgraded the way
+ * the app upgrades it), or a new project's, with the types in options.gamepads replacing it.
+ */
+function getGamepadConfig(options: RenderOptions): GamepadConfig {
+  const { version, gamepadConfig } = options.projectInfo ?? {};
+  let config = gamepadConfig ?? GamepadTypeUtils.getDefaultGamepadConfig();
+  if (version && semver.valid(version) && semver.lt(version, '0.10.0')) {
+    config = upgradeGamepadConfigTo_0_10_0(config);
+  }
+  if (options.gamepads) {
+    const types = GamepadTypeUtils.getAllTypes();
+    for (const type of Object.values(options.gamepads)) {
+      if (!types.includes(type)) {
+        throw new Error(`Unknown gamepad type "${type}". The types are ${types.join(', ')}.`);
+      }
+    }
+    config = { ...config, ...options.gamepads };
+  }
+  return GamepadTypeUtils.removeNoneEntries(config);
 }
 
 /**
@@ -240,6 +274,8 @@ async function renderBlocksToSvg(jsonText: string, options: RenderOptions): Prom
   await initialize();
   await setLanguage(options.language);
   const { blocks, moduleType } = parseContent(JSON.parse(jsonText), options.moduleType);
+  // This has to be set before the blocks are loaded, since their gamepad fields and warnings use it.
+  fieldGamepads.updateGamepadConfig(getGamepadConfig(options));
 
   const themeName = 'mrc_theme_' + options.theme.replace(/-/g, '_');
   const theme = themes.find(theme => theme.name === themeName);
