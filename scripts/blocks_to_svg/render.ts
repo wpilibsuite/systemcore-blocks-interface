@@ -7,14 +7,12 @@
  */
 
 import * as Blockly from 'blockly/core';
-import * as En from 'blockly/msg/en';
-import * as Es from 'blockly/msg/es';
-import * as He from 'blockly/msg/he';
 import 'blockly/blocks';
 import i18n from 'i18next';
 import * as semver from 'semver';
 
 import * as CustomBlocks from '../../frontend/blocks/setup_custom_blocks';
+import { FALLBACK_LANGUAGE, setBlocklyLocale } from '../../frontend/i18n/languages';
 import * as fieldGamepads from '../../frontend/fields/field_gamepads';
 import { customTokens } from '../../frontend/blocks/tokens';
 import { initialize as initializePythonBlocks } from '../../frontend/blocks/utils/python';
@@ -33,12 +31,6 @@ const APP_MESSAGES: {[language: string]: object} = Object.fromEntries(
     Object.entries(import.meta.glob<object>(
         '../../frontend/i18n/locales/*.json', { eager: true, import: 'default' }))
         .map(([file, messages]) => [file.replace(/^.*\/|\.json$/g, ''), messages]));
-
-/**
- * Blockly's own messages, keyed by language. Like the app (see BlocklyComponent), other languages
- * use the English ones.
- */
-const BLOCKLY_MESSAGES: {[language: string]: object} = { en: En, es: Es, he: He };
 
 /** Space around the blocks in the SVG, in pixels. */
 const MARGIN = 10;
@@ -71,7 +63,7 @@ async function initialize(): Promise<void> {
   }
   await i18n.init({
     lng: 'en',
-    fallbackLng: 'en',
+    fallbackLng: FALLBACK_LANGUAGE,
     resources: Object.fromEntries(Object.entries(APP_MESSAGES).map(
         ([language, messages]) => [language, { translation: messages }])),
     interpolation: { escapeValue: false },
@@ -88,8 +80,7 @@ async function setLanguage(language: string): Promise<void> {
     throw new Error(`Unknown language "${language}". The languages are ${languages.join(', ')}.`);
   }
   await i18n.changeLanguage(language);
-  Blockly.setLocale((BLOCKLY_MESSAGES[language] ?? En) as any);
-  Blockly.setLocale(customTokens(i18n.t.bind(i18n) as (key: string) => string));
+  setBlocklyLocale(language, i18n.t.bind(i18n) as (key: string) => string);
 }
 
 /**

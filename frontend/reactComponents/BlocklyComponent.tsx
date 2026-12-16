@@ -5,11 +5,8 @@
  */
 import * as React from 'react';
 import * as Blockly from 'blockly/core';
-import * as En from 'blockly/msg/en';
-import * as Es from 'blockly/msg/es';
-import * as He from 'blockly/msg/he';
-import * as Tr from 'blockly/msg/tr';
-import { customTokens } from '../blocks/tokens';
+
+import { setBlocklyLocale } from '../i18n/languages';
 
 import { themes } from '../themes/mrc_themes';
 import '../themes/first_blocks_style'; // Registers the first_blocks_style renderer.
@@ -147,26 +144,7 @@ export default function BlocklyComponent(props: BlocklyComponentProps): React.JS
       return;
     }
 
-    // Set new locale
-    switch (i18n.language) {
-      case 'es':
-        Blockly.setLocale(Es as any);
-        break;
-      case 'en':
-        Blockly.setLocale(En as any);
-        break;
-      case 'he':
-        Blockly.setLocale(He as any);
-        break;
-      case 'tr':
-        Blockly.setLocale(Tr as any);
-        break;
-      default:
-        Blockly.setLocale(En as any);
-        break;
-    }
-    // Apply custom tokens
-    Blockly.setLocale(customTokens(t));
+    setBlocklyLocale(i18n.language, t);
 
     // Force complete toolbox rebuild by calling onWorkspaceCreated AFTER locale is set
     if (props.onWorkspaceCreated) {
@@ -211,25 +189,7 @@ export default function BlocklyComponent(props: BlocklyComponentProps): React.JS
       return;
     }
 
-    // Set Blockly locale
-    switch (i18n.language) {
-      case 'es':
-        Blockly.setLocale(Es as any);
-        break;
-      case 'en':
-        Blockly.setLocale(En as any);
-        break;
-      case 'he':
-        Blockly.setLocale(He as any);
-        break;
-      case 'tr':
-        Blockly.setLocale(Tr as any);
-        break;
-      default:
-        Blockly.setLocale(En as any);
-        break;
-    }
-    Blockly.setLocale(customTokens(t));
+    setBlocklyLocale(i18n.language, t);
     
     // Create workspace
     const workspaceConfig = createWorkspaceConfig();
