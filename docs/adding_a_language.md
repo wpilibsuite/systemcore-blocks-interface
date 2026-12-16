@@ -12,8 +12,8 @@ The file name is the language's code. Nothing else has to list the file: the bui
 file in `frontend/i18n/locales/`, and the app loads the one for the user's language.
 
 Keep the file in the format the other locale files are in: 2 space indentation, as
-`JSON.stringify(messages, null, 2)` writes it, with a newline at the end. The test fails if it
-isn't, because `npm run translation-review` rewrites locale files in that format.
+`JSON.stringify(messages, null, 2)` writes it, with a newline at the end, because
+`npm run translation-review` rewrites locale files in that format.
 
 A new language starts with none of its messages reviewed by a native speaker. Run
 `npm run translation-review status` to add a `__TODO__` note to `is.json` saying so (see
@@ -74,8 +74,7 @@ npx vitest run tests/languages.test.ts
 TypeScript fails if the entry is missing a locale. The test fails if:
 - a language in `LANGUAGE_OPTIONS` has no file in `frontend/i18n/locales/`, or a file there isn't
   in `LANGUAGE_OPTIONS`
-- a locale file is missing the name of any language, or any message that `en.json` has
-- a locale file isn't in the format described in step 1
+- a locale file is missing the name of any language
 - an entry's Ant Design or dayjs locale is for a different language
 
 Then start the app, choose the language in the settings, and check that the menus, the toolbox,
@@ -89,21 +88,30 @@ hash of the English text and the translation at the time. A message needs review
 file, or if its English text or its translation has changed since it was reviewed, so messages that
 are added or changed later need review without anyone having to remember to say so.
 
+To review a language, run `review`, which shows the messages that need review one at a time,
+with their English text:
+
 ```bash
-npm run translation-review status                 # Every language's counts
-npm run translation-review list is                # The Icelandic messages that need review
-npm run translation-review list is 'BLOCKLY.TOOLTIP.*'
-npm run translation-review mark is 'BLOCKLY.TOOLTIP.*' BLOCKLY.START_STEPS
+npm run translation-review review is
 ```
 
-A key can be a full key (`BLOCKLY.START_STEPS`), a prefix ending in `.*` (`BLOCKLY.TOOLTIP.*`), or
-`*` for every message. Quote keys with `*` in them.
+For each message, press a key:
+- **a** (accept): the translation is right. It is marked as reviewed.
+- **m** (modify): edit the translation and press Enter. It is saved in `is.json` and marked as
+  reviewed. Newlines in a message are shown as `\n`.
+- **s** (skip): leave it for later. It still needs review.
+- **q** (quit): stop. What you've done so far is already saved.
 
-A reviewer fixes the translations in `is.json`, then marks the messages they reviewed, and the
-changes to both files go in the same PR. Who reviewed them is in the git history. Don't mark
-translations as reviewed unless a native speaker has reviewed them.
+A translation has to have the same placeholders as the English text, like `{{name}}` or `%1`. One
+that doesn't can't be accepted, only modified or skipped, and a modified one isn't saved until its
+placeholders are right. In plural forms (keys ending in `_one`, `_other`, and so on) `{{count}}`
+can be left out or added, since some languages need that.
 
-`status` and `mark` keep each locale file's `__TODO__` note up to date: they add one saying that
+The changes to `is.json` and its review file go in the same PR. Who reviewed them is in the git
+history. Only a native speaker should review translations.
+
+`npm run translation-review status` shows how many messages in each language have been reviewed.
+`status` and `review` keep each locale file's `__TODO__` note up to date: they add one saying that
 some strings need review to a language that has messages that need review, and remove it from one
 that doesn't. A note that is already there is left as it is until everything has been reviewed.
 After adding or changing English messages, run `status` and commit the notes it adds.

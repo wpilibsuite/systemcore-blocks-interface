@@ -7,13 +7,17 @@
  */
 import { describe, expect, test } from 'vitest';
 import {
+  escapeForEditing,
   flattenMessages,
   getEnglishText,
+  getPlaceholderProblem,
+  getPlaceholders,
   getReviewStatus,
   hashMessage,
   markReviewed,
   makeNote,
-  matchKeys,
+  setMessage,
+  unescapeFromEditing,
   updateNote,
 } from '../scripts/translation_review/review.mjs';
 
@@ -65,15 +69,6 @@ describe('translation review', () => {
     expect(hashMessage('start steps', 'התחל את הצעדים')).not.toBe(hash);
   });
 
-  test('matchKeys matches full keys, prefixes, and everything', () => {
-    const keys = Object.keys(ENGLISH);
-    expect(matchKeys('OK', keys)).toEqual(['OK']);
-    expect(matchKeys('BLOCKLY.TOOLTIP.*', keys))
-        .toEqual(['BLOCKLY.TOOLTIP.START_STEPS', 'BLOCKLY.TOOLTIP.STOP_STEPS']);
-    expect(matchKeys('BLOCKLY.TOOL*', keys)).toEqual([]);
-    expect(matchKeys('*', keys)).toEqual(keys);
-  });
-
   test('nothing has been reviewed without a review file', () => {
     const status = getReviewStatus(ENGLISH, HEBREW, {});
     expect(status.reviewed).toEqual([]);
@@ -87,11 +82,14 @@ describe('translation review', () => {
   });
 
   test('marked messages are reviewed until they change', () => {
-    const {reviewed, marked, unmatched} =
-        markReviewed(ENGLISH, HEBREW, {}, ['BLOCKLY.TOOLTIP.*', 'OK']);
-    expect(marked).toEqual(['OK', 'BLOCKLY.TOOLTIP.START_STEPS', 'BLOCKLY.TOOLTIP.STOP_STEPS']);
-    expect(unmatched).toEqual([]);
-    expect(getReviewStatus(ENGLISH, HEBREW, reviewed).reviewed).toEqual(marked);
+    let reviewed = {};
+    for (const key of ['BLOCKLY.TOOLTIP.STOP_STEPS', 'OK', 'BLOCKLY.TOOLTIP.START_STEPS']) {
+      reviewed = markReviewed(ENGLISH, HEBREW, reviewed, key);
+    }
+    // The keys are in the order they are in the locale file.
+    expect(Object.keys(reviewed))
+        .toEqual(['OK', 'BLOCKLY.TOOLTIP.START_STEPS', 'BLOCKLY.TOOLTIP.STOP_STEPS']);
+    expect(getReviewStatus(ENGLISH, HEBREW, reviewed).reviewed).toEqual(Object.keys(reviewed));
 
     const newEnglish = {...ENGLISH, 'BLOCKLY.TOOLTIP.STOP_STEPS': 'Stop the steps now.'};
     const newHebrew = {...HEBREW, OK: 'בסדר'};
@@ -100,21 +98,24 @@ describe('translation review', () => {
     expect(status.changed).toEqual(['OK', 'BLOCKLY.TOOLTIP.STOP_STEPS']);
   });
 
-  test('marking keeps earlier reviews, removes stale keys, and reports unmatched patterns', () => {
-    const before = {...markReviewed(ENGLISH, HEBREW, {}, ['OK']).reviewed, GONE: '12345678'};
+  test('marking keeps earlier reviews and removes stale keys', () => {
+    const before = {...markReviewed(ENGLISH, HEBREW, {}, 'OK'), GONE: '12345678'};
     expect(getReviewStatus(ENGLISH, HEBREW, before).stale).toEqual(['GONE']);
 
-    const {reviewed, unmatched} =
-        markReviewed(ENGLISH, HEBREW, before, ['BLOCKLY.START_STEPS', 'NO_SUCH_KEY', '__TODO__']);
+    const reviewed = markReviewed(ENGLISH, HEBREW, before, 'BLOCKLY.START_STEPS');
     expect(Object.keys(reviewed)).toEqual(['OK', 'BLOCKLY.START_STEPS']);
-    expect(unmatched).toEqual(['NO_SUCH_KEY', '__TODO__']);
   });
 
-  test('the note names the language and says how to see what needs review', () => {
+  test('only translated messages can be marked', () => {
+    expect(() => markReviewed(ENGLISH, HEBREW, {}, 'NO_SUCH_KEY')).toThrow();
+    expect(() => markReviewed(ENGLISH, HEBREW, {}, '__TODO__')).toThrow();
+    expect(() => markReviewed(ENGLISH, HEBREW, {}, 'NOT_IN_ENGLISH')).toThrow();
+  });
+
+  test('the note names the language and says how to review the strings', () => {
     expect(makeNote('tr')).toBe('Some of these strings need to be reviewed by a native Turkish ' +
-        'speaker. Run "npm run translation-review list tr" to see which ones. If you are a ' +
-        'native speaker, see "Reviewing translations" in docs/adding_a_language.md for how to ' +
-        'review them.');
+        'speaker. If you are a native speaker, see "Reviewing translations" in ' +
+        'docs/adding_a_language.md for how to review them.');
   });
 
   test('updateNote adds a note first, keeps an existing one, and removes it', () => {
@@ -128,5 +129,43 @@ describe('translation review', () => {
     expect(updateNote(aiNote, true, 'tr')).toBe(aiNote);
     expect(updateNote(aiNote, false, 'tr')).toEqual({OK: 'Tamam'});
     expect(updateNote(messages, false, 'tr')).toBe(messages);
+  });
+
+  test('setMessage sets a nested message without changing the original', () => {
+    const messages = {OK: 'Tamam', BLOCKLY: {TOOLTIP: {STEPS: 'adımlar'}, STEPS: 'adımlar'}};
+    const changed = setMessage(messages, 'BLOCKLY.TOOLTIP.STEPS', 'yeni');
+    expect(changed).toEqual(
+        {OK: 'Tamam', BLOCKLY: {TOOLTIP: {STEPS: 'yeni'}, STEPS: 'adımlar'}});
+    expect(messages.BLOCKLY.TOOLTIP.STEPS).toBe('adımlar');
+    expect(Object.keys(setMessage(messages, 'OK', 'Evet'))).toEqual(['OK', 'BLOCKLY']);
+    expect(() => setMessage(messages, 'OK.MORE', 'x')).toThrow();
+  });
+
+  test('getPlaceholders finds i18next and Blockly placeholders', () => {
+    expect(getPlaceholders('Copy {{name}} to %2 and %1, {{ count }} times'))
+        .toEqual(['%1', '%2', '{{count}}', '{{name}}']);
+    expect(getPlaceholders('No placeholders')).toEqual([]);
+  });
+
+  test('a translation must have the same placeholders, except {{count}} in plural forms', () => {
+    expect(getPlaceholderProblem('JUMP', 'Jump to {{step}}.', '{{step}} adlı adıma atlar.'))
+        .toBeNull();
+    expect(getPlaceholderProblem('JUMP', 'Jump to {{step}}.', 'Adıma atlar.'))
+        .toContain('{{step}}');
+    expect(getPlaceholderProblem('MOVE', 'Move %1 to %2', '%1 ile %1')).not.toBeNull();
+    expect(getPlaceholderProblem('MOVE', 'Move %1 to %2', '%2 içine %1 taşı')).toBeNull();
+    // Hebrew's _two form can say "two", and French's _one form is also used for 0.
+    expect(getPlaceholderProblem('ITEMS_two', '{{count}} items', 'שני פריטים')).toBeNull();
+    expect(getPlaceholderProblem('ITEMS_one', 'Delete it?', 'Supprimer {{count}} ?')).toBeNull();
+    expect(getPlaceholderProblem('ITEMS_one', 'Delete {{name}}?', 'Supprimer ?')).not.toBeNull();
+    expect(getPlaceholderProblem('COUNT', '{{count}} items', 'items')).not.toBeNull();
+  });
+
+  test('messages with newlines and backslashes are edited on one line', () => {
+    const text = 'First line\nC:\\path\\n';
+    const escaped = escapeForEditing(text);
+    expect(escaped).not.toContain('\n');
+    expect(escaped).toBe('First line\\nC:\\\\path\\\\n');
+    expect(unescapeFromEditing(escaped)).toBe(text);
   });
 });

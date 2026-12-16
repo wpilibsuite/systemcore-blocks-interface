@@ -41,7 +41,7 @@ export function formatLocaleFile(messages) {
 export function makeNote(code) {
   const language = new Intl.DisplayNames(['en'], {type: 'language'}).of(code);
   return `Some of these strings need to be reviewed by a native ${language} speaker. ` +
-      `Run "npm run translation-review list ${code}" to see which ones. ${REVIEW_POINTER}`;
+      REVIEW_POINTER;
 }
 
 /**
@@ -162,54 +162,101 @@ export function getReviewStatus(english, translations, reviewed) {
 }
 
 /**
- * Returns the keys that match a pattern: a full key like 'BLOCKLY.START_STEPS', a prefix ending in
- * '.*' like 'BLOCKLY.TOOLTIP.*', or '*' for all of them.
- * @param {string} pattern
- * @param {string[]} keys
- * @returns {string[]}
- */
-export function matchKeys(pattern, keys) {
-  if (pattern === '*') {
-    return keys;
-  }
-  if (pattern.endsWith('.*')) {
-    const prefix = pattern.slice(0, -1);
-    return keys.filter((key) => key.startsWith(prefix));
-  }
-  return keys.filter((key) => key === pattern);
-}
-
-/**
- * Returns a language's review file after marking the messages that match the given patterns as
- * reviewed. Keys that aren't translated messages any more are removed, and the keys are put in the
+ * Returns a language's review file after marking the message with the given key as reviewed, as it
+ * is now. Keys that aren't translated messages any more are removed, and the keys are put in the
  * order they are in the locale file.
  * @param {{[key: string]: unknown}} english The flattened English messages.
  * @param {{[key: string]: unknown}} translations The flattened messages of the language.
  * @param {{[key: string]: string}} reviewed The language's review file.
- * @param {string[]} patterns The patterns (see matchKeys) of the messages that were reviewed.
- * @returns {{reviewed: {[key: string]: string}, marked: string[], unmatched: string[]}}
- *     reviewed: the new review file.
- *     marked: the keys that were marked.
- *     unmatched: the patterns that didn't match any messages.
+ * @param {string} keyToMark The key of the message that was reviewed.
+ * @returns {{[key: string]: string}} The new review file.
  */
-export function markReviewed(english, translations, reviewed, patterns) {
+export function markReviewed(english, translations, reviewed, keyToMark) {
   const keys = getTranslatedKeys(english, translations);
-  const toMark = new Set();
-  const unmatched = [];
-  for (const pattern of patterns) {
-    const matches = matchKeys(pattern, keys);
-    if (matches.length === 0) {
-      unmatched.push(pattern);
-    }
-    matches.forEach((key) => toMark.add(key));
+  if (!keys.includes(keyToMark)) {
+    throw new Error(`${keyToMark} isn't a translated message.`);
   }
   const newReviewed = {};
   for (const key of keys) {
-    if (toMark.has(key)) {
+    if (key === keyToMark) {
       newReviewed[key] = hashMessage(getEnglishText(key, english), translations[key]);
     } else if (key in reviewed) {
       newReviewed[key] = reviewed[key];
     }
   }
-  return {reviewed: newReviewed, marked: keys.filter((key) => toMark.has(key)), unmatched};
+  return newReviewed;
+}
+
+/**
+ * Returns a copy of the messages of a locale file (not flattened) with the message with the given
+ * full key, like 'BLOCKLY.START_STEPS', set to the given value.
+ * @param {{[key: string]: unknown}} messages
+ * @param {string} key
+ * @param {unknown} value
+ * @returns {{[key: string]: unknown}}
+ */
+export function setMessage(messages, key, value) {
+  const [first, ...rest] = key.split('.');
+  if (!rest.length) {
+    return {...messages, [first]: value};
+  }
+  const child = messages[first];
+  if (child === null || typeof child !== 'object') {
+    throw new Error(`There is no group of messages named ${first}.`);
+  }
+  return {...messages, [first]: setMessage(child, rest.join('.'), value)};
+}
+
+/**
+ * Returns the placeholders in a message, like '{{count}}' or '%1', sorted, so that a translation
+ * can be checked to have the same ones as the English text.
+ * @param {string} text
+ * @returns {string[]}
+ */
+export function getPlaceholders(text) {
+  return (text.match(/\{\{\s*[^}]*?\s*\}\}|%\d+/g) ?? [])
+      .map((placeholder) => placeholder.replace(/\s+/g, ''))
+      .sort();
+}
+
+/**
+ * Returns why a translation can't be accepted because its placeholders aren't the same as the
+ * English text's, or null if they are. In a plural form, like ITEMS_one, {{count}} isn't compared,
+ * because a language can leave it out (Hebrew's _two form can say "two") or need it where English
+ * doesn't (French's _one form is also used for 0).
+ * @param {string} key
+ * @param {string} englishText
+ * @param {string} translation
+ * @returns {string | null}
+ */
+export function getPlaceholderProblem(key, englishText, translation) {
+  const isPlural = /_(zero|one|two|few|many|other)$/.test(key);
+  const compared = (text) => getPlaceholders(text)
+      .filter((placeholder) => !(isPlural && placeholder === '{{count}}'));
+  const expected = compared(englishText).join(' ');
+  const actual = compared(translation).join(' ');
+  if (expected === actual) {
+    return null;
+  }
+  return `The English text has the placeholders ${expected || '(none)'}, but the translation ` +
+      `has ${actual || '(none)'}. They have to be the same.`;
+}
+
+/**
+ * Returns a message as it is shown for editing on one line: newlines are shown as \n, and
+ * backslashes as \\.
+ * @param {string} text
+ * @returns {string}
+ */
+export function escapeForEditing(text) {
+  return text.replace(/\\/g, '\\\\').replace(/\n/g, '\\n');
+}
+
+/**
+ * Returns a message that was edited on one line (see escapeForEditing).
+ * @param {string} text
+ * @returns {string}
+ */
+export function unescapeFromEditing(text) {
+  return text.replace(/\\(\\|n)/g, (_match, escaped) => escaped === 'n' ? '\n' : '\\');
 }
