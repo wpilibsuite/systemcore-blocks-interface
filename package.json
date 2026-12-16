@@ -49,6 +49,7 @@
     "test": "vitest",
     "gen": "node src/Blockly/gen.js",
     "blocks-to-svg": "node scripts/blocks_to_svg/blocks_to_svg.mjs",
+    "translation-review": "node scripts/translation_review/translation_review.mjs",
     "dev": "vite",
     "tscheck": "npx tsc -b --noEmit"
   },
