@@ -29,6 +29,10 @@
 //                         of a new project is used.
 //   --gamepads <config>   Gamepad types by port, like "0=XBOX Gamepad,2=Steam Controller", which
 //                         replace the ones from the project info. Use None to remove a port.
+//   --library-colors <file>
+//                         A JSON file with the colors of libraries by library name, like
+//                         {"rev_robotics": "#F57C00"}, for the spot on blocks from a library.
+//                         Libraries aren't installed, so without this the spot is only outlined.
 //
 // The blocks are rendered by the frontend code, bundled with vite, in headless Chromium with
 // Playwright, so npm install (and npx playwright install chromium) has to have been run.
@@ -44,14 +48,37 @@ const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPO_DIR = path.resolve(SCRIPT_DIR, '..', '..');
 const MODULE_TYPES = ['robot', 'mechanism', 'opmode'];
 const PROJECT_INFO_FILE_NAME = 'project.info.json';
+const COLOR_PATTERN = /^#[0-9A-Fa-f]{6}$/;
 
 // npm run changes to the repo directory, but sets INIT_CWD to the directory it was run from.
 const CALLER_DIR = process.env.INIT_CWD ?? process.cwd();
 
 const USAGE = 'Usage: node scripts/blocks_to_svg/blocks_to_svg.mjs ' +
     '[-o <file>] [--lang <languages>] [--block <type[:name]>] [--theme <name>] [--renderer <name>] [--module-type <type>] ' +
-    '[--project-info <file>] [--gamepads <port=type,...>] ' +
+    '[--project-info <file>] [--gamepads <port=type,...>] [--library-colors <file>] ' +
     '<blocks.json> [output_dir]';
+
+/**
+ * Reads a --library-colors file: a JSON object with the color of each library, as #RRGGBB, by
+ * library name.
+ */
+function readLibraryColors(file) {
+  let colors;
+  try {
+    colors = JSON.parse(fs.readFileSync(file, 'utf-8'));
+  } catch (e) {
+    throw new Error(`Can't read ${file}: ${e.message}`);
+  }
+  if (!colors || typeof colors !== 'object' || Array.isArray(colors)) {
+    throw new Error(`${file} must have a JSON object of library names and colors, like {"rev_robotics": "#F57C00"}`);
+  }
+  for (const [name, color] of Object.entries(colors)) {
+    if (typeof color !== 'string' || !COLOR_PATTERN.test(color)) {
+      throw new Error(`The color of ${name} in ${file} must be a color like "#1E88E5"`);
+    }
+  }
+  return colors;
+}
 
 /** Parses a --gamepads value, like "0=XBOX Gamepad,2=Steam Controller", into a gamepad config. */
 function parseGamepads(value) {
@@ -78,7 +105,7 @@ function parseArgs(args) {
       console.log(USAGE);
       process.exit(0);
     }
-    const match = arg.match(/^(-o|--output|--lang|--block|--theme|--renderer|--module-type|--project-info|--gamepads)(?:=(.*))?$/);
+    const match = arg.match(/^(-o|--output|--lang|--block|--theme|--renderer|--module-type|--project-info|--gamepads|--library-colors)(?:=(.*))?$/);
     if (match) {
       const value = match[2] ?? args[++i];
       if (value === undefined) {
@@ -90,6 +117,8 @@ function parseArgs(args) {
         projectInfoFile = path.resolve(CALLER_DIR, value);
       } else if (match[1] === '--gamepads') {
         options.gamepads = parseGamepads(value);
+      } else if (match[1] === '--library-colors') {
+        options.libraryColors = readLibraryColors(path.resolve(CALLER_DIR, value));
       } else if (match[1] === '--lang') {
         languages = value.split(',').map(language => language.trim()).filter(language => language);
       } else {

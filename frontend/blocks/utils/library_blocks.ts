@@ -12,6 +12,7 @@ import { createFieldSpotColor } from '../../fields/field_spot_color';
 import { getLocalizedDisplayName } from '../../libraries/library_i18n';
 import {
     getInstalledLibrary,
+    getLibraryColor,
     getLibraryForPythonName,
     isLibraryPythonModule } from '../../libraries/library_registry';
 import { LibraryInfo, libraryInfoToString } from './python_json_types';
@@ -56,7 +57,7 @@ export function updateLibrarySpotColor(
     existing?.getParentInput().removeField(FIELD_LIBRARY_SPOT, true);
     return;
   }
-  const color = getInstalledLibrary(library.name)?.metadata.color ?? '';
+  const color = getLibraryColor(library.name) ?? '';
   const tooltip = () => getLibrarySpotTooltip(library);
   if (existing && existing.getParentInput() === input && input.fieldRow[0] === existing) {
     // The spot isn't saved, so changing it shouldn't fire a change event.

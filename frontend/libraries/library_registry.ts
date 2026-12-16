@@ -17,6 +17,9 @@ import {
 // The installed libraries, by the names of the top level python packages and modules they provide.
 const librariesByPythonModule: Map<string, Library> = new Map();
 const librariesByName: Map<string, Library> = new Map();
+// Colors for libraries that aren't installed, by library name. Used by scripts that render blocks
+// without installing the libraries they come from.
+let libraryColors: {[libraryName: string]: string} = {};
 
 export function setInstalledLibraries(libraries: Library[]): void {
   librariesByPythonModule.clear();
@@ -62,6 +65,23 @@ export function getInstalledLibraries(): Library[] {
 /** Returns the installed library with the given name, or undefined if it isn't installed. */
 export function getInstalledLibrary(name: string): Library | undefined {
   return librariesByName.get(name);
+}
+
+/**
+ * Sets the colors, as #RRGGBB, of libraries that aren't installed, by library name. An installed
+ * library's own color is used instead of the one given here.
+ */
+export function setLibraryColors(colors: {[libraryName: string]: string}): void {
+  libraryColors = { ...colors };
+}
+
+/**
+ * Returns the color of the library with the given name: the installed library's color, or else
+ * the one given to setLibraryColors, or undefined if neither has a color for it.
+ */
+export function getLibraryColor(name: string): string | undefined {
+  const library = librariesByName.get(name);
+  return library ? library.metadata.color : libraryColors[name];
 }
 
 /**
