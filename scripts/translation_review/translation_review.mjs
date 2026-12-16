@@ -2,18 +2,17 @@
 
 // Keeps track of which translations have been reviewed by a native speaker.
 //
-// Usage: node scripts/translation_review/translation_review.mjs <command> ...
-//    or: npm run translation-review <command> ...
+// Usage: node scripts/translation_review/translation_review.mjs <lang> | status [<lang>...]
+//    or: npm run translation-review <lang> | status [<lang>...]
 //
-// Commands:
-//   status [<lang>...]           For each language (or the given ones), how many messages have
-//                                been reviewed and how many need review. Adds a __TODO__ note to
-//                                the locale file of a language that has messages that need
-//                                review, and removes it from one that doesn't.
-//   review <lang>                 Goes through the messages in <lang> that need review, one at a
-//                                time. For each, press a to accept it (mark it reviewed), m to
-//                                modify the translation and mark it reviewed, s to skip it, or q
-//                                to quit. Each change is saved right away. Then shows its status.
+//   <lang>               Goes through the messages in <lang> that need review, one at a time. For
+//                        each, press a to accept it (mark it reviewed), m to modify the
+//                        translation and mark it reviewed, s to skip it, or q to quit. Each
+//                        change is saved right away. Then shows its status.
+//   status [<lang>...]   For each language (or the given ones), how many messages have been
+//                        reviewed and how many need review. Adds a __TODO__ note to the locale
+//                        file of a language that has messages that need review, and removes it
+//                        from one that doesn't.
 //
 // Each language's review file is frontend/i18n/review/<lang>.json (see review.mjs). A message
 // needs review again when its English text or its translation changes.
@@ -43,11 +42,11 @@ const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
 const LOCALES_DIR = path.join(ROOT_DIR, 'frontend/i18n/locales');
 const REVIEW_DIR = path.join(ROOT_DIR, 'frontend/i18n/review');
 
-const USAGE = `Usage: npm run translation-review <command> ...
+const USAGE = `Usage: npm run translation-review <lang> | status [<lang>...]
 
-  status [<lang>...]           How many messages need review. Adds or removes the __TODO__ notes.
-  review <lang>                Goes through the messages in <lang> that need review, one at a time,
-                               to accept, modify, or skip each one.`;
+  <lang>               Goes through the messages in <lang> that need review, one at a time, to
+                       accept, modify, or skip each one.
+  status [<lang>...]   How many messages need review. Adds or removes the __TODO__ notes.`;
 
 function fail(message) {
   console.error(message);
@@ -226,7 +225,7 @@ async function askForTranslation(code, key, englishText, translation) {
 async function review(code) {
   checkLanguage(code);
   if (!process.stdin.isTTY) {
-    fail('review asks a question about each message, so it has to be run in a terminal.');
+    fail('Reviewing asks a question about each message, so it has to be run in a terminal.');
   }
   const {english, translations} = load(code);
   const {keys, changed} = getKeysToReview(code);
@@ -287,15 +286,11 @@ function printSummary(code, counts) {
   status([code]);
 }
 
-const [command, ...args] = process.argv.slice(2);
-switch (command) {
-  case 'status':
-    status(args);
-    break;
-  case 'review':
-    if (args.length !== 1) fail(USAGE);
-    await review(args[0]);
-    break;
-  default:
-    fail(USAGE);
+const args = process.argv.slice(2);
+if (args[0] === 'status') {
+  status(args.slice(1));
+} else if (args.length === 1 && !args[0].startsWith('-')) {
+  await review(args[0]);
+} else {
+  fail(USAGE);
 }

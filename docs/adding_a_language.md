@@ -88,11 +88,11 @@ hash of the English text and the translation at the time. A message needs review
 file, or if its English text or its translation has changed since it was reviewed, so messages that
 are added or changed later need review without anyone having to remember to say so.
 
-To review a language, run `review`, which shows the messages that need review one at a time,
-with their English text:
+To review a language, run `npm run translation-review` with its code. It shows the messages that
+need review one at a time, with their English text:
 
 ```bash
-npm run translation-review review is
+npm run translation-review is
 ```
 
 For each message, press a key:
@@ -111,7 +111,7 @@ The changes to `is.json` and its review file go in the same PR. Who reviewed the
 history. Only a native speaker should review translations.
 
 `npm run translation-review status` shows how many messages in each language have been reviewed.
-`status` and `review` keep each locale file's `__TODO__` note up to date: they add one saying that
+`status` and reviewing keep each locale file's `__TODO__` note up to date: they add one saying that
 some strings need review to a language that has messages that need review, and remove it from one
 that doesn't. A note that is already there is left as it is until everything has been reviewed.
 After adding or changing English messages, run `status` and commit the notes it adds.
