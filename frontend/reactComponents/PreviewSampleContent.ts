@@ -9,15 +9,6 @@
 import * as storageModule from '../storage/module';
 import * as storageModuleContent from '../storage/module_content';
 
-// Returns an mrc_gamepad_analog block for the left stick X axis of gamepad 0. Axis '0' is the left
-// stick X axis of a generic gamepad, which is what is used when no gamepad type is configured.
-function leftStickXBlock(): {[key: string]: any} {
-  return {
-    type: 'mrc_gamepad_analog',
-    fields: { GAMEPAD_PORT: '0', GAMEPAD_AXIS: '0' },
-  };
-}
-
 const SAMPLE_PREVIEW_BLOCKS: {[key: string]: any} = {
   blocks: {
     languageVersion: 0,
@@ -46,7 +37,9 @@ const SAMPLE_PREVIEW_BLOCKS: {[key: string]: any} = {
                     type: 'logic_compare',
                     fields: { OP: 'NEQ' },
                     inputs: {
-                      A: { block: leftStickXBlock() },
+                      A: {
+                        block: { type: 'mrc_gamepad_analog', fields: { GAMEPAD_PORT: '0', GAMEPAD_AXIS: '0' } },
+                      },
                       B: { block: { type: 'math_number', fields: { NUM: 0 } } },
                     },
                   },
@@ -81,7 +74,9 @@ const SAMPLE_PREVIEW_BLOCKS: {[key: string]: any} = {
                           fields: { MODULE_OR_CLASS: 'Color', VAR: 'GREEN' },
                         },
                       },
-                      ARG2: { block: leftStickXBlock() },
+                      ARG2: {
+                        block: { type: 'mrc_gamepad_analog', fields: { GAMEPAD_PORT: '0', GAMEPAD_AXIS: '0' } },
+                      },
                     },
                   },
                 },
