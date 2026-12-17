@@ -59,7 +59,7 @@ export function getToolboxItems(
     contents,
     [
       getLogicCategory(),
-      ...(editor.getShowLoopBlocks() ? [getLoopCategory()] : []),
+      ...(editor.getShowLoopBlocks() ? [getLoopCategory(editor.getBlocklyWorkspace().RTL)] : []),
       getMathCategory(),
       getTextCategory(),
       getListsCategory(),
