@@ -216,5 +216,12 @@ export const getCategory = () => ({
               },
             },
           },
+        {
+            kind: 'block',
+            type: 'mrc_misc_comment',
+            fields: {
+                COMMENT: Blockly.Msg['COMMENT_DEFAULT_TEXT'],
+            },
+        },
     ],
 });

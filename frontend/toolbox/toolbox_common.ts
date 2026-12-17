@@ -8,11 +8,9 @@ import * as robotPyToolbox from './robotpy_toolbox';
 import * as runtimePyToolbox from './runtimepy_toolbox';
 import * as toolboxItems from './items';
 import { getCategory as getLogicCategory } from './logic_category';
-import { getCategory as getLoopCategory } from './loop_category';
 import { getCategory as getMathCategory } from './math_category';
 import { getCategory as getTextCategory } from './text_category';
 import { getCategory as getListsCategory } from './lists_category';
-import { getCategory as getMiscCategory } from './misc_category';
 import { getCategories as getMethodsCategories } from './methods_category';
 import { getCategory as getVariablesCategory } from './variables_category';
 import { Editor } from '../editor/editor';
@@ -60,11 +58,9 @@ export function getToolboxItems(
     contents,
     [
       getLogicCategory(),
-      getLoopCategory(),
       getMathCategory(),
       getTextCategory(),
       getListsCategory(),
-      getMiscCategory(),
       {
         kind: 'sep',
       },
