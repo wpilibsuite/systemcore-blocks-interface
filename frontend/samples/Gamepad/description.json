@@ -1,0 +1,10 @@
+{
+    "description": "This demonstrates usage of a gamepad",
+    "tags": [
+        "gamepad",
+        "driver station display",
+        "rumble",
+        "leds"
+    ],
+    "initialTab": "Teleop"
+}
