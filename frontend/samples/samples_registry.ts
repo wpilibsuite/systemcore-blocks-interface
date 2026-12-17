@@ -24,6 +24,9 @@ export interface Sample {
   sampleName: string;
   description: string;
   tags: string[];
+  // The class name of the module whose tab is shown first (description.json's initialTab), or
+  // undefined to show the robot first.
+  initialTab?: string;
   // fileName (e.g. 'Robot.robot.json') -> file content text, as it would be stored in a project
   // directory. Includes project.info.json and every module file, but not description.json.
   files: { [fileName: string]: string };
@@ -37,6 +40,7 @@ export interface Sample {
 interface DescriptionJson {
   description?: string;
   tags?: string[];
+  initialTab?: string;
 }
 
 const DESCRIPTION_FILE_NAME = 'description.json';
@@ -64,6 +68,7 @@ function buildSample(sampleName: string, filesContent: { [fileName: string]: unk
       const description = content as DescriptionJson;
       sample.description = description.description || '';
       sample.tags = description.tags || [];
+      sample.initialTab = description.initialTab;
       continue;
     }
 
