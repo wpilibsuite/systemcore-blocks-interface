@@ -100,6 +100,7 @@ export interface TabsProps {
   theme: string;
   renderer: string;
   showSimpleClassNames: boolean;
+  showLoopBlocks: boolean;
   shownPythonToolboxCategories: Set<string>;
   libraries: Library[];
   libraryToolbox: LibraryToolbox;
@@ -833,6 +834,7 @@ export const Component = React.forwardRef<TabsRef, TabsProps>((props, ref): Reac
                     theme={props.theme}
                     renderer={props.renderer}
                     showSimpleClassNames={props.showSimpleClassNames}
+                    showLoopBlocks={props.showLoopBlocks}
                     shownPythonToolboxCategories={props.shownPythonToolboxCategories}
                     libraries={props.libraries}
                     libraryToolbox={props.libraryToolbox}
