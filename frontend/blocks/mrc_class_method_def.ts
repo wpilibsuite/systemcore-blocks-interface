@@ -611,18 +611,23 @@ export function getInitBlockOrButton(
   return new toolboxItems.Block(BLOCK_NAME, extraState, fields, null);
 }
 
+/**
+ * Returns the blocks for overriding the given methods of the given base class, in the order of
+ * methodNames. specialInstanceMethods are methods that aren't in the base class's python data.
+ */
 export function getBaseClassBlocks(
-    workspace: Blockly.WorkspaceSvg, baseClassName: string, methodNamesOverrideable: string[],
-    methodNamesAlreadyOverridden: string[]): toolboxItems.ContentsType[] {
-  const classData = getClassData(baseClassName);
-  if (classData) {
-    return getBlocksForInstanceMethods(
-        workspace,
-        classData.instanceMethods
-            .filter(functionData => methodNamesOverrideable.includes(functionData.functionName)),
-        methodNamesAlreadyOverridden);
-  }
-  return [];
+    workspace: Blockly.WorkspaceSvg, baseClassName: string, methodNames: string[],
+    methodNamesAlreadyOverridden: string[],
+    specialInstanceMethods: FunctionData[] = []): toolboxItems.ContentsType[] {
+  const instanceMethods = [
+    ...(getClassData(baseClassName)?.instanceMethods ?? []),
+    ...specialInstanceMethods,
+  ];
+  return getBlocksForInstanceMethods(
+      workspace,
+      methodNames.flatMap(methodName => instanceMethods.filter(
+          functionData => functionData.functionName === methodName)),
+      methodNamesAlreadyOverridden);
 }
 
 export function getBlocksForInstanceMethods(
