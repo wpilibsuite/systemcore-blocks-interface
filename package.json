@@ -45,7 +45,7 @@
     "package:backend": "rsync -a --delete --delete-excluded --exclude=venv --exclude=__pycache__ --exclude='test*' backend/ packaging/overlay/opt/blocks/backend",
     "package:cache": "cd packaging && ./buildCache.sh",
     "package:venv": "cd packaging && ./buildVenv.sh",
-    "package:dist": "rsync -a dist/ packaging/overlay/opt/blocks/dist",
+    "package:dist": "rsync -a --delete dist/ packaging/overlay/opt/blocks/dist",
     "test": "vitest",
     "gen": "node src/Blockly/gen.js",
     "blocks-to-svg": "node scripts/blocks_to_svg/blocks_to_svg.mjs",
