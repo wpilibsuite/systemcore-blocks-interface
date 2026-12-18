@@ -10,7 +10,8 @@
  */
 
 import * as Blockly from 'blockly/core';
-import { getLibraryPythonData, setLibraryPythonData } from '../blocks/utils/python';
+import robotPyData from '../blocks/utils/generated/robotpy_data.json';
+import { getLibraryPythonData, setLibraryPythonData, setRobotPyData } from '../blocks/utils/python';
 import { PythonData } from '../blocks/utils/python_json_types';
 import { pascalCaseToSnakeCase } from '../storage/names';
 import * as pythonDataToolbox from '../toolbox/python_data_toolbox';
@@ -23,6 +24,10 @@ import { collectPythonData } from './library_registry';
  * in a category. The library's locale files have to have this message.
  */
 export const MORE_BLOCKS_MESSAGE_KEY = 'MORE_BLOCKS';
+
+// The library's python data can use RobotPy's classes, enums, and aliases. This file is only used
+// when a library is built, so the data can be imported here without making the app larger.
+setRobotPyData(robotPyData as PythonData);
 
 /**
  * Returns the toolbox files for the given python modules and classes of the library, keyed by

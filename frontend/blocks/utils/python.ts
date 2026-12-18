@@ -13,7 +13,6 @@ import {
     organizeVarDataByType,
     PythonData,
     VariableGettersAndSetters } from './python_json_types';
-import generatedRobotPyData from './generated/robotpy_data.json';
 import generatedRuntimePython from './generated/runtime_python.json';
 
 import * as PythonEnum from "../mrc_get_python_enum_value";
@@ -104,7 +103,8 @@ export const UTILITY_DECORATOR_CLASS = MODULE_NAME_WPILIB_BLOCKS + '.Utility';
 export const NAME_DECORATOR_CLASS = MODULE_NAME_WPILIB_BLOCKS + '.Name';
 export const GROUP_DECORATOR_CLASS = MODULE_NAME_WPILIB_BLOCKS + '.Group';
 
-export const robotPyData = generatedRobotPyData as PythonData;
+// Modules and classes from RobotPy. This is empty until setRobotPyData is called.
+export const robotPyData = new PythonData();
 export const runtimePyData = generatedRuntimePython as PythonData;
 
 // Modules and classes from third party libraries. See setLibraryPythonData.
@@ -116,6 +116,16 @@ allPythonData.push(runtimePyData);
 allPythonData.push(libraryPyData);
 
 export const componentClasses: ClassData[] = []
+
+// Sets the modules and classes from RobotPy (generated/robotpy_data.json). This has to be called
+// before initialize. The app does this with loadRobotPyData in robotpy_data_loader.ts, so that the
+// data isn't in the app's JavaScript. Tests and scripts import the JSON file instead.
+export function setRobotPyData(pythonData: PythonData) {
+  robotPyData.modules = pythonData.modules;
+  robotPyData.classes = pythonData.classes;
+  robotPyData.aliases = pythonData.aliases;
+  robotPyData.subclasses = pythonData.subclasses;
+}
 
 // Initializes enum and variable blocks for python modules and classes.
 export function initialize() {

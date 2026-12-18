@@ -15,7 +15,9 @@ import * as CustomBlocks from '../../frontend/blocks/setup_custom_blocks';
 import { FALLBACK_LANGUAGE, setBlocklyLocale } from '../../frontend/i18n/languages';
 import * as fieldGamepads from '../../frontend/fields/field_gamepads';
 import { customTokens } from '../../frontend/blocks/tokens';
-import { initialize as initializePythonBlocks } from '../../frontend/blocks/utils/python';
+import robotPyData from '../../frontend/blocks/utils/generated/robotpy_data.json';
+import { initialize as initializePythonBlocks, setRobotPyData } from '../../frontend/blocks/utils/python';
+import { PythonData } from '../../frontend/blocks/utils/python_json_types';
 import * as workspaces from '../../frontend/blocks/utils/workspaces';
 import * as storageModule from '../../frontend/storage/module';
 import type { GamepadConfig } from '../../frontend/storage/project';
@@ -69,6 +71,7 @@ async function initialize(): Promise<void> {
     interpolation: { escapeValue: false },
   });
   CustomBlocks.setup(Object.create(null));
+  setRobotPyData(robotPyData as PythonData);
   initializePythonBlocks();
   initialized = true;
 }

@@ -31,12 +31,45 @@ function dependenciesJsonPlugin(): Plugin {
   };
 }
 
+/**
+ * Minifies the RobotPy data, which the app fetches when it starts, and preloads it, so that the
+ * browser downloads it at the same time as the JavaScript.
+ */
+function robotPyDataPlugin(): Plugin {
+  const isRobotPyData = (fileName: string) => /robotpy_data-[^/]*\.json$/.test(fileName);
+  let base = "/";
+  return {
+    name: "robotpy-data",
+    apply: "build",
+    configResolved(config) {
+      base = config.base;
+    },
+    generateBundle(_options, bundle) {
+      for (const output of Object.values(bundle)) {
+        if (output.type === "asset" && isRobotPyData(output.fileName)) {
+          output.source = JSON.stringify(JSON.parse(output.source.toString()));
+        }
+      }
+    },
+    transformIndexHtml: {
+      order: "post",
+      handler(_html, { bundle }) {
+        return Object.keys(bundle ?? {}).filter(isRobotPyData).map(fileName => ({
+          tag: "link",
+          attrs: { rel: "preload", as: "fetch", crossorigin: true, href: base + fileName },
+          injectTo: "head" as const,
+        }));
+      },
+    },
+  };
+}
+
 export default defineConfig({
   base: '/blocks/',
   resolve: {
     tsconfigPaths: true,
   },
-  plugins: [react(), licenseCheckerPlugin(), dependenciesJsonPlugin(), viteStaticCopy({
+  plugins: [react(), licenseCheckerPlugin(), dependenciesJsonPlugin(), robotPyDataPlugin(), viteStaticCopy({
     targets: [
       {
         src: 'oss-attribution/*',
