@@ -6,12 +6,16 @@
 import * as Antd from 'antd';
 import * as React from 'react';
 import { CopyOutlined as CopyIcon } from '@ant-design/icons';
-import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
+import { PrismLight as SyntaxHighlighter } from 'react-syntax-highlighter';
+import python from 'react-syntax-highlighter/dist/esm/languages/prism/python';
 import SiderCollapseTrigger from './SiderCollapseTrigger';
 import { dracula, oneLight } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
 import type { MessageInstance } from 'antd/es/message/interface';
 import { useTranslation } from 'react-i18next';
+
+// Only Python is registered, because including every language makes the app much larger.
+SyntaxHighlighter.registerLanguage('python', python);
 
 /** Function type for setting string values. */
 type StringFunction = (input: string) => void;
