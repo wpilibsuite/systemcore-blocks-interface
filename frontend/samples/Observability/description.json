@@ -1,0 +1,11 @@
+{
+    "description": "This demonstrates the various types of observability",
+    "tags": [
+        "observability",
+        "alerts",
+        "driver station display",
+        "telemetry",
+        "tunables"
+    ],
+    "initialTab": "Alerts"
+}

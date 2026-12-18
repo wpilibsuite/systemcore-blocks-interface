@@ -1,0 +1,344 @@
+{
+  "moduleType": "opmode",
+  "moduleId": "eNKl/ZGqIQm#(_[vbsda",
+  "blocks": {
+    "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+        {
+          "type": "mrc_opmode_details",
+          "id": "u4v{Di=+VC#$9h)}0Xm`",
+          "x": 10,
+          "y": 10,
+          "deletable": false,
+          "fields": {
+            "TYPE": "Teleop",
+            "ENABLED": true,
+            "NAME": "",
+            "GROUP": "",
+            "DESCRIPTION": ""
+          },
+          "inputs": {
+            "FOREGROUND_COLOR": {
+              "shadow": {
+                "type": "mrc_get_python_variable",
+                "id": "x?[iY+jasp;hpti[_$M=",
+                "extraState": {
+                  "varKind": "class",
+                  "moduleOrClassName": "wpiutil.Color",
+                  "varType": "wpiutil.Color",
+                  "importModule": "wpiutil"
+                },
+                "fields": {
+                  "MODULE_OR_CLASS": "Color",
+                  "VAR": "WHITE"
+                }
+              }
+            },
+            "BACKGROUND_COLOR": {
+              "shadow": {
+                "type": "mrc_get_python_variable",
+                "id": "!}ZsCBnabn|N[6Rid/8H",
+                "extraState": {
+                  "varKind": "class",
+                  "moduleOrClassName": "wpiutil.Color",
+                  "varType": "wpiutil.Color",
+                  "importModule": "wpiutil"
+                },
+                "fields": {
+                  "MODULE_OR_CLASS": "Color",
+                  "VAR": "BLACK"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "mrc_class_method_def",
+          "id": "ux]A1oP[q3=[}p,9{DI/",
+          "x": 10,
+          "y": 210,
+          "editable": false,
+          "extraState": {
+            "methodId": "ux]A1oP[q3=[}p,9{DI/",
+            "canChangeSignature": false,
+            "canBeCalledWithinClass": false,
+            "canBeCalledOutsideClass": false,
+            "returnType": "None",
+            "params": [],
+            "pythonMethodName": "__init__"
+          },
+          "fields": {
+            "NAME": "init"
+          },
+          "inputs": {
+            "STACK": {
+              "block": {
+                "type": "variables_set",
+                "id": "!1yRl2QpmOk!`5aD7jCS",
+                "fields": {
+                  "VAR": {
+                    "id": "9Pe22:_1KMp7sN15+R3S"
+                  }
+                },
+                "inputs": {
+                  "VALUE": {
+                    "block": {
+                      "type": "mrc_call_python_function",
+                      "id": "{4f/;y@S=,JJ(CyB3Y$n",
+                      "extraState": {
+                        "functionKind": "constructor",
+                        "returnType": "wpiutil.Alert",
+                        "args": [
+                          {
+                            "name": "id",
+                            "type": "str"
+                          },
+                          {
+                            "name": "text",
+                            "type": "str"
+                          },
+                          {
+                            "name": "level",
+                            "type": "wpiutil.Alert.Level"
+                          }
+                        ],
+                        "tooltip": "Creates a new alert in the default group - \"Alerts\".\n\n:param text:  Text to be displayed when the alert is active.\n:param id:    Alert identifier. This should be unique within the group.\n:param level: Alert urgency level.",
+                        "importModule": "wpiutil",
+                        "moduleOrClassName": "wpiutil.Alert"
+                      },
+                      "fields": {
+                        "MODULE_OR_CLASS": "Alert"
+                      },
+                      "inputs": {
+                        "ARG0": {
+                          "shadow": {
+                            "type": "text",
+                            "id": "lOjds--gPeqH0pAu1y+W",
+                            "fields": {
+                              "TEXT": "Alert1"
+                            }
+                          }
+                        },
+                        "ARG1": {
+                          "shadow": {
+                            "type": "text",
+                            "id": "cJZo%#O~O:/byE9B5a[v",
+                            "fields": {
+                              "TEXT": "User Alert"
+                            }
+                          }
+                        },
+                        "ARG2": {
+                          "shadow": {
+                            "type": "mrc_get_python_enum_value",
+                            "id": "90v,OkskW%/NouUf!8?Z",
+                            "extraState": {
+                              "enumType": "wpiutil.Alert.Level",
+                              "importModule": "wpiutil"
+                            },
+                            "fields": {
+                              "ENUM_TYPE": "Level",
+                              "ENUM_VALUE": "HIGH"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "mrc_class_method_def",
+          "id": "GhmKvbsWW?IzfSFwv|QN",
+          "x": 10,
+          "y": 410,
+          "editable": false,
+          "extraState": {
+            "methodId": "GhmKvbsWW?IzfSFwv|QN",
+            "canChangeSignature": false,
+            "canBeCalledWithinClass": false,
+            "canBeCalledOutsideClass": false,
+            "returnType": "None",
+            "params": []
+          },
+          "fields": {
+            "NAME": "periodic"
+          },
+          "inputs": {
+            "STACK": {
+              "block": {
+                "type": "mrc_call_python_function",
+                "id": "(i$/9Q};c@1ttm,doG[#",
+                "extraState": {
+                  "functionKind": "static",
+                  "returnType": "None",
+                  "args": [
+                    {
+                      "name": "color",
+                      "type": "wpiutil.Color"
+                    },
+                    {
+                      "name": "line",
+                      "type": "str"
+                    }
+                  ],
+                  "importModule": "wpilib_blocks",
+                  "moduleOrClassName": "wpilib_blocks.DriverStationDisplay"
+                },
+                "fields": {
+                  "MODULE_OR_CLASS": "DriverStationDisplay",
+                  "FUNC": "add_line"
+                },
+                "inputs": {
+                  "ARG0": {
+                    "shadow": {
+                      "type": "mrc_get_python_variable",
+                      "id": "/|I5rh?Crb_jZAJgE=K*",
+                      "extraState": {
+                        "varKind": "class",
+                        "moduleOrClassName": "wpiutil.Color",
+                        "varType": "wpiutil.Color",
+                        "importModule": "wpiutil"
+                      },
+                      "fields": {
+                        "MODULE_OR_CLASS": "Color",
+                        "VAR": "WHITE"
+                      }
+                    }
+                  },
+                  "ARG1": {
+                    "shadow": {
+                      "type": "text",
+                      "id": "#^[/~S;vWe?*R/Z:EtWK",
+                      "fields": {
+                        "TEXT": "Press A button to turn on alert, B to turn off"
+                      }
+                    }
+                  }
+                },
+                "next": {
+                  "block": {
+                    "type": "controls_if",
+                    "id": ",;`s0`9dvQ}d^1BzP2Eq",
+                    "extraState": {
+                      "elseIfCount": 1
+                    },
+                    "inputs": {
+                      "IF0": {
+                        "block": {
+                          "type": "mrc_gamepad_boolean",
+                          "id": "A[V1z6HsuU4gF55a+/xB",
+                          "fields": {
+                            "GAMEPAD_PORT": "0",
+                            "GAMEPAD_BUTTON": "0",
+                            "GAMEPAD_ACTION": "IS_DOWN"
+                          }
+                        }
+                      },
+                      "DO0": {
+                        "block": {
+                          "type": "mrc_call_python_function",
+                          "id": "oNF}-!a7|=:zb7Iup[%2",
+                          "extraState": {
+                            "functionKind": "instance_variable",
+                            "returnType": "None",
+                            "args": [
+                              {
+                                "name": "active",
+                                "type": "bool"
+                              }
+                            ],
+                            "tooltip": "Sets whether the alert should currently be displayed. This method can be\nsafely called periodically.\n\n:param active: Whether to display the alert.",
+                            "moduleOrClassName": "wpiutil.Alert"
+                          },
+                          "fields": {
+                            "VAR": {
+                              "id": "9Pe22:_1KMp7sN15+R3S"
+                            },
+                            "FUNC": "set"
+                          },
+                          "inputs": {
+                            "ARG0": {
+                              "shadow": {
+                                "type": "logic_boolean",
+                                "id": "F`^cH5rz[,eQ!-Z96,{C",
+                                "fields": {
+                                  "BOOL": "TRUE"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "IF1": {
+                        "block": {
+                          "type": "mrc_gamepad_boolean",
+                          "id": "w/xC@kMn4@TjeK[_R9@%",
+                          "fields": {
+                            "GAMEPAD_PORT": "0",
+                            "GAMEPAD_BUTTON": "1",
+                            "GAMEPAD_ACTION": "IS_DOWN"
+                          }
+                        }
+                      },
+                      "DO1": {
+                        "block": {
+                          "type": "mrc_call_python_function",
+                          "id": "}yd(pJLCj,2|^jXt6fBh",
+                          "extraState": {
+                            "functionKind": "instance_variable",
+                            "returnType": "None",
+                            "args": [
+                              {
+                                "name": "active",
+                                "type": "bool"
+                              }
+                            ],
+                            "tooltip": "Sets whether the alert should currently be displayed. This method can be\nsafely called periodically.\n\n:param active: Whether to display the alert.",
+                            "moduleOrClassName": "wpiutil.Alert"
+                          },
+                          "fields": {
+                            "VAR": {
+                              "id": "9Pe22:_1KMp7sN15+R3S"
+                            },
+                            "FUNC": "set"
+                          },
+                          "inputs": {
+                            "ARG0": {
+                              "shadow": {
+                                "type": "logic_boolean",
+                                "id": "[qr8d[g)+1ny}5r^7w=+",
+                                "fields": {
+                                  "BOOL": "FALSE"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "variables": [
+      {
+        "name": "my_alert",
+        "id": "9Pe22:_1KMp7sN15+R3S",
+        "type": "wpiutil.Alert"
+      }
+    ]
+  },
+  "mechanisms": [],
+  "components": [],
+  "privateComponents": [],
+  "methods": []
+}
