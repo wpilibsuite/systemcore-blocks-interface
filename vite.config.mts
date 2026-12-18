@@ -98,6 +98,20 @@ export default defineConfig({
   server: {
     port: 3000,
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          // These are large and rarely change, so they are in their own files, which browsers can
+          // keep using when a new version of the app is installed.
+          groups: [
+            { name: "blockly", test: /node_modules[\\/]blockly[\\/]/ },
+            { name: "antd", test: /node_modules[\\/](antd|@ant-design|@rc-component)[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
   define: {
     '__APP_VERSION__': JSON.stringify(process.env.npm_package_version || '0.0.0'),
     '__APP_NAME__': JSON.stringify(process.env.npm_package_name || 'BlocksA'),
