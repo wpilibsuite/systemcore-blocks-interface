@@ -1,4 +1,5 @@
 {
+  "__TODO__": "These strings were created with the assistance of various AI tools and need to be reviewed by a native Turkish speaker. If you are a native speaker, see \"Reviewing translations\" in docs/adding_a_language.md for how to review them.",
   "moveComponentDialog": {
     "title": "{{componentName}} bileşenini şuraya taşı"
   },
@@ -16,7 +17,6 @@
   "MOVE_BLOCKS_CHANGES_OTHER_TABS": "Bu işlem diğer sekmeleri de değiştirir, bu yüzden Geri Al işlemi hepsini geri alamaz.",
   "MOVE_BLOCKS_SUCCESS": "Bloklar {{name}} içine taşındı ve sekmeler arası çağrı yapan bloklar güncellendi.",
   "MOVE_BLOCKS_FAILED": "Bloklar {{name}} içine taşınamadı.",
-  "__TODO__": "These strings were created with the assistance of various AI tools and need to be reviewed by a native Turkish speaker.",
   "mechanism_delete": "Mekanizmayı Sil",
   "mechanism_rename": "Mekanizmayı Yeniden Adlandır",
   "mechanism_copy": "Mekanizmayı Kopyala",
@@ -42,8 +42,17 @@
   "DOWNLOAD_ZIP_FAILED": "Proje zip dosyası indirilemedi.",
   "PORT_CONFLICT_TITLE": "Birden Fazla Kullanılan Portlar",
   "PORT_CONFLICT_MESSAGE": "Bu donanım portları birden fazla bileşen tarafından kullanılıyor:",
+  "STEPS_NEVER_STARTED_TITLE": "Hiçbir Zaman Başlayamayan Adımlar",
+  "STEPS_NEVER_STARTED_MESSAGE": "Bu adımların \"adımları başlat\" bloğu yok, bu yüzden hiçbir zaman başlayamazlar:",
   "MISSING_COMPONENT_CLASSES_TITLE": "Eksik Bileşen Sınıfları",
   "MISSING_COMPONENT_CLASSES_MESSAGE": "Bu proje, mevcut olmayan bileşen sınıflarını kullandığı için robota yüklenemiyor. Bu sınıfların geldiği kütüphaneleri Yönetim > Kütüphaneler bölümünden yükleyin veya bunları kullanan blokları şu modüllerden kaldırın:",
+  "MISSING_COMPONENT_CLASS_LIBRARY": "({{libraryName}} kütüphanesinden, sürüm {{libraryVersion}})",
+  "MISSING_LIBRARIES_TITLE": "Eksik Kütüphaneler",
+  "MISSING_LIBRARIES_MESSAGE": "Bu modül, mevcut olmayan kütüphanelerden bloklar kullanıyor:",
+  "MISSING_LIBRARIES_DEPLOY_MESSAGE": "Bu proje, yüklü olmayan kütüphanelerden bloklar içerdiği için robota yüklenemiyor. Bu kütüphaneleri Yönetim > Kütüphaneler bölümünden yükleyin veya bunları kullanan blokları şu modüllerden kaldırın:",
+  "MISSING_LIBRARY": "{{libraryName}}, sürüm {{libraryVersion}}",
+  "ADD_LIBRARY": "Kütüphane Ekle...",
+  "ADD_LIBRARIES": "Kütüphaneleri Ekle...",
   "OK": "Tamam",
   "APPLY": "Uygula",
   "DOWNLOAD_FAILED": "Proje indirilemedi.",
@@ -407,7 +416,7 @@
     "CODE_PANEL_RESIZE_TITLE": "Kod Panelini Yeniden Boyutlandır",
     "CODE_PANEL_RESIZE_DESC": "Kod panelini yeniden boyutlandırmak için bu kenarı sola veya sağa sürükleyin."
   },
-  "BLOCKLY":{
+  "BLOCKLY": {
     "OF_TYPE": "türünde",
     "MOVE_COMPONENT_TO_MECHANISM": "Bu bileşeni bir mekanizmaya taşı",
     "WITH": "ile",
@@ -463,6 +472,12 @@
     "SHOW_OUTPUT": "çıktıyı göster",
     "REPEAT_UNTIL": "şu olana kadar tekrarla",
     "JUMP_TO": "şuraya atla",
+    "WHEN_STOPPED": "durdurulduğunda",
+    "START_STEPS": "adımları başlat",
+    "STOP_STEPS": "adımları durdur",
+    "STEPS_DO_NOT_EXIST": "Bu sekmede \"%1\" adlı adımlar yok.",
+    "STEPS_NEVER_STARTED": "Bu adımlar hiçbir zaman başlayamaz. Başlamaları gereken yere bir \"adımları başlat\" bloğu ekleyin.",
+    "JUMP_CANNOT_GO_IN_WHEN_STOPPED": "Atla, \"durdurulduğunda\" içine konamaz.",
     "MORE_ROBOT_METHODS_LABEL": "Diğer Robot Metotları",
     "MORE_MECHANISM_METHODS_LABEL": "Diğer Mekanizma Metotları",
     "MORE_OPMODE_METHODS_LABEL": "Diğer OpMode Metotları",
@@ -548,7 +563,7 @@
       "PORT_HAS_NO_LEDS": "{{port}} numaralı oyun kumandası portundaki kumandada LED yok, bu yüzden bu blok hiçbir şey yapmaz.",
       "PORT_HAS_NO_INPUT": "{{port}} numaralı oyun kumandası portundaki kumandada {{name}} yok, bu yüzden bu blok hiçbir şey yapmaz. Başka birini seçin."
     },
-    "TOOLTIP":{
+    "TOOLTIP": {
       "GAMEPAD_SET_LEDS": "Oyun kumandasındaki LED'lerin rengini ayarlar. Tek LED rengi olan kumandalar kırmızı, yeşil ve mavinin en parlak olanını kullanır.",
       "EVALUATE_BUT_IGNORE_RESULT": "Bağlı bloğu çalıştırır ve sonucu yok sayar. Bir fonksiyonu çağırıp dönüş değerini yok saymanızı sağlar.",
       "SHOW_OUTPUT": "Bu bloğun çıktısını gizleyip bir komut olarak kullanılabilmesi için işareti kaldırın. Fonksiyonun döndürdüğü değer yok sayılır.",
@@ -563,6 +578,8 @@
       "COMPONENTS": "Bu bileşenler bu mekanizmada, robotta ve tüm OpMode'larda görünür.",
       "PRIVATE_COMPONENTS": "Bu bileşenler robotta veya OpMode'larda görünmez. Yalnızca bu mekanizmanın içinden erişilebilirler.",
       "JUMP_TO_STEP": "{{stepName}} adlı adıma atlar.",
+      "START_STEPS": "Zaten çalışmıyorlarsa {{stepsName}} adlı adımları başlatır.",
+      "STOP_STEPS": "Çalışıyorlarsa {{stepsName}} adlı adımları durdurur ve \"durdurulduğunda\" bloklarını çalıştırır.",
       "CALL_BUILTIN_FUNCTION": "{{functionName}} yerleşik fonksiyonunu çağırır.",
       "CALL_MODULE_FUNCTION": "{{moduleName}}.{{functionName}} modül fonksiyonunu çağırır.",
       "CALL_STATIC_METHOD": "{{className}}.{{functionName}} statik metodunu çağırır.",
@@ -613,7 +630,7 @@
       "WHEN": "Bir OpMode çalışırken koşulu tekrar tekrar kontrol eder. Koşul her doğru olduğunda içindeki bloklar çalıştırılır.",
       "STEPS": "Bir OpMode çalışırken adımları sırayla çalıştırır. Bir adımdaki bloklar, adımın koşulu doğru olana kadar tekrar tekrar çalıştırılır, ardından sonraki adım başlar. Bir OpMode her başladığında adımlar ilk adımdan yeniden başlar."
     },
-    "CATEGORY":{
+    "CATEGORY": {
       "LISTS": "Listeler",
       "HARDWARE": "Donanım",
       "COMPONENTS": "Bileşenler",
@@ -645,7 +662,7 @@
       "ALERTS_TOOLTIP": "Sorunları ve uyarıları panolarda gösterin.",
       "PAGINATION_TOTAL": "{{total}} öğeden {{start}}-{{end}}"
     },
-    "WARNING":{
+    "WARNING": {
       "GET_ENUM_VALUE_MISSING_ENUM": "Bu blok, artık var olmayan bir enum'dan bir enum değeri alıyor.",
       "GET_ENUM_VALUE_MISSING_VALUE": "Bu blok, artık var olmayan bir enum değerini alıyor.",
       "GET_MODULE_VARIABLE_MISSING_MODULE": "Bu blok, artık var olmayan bir modüldeki bir modül değişkenini alıyor.",
@@ -690,6 +707,8 @@
       "COMPONENT_NOT_IN_HOLDER": "Bu blok yalnızca robotun veya mekanizmanın bileşenler bölümüne konabilir.",
       "MECHANISM_NOT_IN_HOLDER": "Bu blok yalnızca robotun mekanizmalar bölümüne konabilir.",
       "COMPONENT_MISSING_COMPONENT_CLASS": "Bu blok, sınıfı artık var olmayan bir bileşeni temsil ediyor.",
+      "COMPONENT_MISSING_COMPONENT_CLASS_FROM_LIBRARY": "Bu blok, {{libraryName}} kütüphanesinden (sürüm {{libraryVersion}}) gelen bir bileşeni temsil ediyor. Bu kütüphaneyi Yönetim > Kütüphaneler bölümünden yükleyin.",
+      "MISSING_LIBRARY": "Bu blok, {{libraryName}} kütüphanesinden (sürüm {{libraryVersion}}) geliyor. Bu kütüphaneyi Yönetim > Kütüphaneler bölümünden yükleyin.",
       "OPMODE_STEPS_OR_PERIODIC_REQUIRED": "Bir PeriodicOpMode'un adımları, periodic metodu veya her ikisi olmalıdır.",
       "OPMODE_UNSUPPORTED_COLOR": "OpMode renkleri bir Color (Color.WHITE gibi) olmalı veya kırmızı, yeşil ve mavi için sayılarla Color oluşturulmalıdır. Burada değişkenler ve diğer bloklar kullanılamaz.",
       "MECHANISM_NOT_FOUND": "Bu blok, artık var olmayan bir mekanizmaya başvuruyor.",
@@ -698,7 +717,7 @@
       "COMPONENT_REFERENCE_MISSING_COMPONENT": "Bu blok, artık var olmayan bir bileşeni temsil ediyor.",
       "COMPONENT_REFERENCE_MISSING_MECHANISM": "Bu blok, artık var olmayan bir mekanizmaya ait bir bileşeni temsil ediyor."
     },
-    "ERROR":{
+    "ERROR": {
       "VAR_KIND_MUST_BE_MODULE_CLASS_OR_INSTANCE": "mrcVarKind \"module\", \"class\" veya \"instance\" olmalıdır."
     }
   }
