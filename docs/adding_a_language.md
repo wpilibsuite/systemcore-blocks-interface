@@ -11,12 +11,13 @@ language, `FALLBACK_LANGUAGE` in `frontend/i18n/languages.ts`).
 The file name is the language's code. Nothing else has to list the file: the build copies every
 file in `frontend/i18n/locales/`, and the app loads the one for the user's language.
 
-If the translations weren't written by a native speaker (for example, if they were made with AI
-tools), add a `__TODO__` message saying so, like the other locale files have:
+Keep the file in the format the other locale files are in: 2 space indentation, as
+`JSON.stringify(messages, null, 2)` writes it, with a newline at the end, because
+`npm run translation-review` rewrites locale files in that format.
 
-```json
-  "__TODO__": "These strings were created with the assistance of various AI tools and need to be reviewed by a native Icelandic speaker.",
-```
+A new language starts with none of its messages reviewed by a native speaker. Run
+`npm run translation-review status` to add a `__TODO__` note to `is.json` saying so (see
+[Reviewing translations](#reviewing-translations)).
 
 ## 2. Add the language's name to every locale file
 
@@ -78,6 +79,42 @@ TypeScript fails if the entry is missing a locale. The test fails if:
 
 Then start the app, choose the language in the settings, and check that the menus, the toolbox,
 and the blocks are in it.
+
+## Reviewing translations
+
+Translations that weren't written by a native speaker should be reviewed by one. Each language's
+review file, `frontend/i18n/review/<code>.json`, lists the messages that have been reviewed, with a
+hash of the English text and the translation at the time. A message needs review if it isn't in the
+file, or if its English text or its translation has changed since it was reviewed, so messages that
+are added or changed later need review without anyone having to remember to say so.
+
+To review a language, run `npm run translation-review` with its language code. It shows the messages 
+that need review one at a time, with their English text:
+
+```bash
+npm run translation-review is
+```
+
+For each message, press a key:
+- **a** (accept): the translation is right. It is marked as reviewed.
+- **m** (modify): edit the translation and press Enter. It is saved in `is.json` and marked as
+  reviewed. Newlines in a message are shown as `\n`.
+- **s** (skip): leave it for later. It still needs review.
+- **q** (quit): stop. What you've done so far is already saved.
+
+A translation has to have the same placeholders as the English text, like `{{name}}` or `%1`. One
+that doesn't can't be accepted, only modified or skipped, and a modified one isn't saved until its
+placeholders are right. In plural forms (keys ending in `_one`, `_other`, and so on) `{{count}}`
+can be left out or added, since some languages need that.
+
+The changes to `is.json` and its review file go in the same PR. Who reviewed them is in the git
+history. Only a native speaker should review translations.
+
+`npm run translation-review status` shows how many messages in each language have been reviewed.
+`status` and reviewing keep each locale file's `__TODO__` note up to date: they add one saying that
+some strings need review to a language that has messages that need review, and remove it from one
+that doesn't. A note that is already there is left as it is until everything has been reviewed.
+After adding or changing English messages, run `status` and commit the notes it adds.
 
 ## Notes
 
