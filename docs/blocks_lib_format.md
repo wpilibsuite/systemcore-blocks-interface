@@ -12,6 +12,7 @@ A `.blocks_lib` file is a zip file:
 
 ```
 metadata.json
+python_toolbox.json
 wheels/
     my_library-1.0.0-py3-none-any.whl
 toolboxes/
@@ -32,8 +33,9 @@ locales/
     es.json
 ```
 
-A library needs at least one file in `toolboxes/`, `components/`, or `samples/`. `python_data/`
-doesn't count, because it only describes Python code that the other files use.
+A library needs at least one file in `toolboxes/`, `components/`, or `samples/`, or a category in
+`python_toolbox.json`. `python_data/` doesn't count, because it only describes Python code that the
+other files use.
 
 It's fine for everything to be inside a single top level folder (which is what you get when you
 zip a folder with Finder or Explorer). Other files are ignored.
@@ -251,10 +253,7 @@ enum as an argument, or return a subclass of a built-in class. Each `*.json` fil
 
 Python data doesn't add anything to the toolbox by itself, and it isn't shown with the built-in
 RobotPy modules in the toolbox settings. To give users blocks for its classes, add them to
-`toolboxes/`. The REV Robotics example generates those toolbox files when it is built: its
-`python_toolbox.json` lists the modules and classes to make categories for, like the ones that can
-be chosen in the toolbox settings, and `example_libraries/generate_python_toolboxes.mjs` makes a category
-for each of them, with the same blocks as the built-in RobotPy categories.
+`toolboxes/`, or list them in `python_toolbox.json`.
 
 `JsonGenerator.writeBlocksLibFiles` in `python_tools/json_util.py` generates this data from Python
 modules. The REV Robotics example (`example_libraries/rev_robotics/`) is generated this way from
@@ -262,6 +261,26 @@ modules. The REV Robotics example (`example_libraries/rev_robotics/`) is generat
 and enums that the components and `shownCategories` refer to, to `python_data/`. Classes and enums
 that nothing uses aren't written, to keep the library small; they are listed in `ignore` in
 `python_toolbox.json`.
+
+## `python_toolbox.json`
+
+Optional. Lists the modules and classes from `components/` and `python_data/` that Blocks makes
+toolbox categories for, with the same blocks as the built-in RobotPy categories. It needs Blocks
+0.12.0 or later, so set `blocksVersion` to `">=0.12.0"` or higher; earlier versions ignore it.
+
+```json
+{
+  "shownCategories": ["my_library", "my_library.MyMotor", "my_library.MyMotor.Faults"]
+}
+```
+
+- `shownCategories` has the full names of the modules and classes. A class inside another class is a
+  subcategory. The category of a module only has the blocks of the module itself, like its functions
+  and enums.
+- `ignore` is only used by `writeBlocksLibFiles`, when the python data is generated.
+- A library can also have files in `toolboxes/`. The category of a class is treated like a file named
+  after the class, like `toolboxes/my_motor.json` for `MyMotor`, and the category of a module like a
+  file named after the module. If the library has a file with that name, the file is used instead.
 
 ## `samples/`
 

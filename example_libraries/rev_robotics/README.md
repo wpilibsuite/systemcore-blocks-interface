@@ -24,8 +24,7 @@ The REV Robotics hardware support that used to be built in to Blocks, as a third
 - `python_toolbox.json` lists the modules and classes that get categories in the toolbox under
   **REV Robotics**: `A301`, `CIEColor`, `ColorMatch`, `ColorSensorV3` (with `RawColor`), and
   `SparkMax`.
-  `build.sh` generates `toolboxes/` from it with `generate_python_toolboxes.mjs`, and adds the
-  "More..." label to `locales/` in each language that Blocks has. Add a full module or class name,
+  Blocks makes the categories from it when the library is loaded. Add a full module or class name,
   like `rev.ServoHub`, to `shownCategories` to give it a category, remove it from `ignore`, and
   regenerate. `ignore` lists the classes and enums that the library doesn't use, so that
   `generate_python_data.py` doesn't warn that they weren't generated. An enum in a class is only
@@ -37,14 +36,14 @@ The REV Robotics hardware support that used to be built in to Blocks, as a third
 
 `components/` and `python_data/` are generated. Don't edit them; regenerate them with
 `generate_python_data.py`, which has the component definitions for `A301`, `ColorSensorV3`, and
-`SparkMax` and uses the generator in `python_tools/`. Run it with the `python_tools` venv (see
-`python_tools/README.md`), with `robotpy-rev` installed from `requirements.txt`. It imports
-`rev_blocks` from `python/`, so that doesn't need to be installed:
+`SparkMax`. It uses the generator in `python_tools/`, which is installed with pip, so install it again
+if it has changed. It imports `rev_blocks` from `python/`, so that doesn't need to be installed:
 
 ```bash
 cd example_libraries/rev_robotics
-source ../../python_tools/venv/bin/activate
-pip install -r requirements.txt
+python3.12 -m venv venv
+source venv/bin/activate
+pip install ../../python_tools -r requirements.txt
 python generate_python_data.py
 ```
 
@@ -65,6 +64,5 @@ From `example_libraries/`:
 ./build.sh rev_robotics
 ```
 
-This builds the `rev_blocks` wheel, downloads the `robotpy-rev` wheel, which needs an internet connection, generates the toolboxes, which needs
-`npm install` to have been run, and creates
-`../build/rev_robotics.blocks_lib`. Upload it from **Manage > Libraries...** in Blocks.
+This builds the `rev_blocks` wheel, downloads the `robotpy-rev` wheel, which needs an internet
+connection, and creates `../build/rev_robotics.blocks_lib`. Upload it from **Manage > Libraries...** in Blocks.

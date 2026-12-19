@@ -11,6 +11,8 @@ A .blocks_lib file is a zip file containing:
     components/*.json - optional component classes that are added to the components toolbox
     python_data/*.json - optional python modules and classes, in the format of the generated
                          robotpy_data.json, that the library's blocks and components use
+    python_toolbox.json - optional list of the python modules and classes, from components/ and
+                          python_data/, that the frontend makes toolbox categories for
     samples/<SampleName>/*.json - optional sample projects that are shown with the built-in samples
     locales/<language>.json - optional translations for the strings that are shown to the user
 
@@ -29,6 +31,7 @@ import zipfile
 from typing import Any, Dict, List, Optional, Set
 
 METADATA_FILE = 'metadata.json'
+PYTHON_TOOLBOX_FILE = 'python_toolbox.json'
 WHEELS_DIR = 'wheels'
 TOOLBOXES_DIR = 'toolboxes'
 COMPONENTS_DIR = 'components'
@@ -196,6 +199,29 @@ def validate_python_data(python_data: Any, filename: str) -> None:
             f'"subclasses" in {filename} must be an object whose values are arrays of strings')
 
 
+def validate_python_toolbox(python_toolbox: Any, components: Dict[str, Any],
+                            python_data: Dict[str, Any]) -> List[str]:
+    """Checks that the shownCategories are the names of modules and classes in the library, and
+    returns them."""
+    shown_categories = (
+        python_toolbox.get('shownCategories') if isinstance(python_toolbox, dict) else None)
+    if not isinstance(shown_categories, list) or not all(
+            isinstance(name, str) for name in shown_categories):
+        raise BlocksLibError(
+            f'{PYTHON_TOOLBOX_FILE} must contain a JSON object with "shownCategories", '
+            'an array of strings')
+    names = {component['className'] for component in components.values()}
+    for data in python_data.values():
+        names.update(module['moduleName'] for module in data.get('modules', []))
+        names.update(class_data['className'] for class_data in data.get('classes', []))
+    for name in shown_categories:
+        if name not in names:
+            raise BlocksLibError(
+                f'"{name}" in {PYTHON_TOOLBOX_FILE} is not a module or class in '
+                f'{COMPONENTS_DIR}/ or {PYTHON_DATA_DIR}/')
+    return shown_categories
+
+
 def is_sample_filename(filename: str) -> bool:
     """Returns True if the file is one of the files that is used in a sample."""
     return (filename in (SAMPLE_PROJECT_INFO_FILE, SAMPLE_DESCRIPTION_FILE)
@@ -313,9 +339,9 @@ def get_wheel_top_level_modules(wheel_path: str) -> List[str]:
 def extract_blocks_lib(zip_path: str, dest_dir: str) -> Dict[str, Any]:
     """Validates the .blocks_lib file at zip_path and extracts it to dest_dir.
 
-    Only metadata.json, wheels/*.whl, toolboxes/*.json, components/*.json, python_data/*.json,
-    locales/<language>.json, and the project files in samples/<SampleName>/ are extracted; anything else in the zip is
-    ignored. Returns the metadata.
+    Only metadata.json, python_toolbox.json, wheels/*.whl, toolboxes/*.json, components/*.json,
+    python_data/*.json, locales/<language>.json, and the project files in samples/<SampleName>/ are
+    extracted; anything else in the zip is ignored. Returns the metadata.
     """
     try:
         with zipfile.ZipFile(zip_path, 'r') as zf:
@@ -337,6 +363,9 @@ def extract_blocks_lib(zip_path: str, dest_dir: str) -> Dict[str, Any]:
             samples: Dict[str, Dict[str, Any]] = {}
             toolboxes: Dict[str, Any] = {}
             components: Dict[str, Any] = {}
+            python_data: Dict[str, Any] = {}
+            python_toolbox: Any = None
+            has_python_toolbox = False
             locales: Dict[str, Any] = {}
             for name in names:
                 if not name.startswith(prefix):
@@ -354,6 +383,13 @@ def extract_blocks_lib(zip_path: str, dest_dir: str) -> Dict[str, Any]:
                     except (ValueError, UnicodeDecodeError) as e:
                         raise BlocksLibError(f'{relative} is not valid JSON: {e}')
                     samples.setdefault(sample_name, {})[filename] = content
+                    continue
+                if relative == PYTHON_TOOLBOX_FILE:
+                    try:
+                        python_toolbox = json.loads(zf.read(name).decode('utf-8'))
+                    except (ValueError, UnicodeDecodeError) as e:
+                        raise BlocksLibError(f'{relative} is not valid JSON: {e}')
+                    has_python_toolbox = True
                     continue
                 # Other files are only used if they are directly inside wheels/, toolboxes/,
                 # components/, python_data/, or locales/.
@@ -396,14 +432,21 @@ def extract_blocks_lib(zip_path: str, dest_dir: str) -> Dict[str, Any]:
                         # Python data is only used by the library's blocks and components, so it
                         # doesn't count as something the library adds.
                         validate_python_data(content, relative)
+                        python_data[filename] = content
                         os.makedirs(os.path.join(dest_dir, PYTHON_DATA_DIR), exist_ok=True)
                     with open(os.path.join(dest_dir, directory, filename), 'w',
                               encoding='utf-8') as f:
                         json.dump(content, f)
-            if json_file_count == 0 and not samples:
+            shown_categories: List[str] = []
+            if has_python_toolbox:
+                shown_categories = validate_python_toolbox(python_toolbox, components, python_data)
+                with open(os.path.join(dest_dir, PYTHON_TOOLBOX_FILE), 'w', encoding='utf-8') as f:
+                    json.dump({'shownCategories': shown_categories}, f)
+            if json_file_count == 0 and not samples and not shown_categories:
                 raise BlocksLibError(
                     f'The library must contain at least one {TOOLBOXES_DIR}/*.json, '
-                    f'{COMPONENTS_DIR}/*.json, or {SAMPLES_DIR}/<SampleName>/*.json file')
+                    f'{COMPONENTS_DIR}/*.json, or {SAMPLES_DIR}/<SampleName>/*.json file, '
+                    f'or "shownCategories" in {PYTHON_TOOLBOX_FILE}')
             validate_samples(samples)
             validate_references(
                 get_referenced_keys(metadata, toolboxes, components, samples), locales)
@@ -460,6 +503,12 @@ def load_library(library_dir: str) -> Dict[str, Any]:
     components = _load_json_files(os.path.join(library_dir, COMPONENTS_DIR))
     python_data = _load_json_files(os.path.join(library_dir, PYTHON_DATA_DIR))
 
+    shown_categories: List[str] = []
+    python_toolbox_path = os.path.join(library_dir, PYTHON_TOOLBOX_FILE)
+    if os.path.exists(python_toolbox_path):
+        with open(python_toolbox_path, 'r', encoding='utf-8') as f:
+            shown_categories = json.load(f)['shownCategories']
+
     locales = {filename[:-len('.json')]: messages for filename, messages
                in _load_json_files(os.path.join(library_dir, LOCALES_DIR)).items()
                if LOCALE_FILENAME_PATTERN.match(filename)}
@@ -487,6 +536,7 @@ def load_library(library_dir: str) -> Dict[str, Any]:
         'toolboxes': toolboxes,
         'components': components,
         'pythonData': python_data,
+        'shownCategories': shown_categories,
         'samples': samples,
         'locales': locales,
         'wheels': wheels,

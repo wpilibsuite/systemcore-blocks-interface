@@ -34,6 +34,7 @@ import * as CustomBlocks from './blocks/setup_custom_blocks';
 import * as blocksLib from './libraries/blocks_lib';
 import * as libraryRegistry from './libraries/library_registry';
 import * as libraryStorage from './libraries/library_storage';
+import { addPythonDataToolboxes } from './libraries/python_data_toolboxes';
 import { LibraryInfo } from './blocks/utils/python_json_types';
 import { getLibraryToolbox } from './toolbox/library_toolbox';
 
@@ -356,7 +357,7 @@ const AppContent: React.FC<AppContentProps> = ({ project, setProject }): React.J
   const applyLibraries = (newLibraries: blocksLib.Library[]): void => {
     // Update the registry before the editors are updated, so blocks see the new libraries.
     libraryRegistry.setInstalledLibraries(newLibraries);
-    setLibraries(newLibraries);
+    setLibraries(newLibraries.map(addPythonDataToolboxes));
   };
 
   /** Loads the installed libraries and which of their toolbox categories are hidden. */
