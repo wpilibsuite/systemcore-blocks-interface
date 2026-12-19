@@ -104,6 +104,10 @@ export const NAME_DECORATOR_CLASS = MODULE_NAME_WPILIB_BLOCKS + '.Name';
 export const GROUP_DECORATOR_CLASS = MODULE_NAME_WPILIB_BLOCKS + '.Group';
 
 // Modules and classes from RobotPy. This is empty until setRobotPyData is called.
+// The app does this with loadRobotPyData in robotpy_data_loader.ts, so that the data isn't in the
+// app's JavaScript. This is because the data is large, and would be almost half of the app's 
+// JavaScript.  This improves startup performance, because the browser can download the data at the 
+// same time as the JavaScript.
 export const robotPyData = new PythonData();
 export const runtimePyData = generatedRuntimePython as PythonData;
 
