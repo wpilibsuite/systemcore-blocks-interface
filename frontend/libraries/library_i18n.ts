@@ -14,6 +14,7 @@ import {
     getReferenceKey,
     Library,
     lookupMessage,
+    MORE_BLOCKS_LABEL_PLACEHOLDER,
     parseQualifiedReference } from './blocks_lib';
 import { getInstalledLibrary } from './library_registry';
 
@@ -26,10 +27,14 @@ export function getCurrentLanguage(): string {
  * Returns the text translated into the given language, if it is a reference to a message in the
  * library's locales. Otherwise returns the text unchanged. A message that isn't translated into
  * the language, like "es-MX", falls back to its base language, like "es", then to the default
- * locale, and then to the key.
+ * locale, and then to the key. The label in the categories made from the library's python data is
+ * translated with the app's own message.
  */
 export function localizeLibraryText(
     library: Library | undefined, text: string, language: string = getCurrentLanguage()): string {
+  if (text === MORE_BLOCKS_LABEL_PLACEHOLDER) {
+    return i18n.t('BLOCKLY.MORE_BLOCKS_LABEL', { lng: language });
+  }
   const key = getReferenceKey(text);
   if (!key) {
     return text;
