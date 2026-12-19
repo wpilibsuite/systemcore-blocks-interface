@@ -47,7 +47,7 @@ zip a folder with Finder or Explorer). Other files are ignored.
 | `formatVersion` | integer | yes      | Version of the `.blocks_lib` format. Currently `1`. |
 | `name`          | string  | yes      | Unique name. Letters, digits, `_`, `.` and `-`. Installing a library with the same name replaces the installed one. |
 | `displayName`   | string  | no       | Name shown to users. Defaults to `name`. |
-| `color`         | string  | no       | Brand color for the library, as `#RRGGBB` (for example `"#1E88E5"`). The library's category in the toolbox and its category under **+ Component** use this color. |
+| `color`         | string  | no       | Brand color for the library, as `#RRGGBB` (for example `"#1E88E5"`). The library's category in the toolbox and its category under **+ Component** use this color, and blocks from the library have a spot of this color at the start. Without a color, or when the library isn't installed, the spot is only an outline. |
 | `version`       | string  | yes      | Version of the library. |
 | `author`        | string  | yes      | |
 | `summary`       | string  | yes      | One line description. |

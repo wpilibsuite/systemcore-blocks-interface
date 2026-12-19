@@ -8,7 +8,13 @@
  */
 
 import * as Blockly from 'blockly';
-import { getLibraryForPythonName, isLibraryPythonModule } from '../../libraries/library_registry';
+import { createFieldSpotColor } from '../../fields/field_spot_color';
+import { getLocalizedDisplayName } from '../../libraries/library_i18n';
+import {
+    getInstalledLibrary,
+    getLibraryColor,
+    getLibraryForPythonName,
+    isLibraryPythonModule } from '../../libraries/library_registry';
 import { LibraryInfo, libraryInfoToString } from './python_json_types';
 
 /**
@@ -28,6 +34,57 @@ export function getBlockLibrary(
 export function getMissingLibrary(
     pythonName: string, savedLibrary: LibraryInfo | null): LibraryInfo | null {
   return savedLibrary && pythonName && !isLibraryPythonModule(pythonName) ? savedLibrary : null;
+}
+
+/** The name of the field that shows the color of the library that a block comes from. */
+export const FIELD_LIBRARY_SPOT = 'LIBRARY_SPOT';
+
+/**
+ * Shows the color of the library that the given block comes from, as a spot at the start of the
+ * given input, which is the block's first input if it isn't given. The spot is filled with the
+ * library's color, or only outlined if the library isn't installed or doesn't have a color. The
+ * spot's tooltip names the library and its version. Blocks that don't come from a library have no
+ * spot. This can be called again to update the spot, for
+ * example after a library is installed or removed.
+ */
+export function updateLibrarySpotColor(
+    block: Blockly.Block, pythonName: string, savedLibrary: LibraryInfo | null,
+    inputName?: string): void {
+  const library = getBlockLibrary(pythonName, savedLibrary);
+  const input = inputName ? block.getInput(inputName) : block.inputList[0];
+  const existing = block.getField(FIELD_LIBRARY_SPOT);
+  if (!library || !input) {
+    existing?.getParentInput().removeField(FIELD_LIBRARY_SPOT, true);
+    return;
+  }
+  const color = getLibraryColor(library.name) ?? '';
+  const tooltip = () => getLibrarySpotTooltip(library);
+  if (existing && existing.getParentInput() === input && input.fieldRow[0] === existing) {
+    // The spot isn't saved, so changing it shouldn't fire a change event.
+    Blockly.Events.disable();
+    try {
+      existing.setValue(color);
+    } finally {
+      Blockly.Events.enable();
+    }
+    existing.setTooltip(tooltip);
+    return;
+  }
+  existing?.getParentInput().removeField(FIELD_LIBRARY_SPOT, true);
+  const spot = createFieldSpotColor(color);
+  spot.setTooltip(tooltip);
+  input.insertFieldAt(0, spot, FIELD_LIBRARY_SPOT);
+}
+
+/**
+ * Returns the tooltip for the spot of the given library's color: the library's name, which is its
+ * display name if it is installed, and its version.
+ */
+function getLibrarySpotTooltip(library: LibraryInfo): string {
+  const installed = getInstalledLibrary(library.name);
+  return Blockly.Msg.LIBRARY_SPOT_TOOLTIP
+      .replace('{{libraryName}}', installed ? getLocalizedDisplayName(installed) : library.name)
+      .replace('{{libraryVersion}}', library.version);
 }
 
 /** Returns the warning for a block that comes from the given library, which isn't installed. */
