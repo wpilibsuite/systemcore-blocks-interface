@@ -46,7 +46,8 @@ import {
     addLibraryToExtraState,
     getBlockLibrary,
     getMissingLibrary,
-    getMissingLibraryWarning } from './utils/library_blocks';
+    getMissingLibraryWarning,
+    updateLibrarySpotColor } from './utils/library_blocks';
 
 
 // A block to call a python function.
@@ -589,6 +590,7 @@ const CALL_PYTHON_FUNCTION = {
     for (let i = this.mrcArgs.length; this.getInput('ARG' + i); i++) {
       this.removeInput('ARG' + i);
     }
+    updateLibrarySpotColor(this, this.getPythonName(), this.mrcLibrary, INPUT_TITLE);
   },
   getComponentNameMenuGenerator: function(this: CallPythonFunctionBlock): Blockly.MenuGeneratorFunction {
     const menuGenerator: Blockly.MenuGeneratorFunction = () => {
@@ -773,6 +775,7 @@ const CALL_PYTHON_FUNCTION = {
    * mrcOnModuleCurrent is called for each CallPythonFunctionBlock when the module becomes the current module.
    */
   mrcOnModuleCurrent: function(this: CallPythonFunctionBlock, editor: Editor): void {
+    updateLibrarySpotColor(this, this.getPythonName(), this.mrcLibrary, INPUT_TITLE);
     this.checkFunction(editor);
   },
   /**

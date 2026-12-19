@@ -20,7 +20,8 @@ import {
     addLibraryToExtraState,
     getBlockLibrary,
     getMissingLibrary,
-    getMissingLibraryWarning } from './utils/library_blocks';
+    getMissingLibraryWarning,
+    updateLibrarySpotColor } from './utils/library_blocks';
 import { Editor } from '../editor/editor';
 import { ExtendedPythonGenerator } from '../editor/extended_python_generator';
 import { createFieldDropdown } from '../fields/FieldDropdown';
@@ -261,6 +262,7 @@ const SET_PYTHON_VARIABLE = {
           .setAlign(Blockly.inputs.Align.RIGHT)
           .appendField(this.mrcSelfLabel);
     }
+    updateLibrarySpotColor(this, this.mrcModuleOrClassName, this.mrcLibrary, 'VALUE');
   },
   mrcGetFullLabel: function(this: SetPythonVariableBlock): string {
     return Blockly.Msg.SET + ' ' +
@@ -284,6 +286,7 @@ const SET_PYTHON_VARIABLE = {
     const varNames = PythonVariableSetterNames[this.mrcKey];
     replaceNonEditableTextField(
         this, FIELD_VARIABLE_NAME, varNames, () => createFieldDropdown(varNames));
+    updateLibrarySpotColor(this, this.mrcModuleOrClassName, this.mrcLibrary, 'VALUE');
     this.checkBlock();
   },
   /**

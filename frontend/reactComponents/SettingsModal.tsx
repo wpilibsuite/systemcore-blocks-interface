@@ -11,6 +11,7 @@ import * as I18Next from 'react-i18next';
 import {
   BgColorsOutlined,
   BuildOutlined,
+  ExperimentOutlined,
   FontSizeOutlined,
   GlobalOutlined,
   SettingOutlined,
@@ -31,6 +32,8 @@ export interface SettingsModalProps {
   onRendererChange: (renderer: string) => void;
   showSimpleClassNames: boolean;
   onShowSimpleClassNamesChange: (show: boolean) => void;
+  showLoopBlocks: boolean;
+  onShowLoopBlocksChange: (show: boolean) => void;
   shownPythonToolboxCategories: Set<string>;
   onShownPythonToolboxCategoriesChange: (shownCategories: Set<string>) => void;
 }
@@ -51,6 +54,7 @@ export default function SettingsModal(props: SettingsModalProps): React.JSX.Elem
   const [theme, setTheme] = React.useState(props.theme);
   const [renderer, setRenderer] = React.useState(props.renderer);
   const [showSimpleClassNames, setShowSimpleClassNames] = React.useState(props.showSimpleClassNames);
+  const [showLoopBlocks, setShowLoopBlocks] = React.useState(props.showLoopBlocks);
   const [shownPythonToolboxCategories, setShownPythonToolboxCategories] =
       React.useState(props.shownPythonToolboxCategories);
   const [language, setLanguage] = React.useState(i18n.language);
@@ -61,6 +65,7 @@ export default function SettingsModal(props: SettingsModalProps): React.JSX.Elem
       setTheme(props.theme);
       setRenderer(props.renderer);
       setShowSimpleClassNames(props.showSimpleClassNames);
+      setShowLoopBlocks(props.showLoopBlocks);
       setShownPythonToolboxCategories(props.shownPythonToolboxCategories);
       setLanguage(i18n.language);
     }
@@ -72,6 +77,9 @@ export default function SettingsModal(props: SettingsModalProps): React.JSX.Elem
     }
     if (showSimpleClassNames !== props.showSimpleClassNames) {
       props.onShowSimpleClassNamesChange(showSimpleClassNames);
+    }
+    if (showLoopBlocks !== props.showLoopBlocks) {
+      props.onShowLoopBlocksChange(showLoopBlocks);
     }
     if (theme !== props.theme) {
       props.onThemeChange(theme);
@@ -122,6 +130,26 @@ export default function SettingsModal(props: SettingsModalProps): React.JSX.Elem
           shownCategories={shownPythonToolboxCategories}
           onShownCategoriesChange={setShownPythonToolboxCategories}
         />
+      ),
+    },
+    {
+      key: 'advanced_blocks',
+      label: tabLabel(<ExperimentOutlined />, t('ADVANCED_BLOCKS')),
+      children: (
+        <div style={{ padding: '16px 0' }}>
+          <Antd.Alert
+            type="warning"
+            showIcon
+            title={t('ADVANCED_BLOCKS_WARNING')}
+            style={{ marginBottom: 16 }}
+          />
+          <Antd.Checkbox
+            checked={showLoopBlocks}
+            onChange={(e) => setShowLoopBlocks(e.target.checked)}
+          >
+            {t('SHOW_LOOP_BLOCKS')}
+          </Antd.Checkbox>
+        </div>
       ),
     },
     {

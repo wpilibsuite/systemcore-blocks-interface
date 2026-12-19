@@ -18,7 +18,8 @@ import {
     addLibraryToExtraState,
     getBlockLibrary,
     getMissingLibrary,
-    getMissingLibraryWarning } from './utils/library_blocks';
+    getMissingLibraryWarning,
+    updateLibrarySpotColor } from './utils/library_blocks';
 import { Editor } from '../editor/editor';
 import { ExtendedPythonGenerator } from '../editor/extended_python_generator';
 import { createFieldDropdown } from '../fields/FieldDropdown';
@@ -154,6 +155,7 @@ const GET_PYTHON_ENUM_VALUE = {
       this.getInput('ENUM')!
         .appendField(createFieldNonEditableText(''), FIELD_ENUM_VALUE)
     }
+    updateLibrarySpotColor(this, this.mrcEnumType, this.mrcLibrary, 'ENUM');
   },
 
   /**
@@ -171,6 +173,7 @@ const GET_PYTHON_ENUM_VALUE = {
     replaceNonEditableTextField(
         this, FIELD_ENUM_VALUE, getEnumData(this.mrcEnumType)?.enumValues,
         () => createFieldDropdown(PythonEnumValues[this.mrcEnumType]));
+    updateLibrarySpotColor(this, this.mrcEnumType, this.mrcLibrary, 'ENUM');
     this.checkBlock();
   },
   /**

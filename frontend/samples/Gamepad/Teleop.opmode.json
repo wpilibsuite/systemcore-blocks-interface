@@ -1,0 +1,407 @@
+{
+  "moduleType": "opmode",
+  "moduleId": ",L`]Eo:`%P.@`-E9k3_p",
+  "blocks": {
+    "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+        {
+          "type": "mrc_opmode_details",
+          "id": "2O+q;+CZkA,Db!T({HK+",
+          "x": 10,
+          "y": 10,
+          "deletable": false,
+          "fields": {
+            "TYPE": "Teleop",
+            "ENABLED": true,
+            "NAME": "",
+            "GROUP": "",
+            "DESCRIPTION": ""
+          },
+          "inputs": {
+            "FOREGROUND_COLOR": {
+              "shadow": {
+                "type": "mrc_get_python_variable",
+                "id": "-|@a0ME0yRbs?mo=e^xS",
+                "extraState": {
+                  "varKind": "class",
+                  "moduleOrClassName": "wpiutil.Color",
+                  "varType": "wpiutil.Color",
+                  "importModule": "wpiutil"
+                },
+                "fields": {
+                  "MODULE_OR_CLASS": "Color",
+                  "VAR": "WHITE"
+                }
+              }
+            },
+            "BACKGROUND_COLOR": {
+              "shadow": {
+                "type": "mrc_get_python_variable",
+                "id": "w(9cP!jCw3q@vn4@WS%J",
+                "extraState": {
+                  "varKind": "class",
+                  "moduleOrClassName": "wpiutil.Color",
+                  "varType": "wpiutil.Color",
+                  "importModule": "wpiutil"
+                },
+                "fields": {
+                  "MODULE_OR_CLASS": "Color",
+                  "VAR": "BLACK"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "mrc_class_method_def",
+          "id": "*?UJQ}3q-e8Tl]IcDe;.",
+          "x": 10,
+          "y": 210,
+          "editable": false,
+          "extraState": {
+            "methodId": "*?UJQ}3q-e8Tl]IcDe;.",
+            "canChangeSignature": false,
+            "canBeCalledWithinClass": false,
+            "canBeCalledOutsideClass": false,
+            "returnType": "None",
+            "params": []
+          },
+          "fields": {
+            "NAME": "periodic"
+          },
+          "inputs": {
+            "STACK": {
+              "block": {
+                "type": "mrc_call_python_function",
+                "id": "pr/pJRt:Z~i[jss02Xr+",
+                "extraState": {
+                  "functionKind": "static",
+                  "returnType": "None",
+                  "args": [
+                    {
+                      "name": "caption",
+                      "type": "str"
+                    },
+                    {
+                      "name": "color",
+                      "type": "wpiutil.Color"
+                    },
+                    {
+                      "name": "data",
+                      "type": "object"
+                    }
+                  ],
+                  "importModule": "wpilib_blocks",
+                  "moduleOrClassName": "wpilib_blocks.DriverStationDisplay"
+                },
+                "fields": {
+                  "MODULE_OR_CLASS": "DriverStationDisplay",
+                  "FUNC": "add_data"
+                },
+                "inputs": {
+                  "ARG0": {
+                    "shadow": {
+                      "type": "text",
+                      "id": "N-{Ib,dzh5)8!WD0moqB",
+                      "fields": {
+                        "TEXT": "Gamepad Left X"
+                      }
+                    }
+                  },
+                  "ARG1": {
+                    "shadow": {
+                      "type": "mrc_get_python_variable",
+                      "id": "V,Q0XewgIEQ=pSVkr0qH",
+                      "extraState": {
+                        "varKind": "class",
+                        "moduleOrClassName": "wpiutil.Color",
+                        "varType": "wpiutil.Color",
+                        "importModule": "wpiutil"
+                      },
+                      "fields": {
+                        "MODULE_OR_CLASS": "Color",
+                        "VAR": "WHITE"
+                      }
+                    }
+                  },
+                  "ARG2": {
+                    "block": {
+                      "type": "mrc_text_format_number",
+                      "id": "S~vUvcOyaHnibUq]h|4^",
+                      "fields": {
+                        "DECIMAL_PLACES": 2
+                      },
+                      "inputs": {
+                        "NUMBER": {
+                          "shadow": {
+                            "type": "math_number",
+                            "id": "qGjsS9kMmJ5wsSm:KEUj",
+                            "fields": {
+                              "NUM": 3.14159
+                            }
+                          },
+                          "block": {
+                            "type": "mrc_gamepad_analog",
+                            "id": ",:c)gkxo/l_7_D_AIhPh",
+                            "fields": {
+                              "GAMEPAD_PORT": "0",
+                              "GAMEPAD_AXIS": "0"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "next": {
+                  "block": {
+                    "type": "mrc_call_python_function",
+                    "id": "x!1Z2oT8tSlFLY|Zr7Md",
+                    "extraState": {
+                      "functionKind": "static",
+                      "returnType": "None",
+                      "args": [
+                        {
+                          "name": "caption",
+                          "type": "str"
+                        },
+                        {
+                          "name": "color",
+                          "type": "wpiutil.Color"
+                        },
+                        {
+                          "name": "data",
+                          "type": "object"
+                        }
+                      ],
+                      "importModule": "wpilib_blocks",
+                      "moduleOrClassName": "wpilib_blocks.DriverStationDisplay"
+                    },
+                    "fields": {
+                      "MODULE_OR_CLASS": "DriverStationDisplay",
+                      "FUNC": "add_data"
+                    },
+                    "inputs": {
+                      "ARG0": {
+                        "shadow": {
+                          "type": "text",
+                          "id": ",EA_y#]+`[2^6_emD#GV",
+                          "fields": {
+                            "TEXT": "Gamepad Left Y"
+                          }
+                        }
+                      },
+                      "ARG1": {
+                        "shadow": {
+                          "type": "mrc_get_python_variable",
+                          "id": "w@eL/e3#GT+e:QOs/{YW",
+                          "extraState": {
+                            "varKind": "class",
+                            "moduleOrClassName": "wpiutil.Color",
+                            "varType": "wpiutil.Color",
+                            "importModule": "wpiutil"
+                          },
+                          "fields": {
+                            "MODULE_OR_CLASS": "Color",
+                            "VAR": "WHITE"
+                          }
+                        }
+                      },
+                      "ARG2": {
+                        "block": {
+                          "type": "mrc_text_format_number",
+                          "id": "vS3Y.4|5]t6m.}#2r=2~",
+                          "fields": {
+                            "DECIMAL_PLACES": 2
+                          },
+                          "inputs": {
+                            "NUMBER": {
+                              "shadow": {
+                                "type": "math_number",
+                                "id": "pRARDYROeJ`xyxL.#Eh:",
+                                "fields": {
+                                  "NUM": 3.14159
+                                }
+                              },
+                              "block": {
+                                "type": "mrc_gamepad_analog",
+                                "id": "}#{AimbHCuA@szHG*;*4",
+                                "fields": {
+                                  "GAMEPAD_PORT": "0",
+                                  "GAMEPAD_AXIS": "1"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "controls_if",
+                        "id": "%8(vmHK7!Q!O:KIRXx|v",
+                        "extraState": {
+                          "hasElse": true
+                        },
+                        "inputs": {
+                          "IF0": {
+                            "block": {
+                              "type": "mrc_gamepad_boolean",
+                              "id": "RN/H;Upapp@u:9U?[qaZ",
+                              "fields": {
+                                "GAMEPAD_PORT": "0",
+                                "GAMEPAD_BUTTON": "0",
+                                "GAMEPAD_ACTION": "IS_DOWN"
+                              }
+                            }
+                          },
+                          "DO0": {
+                            "block": {
+                              "type": "mrc_call_python_function",
+                              "id": "u}G[.!5|@E9;^81(@RqR",
+                              "extraState": {
+                                "functionKind": "static",
+                                "returnType": "None",
+                                "args": [
+                                  {
+                                    "name": "caption",
+                                    "type": "str"
+                                  },
+                                  {
+                                    "name": "color",
+                                    "type": "wpiutil.Color"
+                                  },
+                                  {
+                                    "name": "data",
+                                    "type": "object"
+                                  }
+                                ],
+                                "importModule": "wpilib_blocks",
+                                "moduleOrClassName": "wpilib_blocks.DriverStationDisplay"
+                              },
+                              "fields": {
+                                "MODULE_OR_CLASS": "DriverStationDisplay",
+                                "FUNC": "add_data"
+                              },
+                              "inputs": {
+                                "ARG0": {
+                                  "shadow": {
+                                    "type": "text",
+                                    "id": "{jRG)!OTJqB?:E4-^Py:",
+                                    "fields": {
+                                      "TEXT": "X"
+                                    }
+                                  }
+                                },
+                                "ARG1": {
+                                  "shadow": {
+                                    "type": "mrc_get_python_variable",
+                                    "id": "`h;rve3iIaCrha1Yg[`r",
+                                    "extraState": {
+                                      "varKind": "class",
+                                      "moduleOrClassName": "wpiutil.Color",
+                                      "varType": "wpiutil.Color",
+                                      "importModule": "wpiutil"
+                                    },
+                                    "fields": {
+                                      "MODULE_OR_CLASS": "Color",
+                                      "VAR": "GREEN"
+                                    }
+                                  }
+                                },
+                                "ARG2": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "`!PD|1M*;wd_F8vE49`b",
+                                    "fields": {
+                                      "TEXT": "down"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "ELSE": {
+                            "block": {
+                              "type": "mrc_call_python_function",
+                              "id": "$]g2G|t[f=BeL?V.;ugI",
+                              "extraState": {
+                                "functionKind": "static",
+                                "returnType": "None",
+                                "args": [
+                                  {
+                                    "name": "caption",
+                                    "type": "str"
+                                  },
+                                  {
+                                    "name": "color",
+                                    "type": "wpiutil.Color"
+                                  },
+                                  {
+                                    "name": "data",
+                                    "type": "object"
+                                  }
+                                ],
+                                "importModule": "wpilib_blocks",
+                                "moduleOrClassName": "wpilib_blocks.DriverStationDisplay"
+                              },
+                              "fields": {
+                                "MODULE_OR_CLASS": "DriverStationDisplay",
+                                "FUNC": "add_data"
+                              },
+                              "inputs": {
+                                "ARG0": {
+                                  "shadow": {
+                                    "type": "text",
+                                    "id": "0z,Mj@B~faCy#P=bnbDR",
+                                    "fields": {
+                                      "TEXT": "X"
+                                    }
+                                  }
+                                },
+                                "ARG1": {
+                                  "shadow": {
+                                    "type": "mrc_get_python_variable",
+                                    "id": "WHM24Lgf+iV(uRQjywl^",
+                                    "extraState": {
+                                      "varKind": "class",
+                                      "moduleOrClassName": "wpiutil.Color",
+                                      "varType": "wpiutil.Color",
+                                      "importModule": "wpiutil"
+                                    },
+                                    "fields": {
+                                      "MODULE_OR_CLASS": "Color",
+                                      "VAR": "RED"
+                                    }
+                                  }
+                                },
+                                "ARG2": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": ")Yh=UCq_+sLe_2dt;v_;",
+                                    "fields": {
+                                      "TEXT": "up"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "mechanisms": [],
+  "components": [],
+  "privateComponents": [],
+  "methods": []
+}

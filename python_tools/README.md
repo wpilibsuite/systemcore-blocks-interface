@@ -34,6 +34,9 @@ It only needs the standard library and absl.
 a third party library from Python modules. The REV Robotics example library uses it, in
 example_libraries/rev_robotics/generate_python_data.py; see example_libraries/rev_robotics/README.md.
 
+It uses these modules installed with pip, using `pyproject.toml` and `setup.py`, so that libraries
+can be generated outside of this repo too.
+
 ### To run tests
     1. cd <your repo>/python_tools
     1. source venv/bin/activate

@@ -10,16 +10,28 @@
 #
 # Each example directory has metadata.json, and optional toolboxes/, components/, python_data/,
 # locales/, and samples/ directories. The wheels are built from a python package in python/, and/or
-# downloaded for the robot from the packages listed in requirements.txt. If there is a
-# python_toolbox.json, toolboxes for the python modules and classes it lists are generated from the
-# python data (see generate_python_toolboxes.mjs). The output is example_libraries/build/<name>.blocks_lib.
+# downloaded for the robot from the packages listed in requirements.txt. There can also be a
+# python_toolbox.json. The output is example_libraries/build/<name>.blocks_lib.
+#
+# This doesn't use any files outside of example_libraries/.
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PACKAGING_DIR="$SCRIPT_DIR/../packaging"
+# The version of the robotpy installer, which downloads the wheels that are built for the robot.
+INSTALLER_REQUIREMENTS="$SCRIPT_DIR/installer_requirements.txt"
+INSTALLER_VENV="$SCRIPT_DIR/venv"
 # Every example is built into this one directory.
 BUILD_DIR="$SCRIPT_DIR/build"
-REPO_DIR="$SCRIPT_DIR/.."
+
+# Creates the venv with the robotpy installer, and updates it when the requirements have changed.
+ensure_installer() {
+    if ! cmp -s "$INSTALLER_REQUIREMENTS" "$INSTALLER_VENV/installed_requirements.txt"; then
+        echo "Installing the robotpy installer..."
+        python3 -m venv "$INSTALLER_VENV"
+        "$INSTALLER_VENV/bin/python3" -m pip install --quiet -r "$INSTALLER_REQUIREMENTS"
+        cp "$INSTALLER_REQUIREMENTS" "$INSTALLER_VENV/installed_requirements.txt"
+    fi
+}
 
 FORCE=false
 if [ "$1" = "--force" ]; then
@@ -39,15 +51,8 @@ for EXAMPLE in "$@"; do
     DOWNLOAD_DIR="$BUILD_DIR/.download-$NAME"
     OUTPUT="$BUILD_DIR/$NAME.blocks_lib"
 
-    # What the output is built from: the example and this script, and for generated toolboxes, the
-    # generator and the frontend code and version that it bundles.
-    INPUTS=("$EXAMPLE_DIR" "${BASH_SOURCE[0]}")
-    if [ -f "$EXAMPLE_DIR/python_toolbox.json" ]; then
-        INPUTS+=("$SCRIPT_DIR/generate_python_toolboxes.mjs" "$REPO_DIR/frontend"
-            "$REPO_DIR/package.json" "$REPO_DIR/package-lock.json")
-    fi
-    if ! $FORCE && [ -f "$OUTPUT" ] && [ -z "$(find "${INPUTS[@]}" \
-            \( -name __pycache__ -o -name .DS_Store \) -prune -o -newer "$OUTPUT" -print | head -1)" ]; then
+    if ! $FORCE && [ -f "$OUTPUT" ] && [ -z "$(find "$EXAMPLE_DIR" "${BASH_SOURCE[0]}" "$INSTALLER_REQUIREMENTS" \
+            \( -name __pycache__ -o -name venv -o -name .DS_Store \) -prune -o -newer "$OUTPUT" -print | head -1)" ]; then
         echo "$NAME is up to date, skipping."
         continue
     fi
@@ -62,9 +67,8 @@ for EXAMPLE in "$@"; do
         rm -rf "$EXAMPLE_DIR/python/build" "$EXAMPLE_DIR/python/"*.egg-info
     fi
     if [ -f "$EXAMPLE_DIR/requirements.txt" ]; then
-        # The robotpy installer downloads the wheels that are built for the robot.
-        "$PACKAGING_DIR/ensure_venv.sh"
-        "$PACKAGING_DIR/venv/bin/robotpy" installer download --no-deps \
+        ensure_installer
+        "$INSTALLER_VENV/bin/robotpy" installer download --no-deps \
             -r "$EXAMPLE_DIR/requirements.txt" --cache-root "$DOWNLOAD_DIR"
         cp "$DOWNLOAD_DIR/pip_cache/"*.whl "$STAGING_DIR/wheels/"
         rm -rf "$DOWNLOAD_DIR"
@@ -80,12 +84,8 @@ for EXAMPLE in "$@"; do
         fi
     done
     if [ -f "$EXAMPLE_DIR/python_toolbox.json" ]; then
-        node "$SCRIPT_DIR/generate_python_toolboxes.mjs" "$EXAMPLE_DIR" "$STAGING_DIR"
-        for DIR in toolboxes locales; do
-            if [ -d "$STAGING_DIR/$DIR" ] && [[ ! " ${ENTRIES[*]} " =~ " $DIR " ]]; then
-                ENTRIES+=("$DIR")
-            fi
-        done
+        cp "$EXAMPLE_DIR/python_toolbox.json" "$STAGING_DIR/"
+        ENTRIES+=(python_toolbox.json)
     fi
     if [ -d "$EXAMPLE_DIR/samples" ]; then
         cp -R "$EXAMPLE_DIR/samples" "$STAGING_DIR/"

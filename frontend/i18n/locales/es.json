@@ -106,6 +106,9 @@
   "PYTHON_CLASSES": "Clases de Python",
   "CLASS_NAMES": "Nombres de clase",
   "SHOW_SIMPLE_CLASS_NAMES": "Acortar los nombres de clase en los bloques",
+  "ADVANCED_BLOCKS": "Bloques avanzados",
+  "SHOW_LOOP_BLOCKS": "Mostrar la categoría Bucles en la caja de herramientas",
+  "ADVANCED_BLOCKS_WARNING": "Los bloques de bucle pueden impedir que tu robot funcione correctamente. Si los usas, debes asegurarte de que cada bucle termine en menos de 20 ms, o pueden ocurrir cosas extrañas.",
   "THEME": "Tema",
   "STYLE": "Estilo de Bloques",
   "LANGUAGE": "Idioma",
@@ -627,7 +630,8 @@
       "PERIODIC_METHOD": "Se llama una y otra vez mientras se ejecuta este opmode.",
       "END_METHOD": "Se llama una vez cuando se detiene este opmode, cuando se deshabilita el robot o se selecciona otro opmode.",
       "WHEN": "Mientras se ejecuta un opmode, comprueba la condición una y otra vez. Cada vez que es verdadera, se ejecutan los bloques de dentro.",
-      "STEPS": "Ejecuta los pasos en orden mientras se ejecuta un opmode. Los bloques de un paso se ejecutan una y otra vez hasta que su condición es verdadera, y entonces comienza el siguiente paso. Cada vez que comienza un opmode, los pasos vuelven a empezar desde el primer paso."
+      "STEPS": "Ejecuta los pasos en orden mientras se ejecuta un opmode. Los bloques de un paso se ejecutan una y otra vez hasta que su condición es verdadera, y entonces comienza el siguiente paso. Cada vez que comienza un opmode, los pasos vuelven a empezar desde el primer paso.",
+      "LIBRARY_SPOT": "De la biblioteca {{libraryName}}, versión {{libraryVersion}}"
     },
     "CATEGORY": {
       "LISTS": "Listas",
@@ -636,6 +640,7 @@
       "ROBOT": "Robot",
       "MECHANISMS": "Mecanismos",
       "LOGIC": "Lógica",
+      "LOOPS": "Bucles",
       "MATH": "Matemáticas",
       "TEXT": "Texto",
       "VARIABLES": "Variables",

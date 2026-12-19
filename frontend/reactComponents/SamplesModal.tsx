@@ -9,8 +9,6 @@ import {
   BookOutlined,
   FolderAddOutlined,
   CloseCircleOutlined,
-  RobotOutlined,
-  CodeOutlined,
 } from '@ant-design/icons';
 import * as I18Next from 'react-i18next';
 import * as React from 'react';
@@ -21,6 +19,7 @@ import * as storageModule from '../storage/module';
 import * as storageProject from '../storage/project';
 import * as samplesRegistry from '../samples/samples_registry';
 import ProjectNameComponent from './ProjectNameComponent';
+import { TabType, TabTypeUtils } from '../types/TabType';
 import ReadOnlyBlocklyPreview from './ReadOnlyBlocklyPreview';
 import { getProjectErrorMessage } from './project_error_message';
 
@@ -32,6 +31,7 @@ interface SamplesModalProps {
   setCurrentProject: (project: storageProject.Project | null) => void;
   setAlertErrorMessage: (message: string) => void;
   theme: string;
+  renderer: string;
   /** The installed libraries. Their samples are listed after the built-in samples. */
   libraries: blocksLib.Library[];
 }
@@ -45,6 +45,13 @@ const MODAL_TOP = '5vh';
 
 /** Height of the modal body, accounting for the title bar, footer, and padding. */
 const MODAL_BODY_HEIGHT = 'calc(90vh - 165px)';
+
+/** The tab type of each module type, for showing the module's icon like the main workspace. */
+const MODULE_TYPE_TO_TAB_TYPE: {[moduleType: string]: TabType} = {
+  [storageModule.ModuleType.ROBOT]: TabType.ROBOT,
+  [storageModule.ModuleType.MECHANISM]: TabType.MECHANISM,
+  [storageModule.ModuleType.OPMODE]: TabType.OPMODE,
+};
 
 /** Whether a sample must have all selected tags (AND) or any of them (OR) to match. */
 type TagFilterMode = 'AND' | 'OR';
@@ -137,9 +144,11 @@ export default function SamplesModal(props: SamplesModalProps): React.JSX.Elemen
 
   const handleSelectSample = (sample: samplesRegistry.Sample): void => {
     setSelectedSample(sample);
-    const robotModule = sample.moduleFiles.find(
-        (m) => m.moduleType === storageModule.ModuleType.ROBOT);
-    setSelectedFileName(robotModule ? robotModule.fileName : (sample.moduleFiles[0]?.fileName || ''));
+    const initialModule =
+        sample.moduleFiles.find((m) => m.className === sample.initialTab) ||
+        sample.moduleFiles.find((m) => m.moduleType === storageModule.ModuleType.ROBOT) ||
+        sample.moduleFiles[0];
+    setSelectedFileName(initialModule ? initialModule.fileName : '');
   };
 
   const handleBack = (): void => {
@@ -269,19 +278,17 @@ export default function SamplesModal(props: SamplesModalProps): React.JSX.Elemen
     const selectedFile = sample.moduleFiles.find((m) => m.fileName === selectedFileName);
     const selectedContentText = selectedFile ? sample.files[selectedFile.fileName] : '';
 
-    const robotFile = sample.moduleFiles.find(
-        (m) => m.moduleType === storageModule.ModuleType.ROBOT);
-    const mechanismFiles = sample.moduleFiles.filter(
-        (m) => m.moduleType === storageModule.ModuleType.MECHANISM);
-    const opModeFiles = sample.moduleFiles.filter(
-        (m) => m.moduleType === storageModule.ModuleType.OPMODE);
-    const topRowFiles = robotFile ? [robotFile, ...mechanismFiles] : mechanismFiles;
-
-    const toTabItems = (moduleFiles: samplesRegistry.SampleModuleFile[]): Antd.TabsProps['items'] =>
-      moduleFiles.map((moduleFile) => ({
-        key: moduleFile.fileName,
-        label: moduleFile.className,
-      }));
+    // Same order as the main workspace's tabs: the robot, then mechanisms, then opmodes.
+    const tabFiles = [
+      storageModule.ModuleType.ROBOT,
+      storageModule.ModuleType.MECHANISM,
+      storageModule.ModuleType.OPMODE,
+    ].flatMap((moduleType) => sample.moduleFiles.filter((m) => m.moduleType === moduleType));
+    const tabItems: Antd.TabsProps['items'] = tabFiles.map((moduleFile) => ({
+      key: moduleFile.fileName,
+      label: moduleFile.className,
+      icon: TabTypeUtils.getIcon(MODULE_TYPE_TO_TAB_TYPE[moduleFile.moduleType]),
+    }));
 
     return (
       <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -314,37 +321,14 @@ export default function SamplesModal(props: SamplesModalProps): React.JSX.Elemen
             tabBarStyle={{ padding: 0, margin: 0 }}
             activeKey={selectedFileName}
             onChange={setSelectedFileName}
-            items={toTabItems(topRowFiles)}
-            tabBarExtraContent={{
-              left: (
-                <Antd.Tooltip title={t('MECHANISMS')}>
-                  <RobotOutlined style={{ marginRight: 8 }} />
-                </Antd.Tooltip>
-              ),
-            }}
+            items={tabItems}
           />
-          {opModeFiles.length > 0 && (
-            <Antd.Tabs
-              type="card"
-              size="small"
-              tabBarStyle={{ padding: 0, margin: 0 }}
-              activeKey={selectedFileName}
-              onChange={setSelectedFileName}
-              items={toTabItems(opModeFiles)}
-              tabBarExtraContent={{
-                left: (
-                  <Antd.Tooltip title={t('OPMODES')}>
-                    <CodeOutlined style={{ marginRight: 8 }} />
-                  </Antd.Tooltip>
-                ),
-              }}
-            />
-          )}
           <div style={{ flex: '1 1 auto', minHeight: 0, border: '1px solid rgba(128,128,128,0.3)' }}>
             {selectedContentText && (
               <ReadOnlyBlocklyPreview
                 moduleContentText={selectedContentText}
                 theme={props.theme}
+                renderer={props.renderer}
               />
             )}
           </div>

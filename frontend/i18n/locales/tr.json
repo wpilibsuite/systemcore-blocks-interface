@@ -111,6 +111,9 @@
   "PYTHON_CLASSES": "Python Sınıfları",
   "CLASS_NAMES": "Sınıf Adları",
   "SHOW_SIMPLE_CLASS_NAMES": "Bloklarda Sınıf Adlarını Kısalt",
+  "ADVANCED_BLOCKS": "Gelişmiş Bloklar",
+  "SHOW_LOOP_BLOCKS": "Araç kutusunda Döngüler kategorisini göster",
+  "ADVANCED_BLOCKS_WARNING": "Döngü blokları robotunuzun doğru çalışmasını engelleyebilir. Bunları kullanırsanız, her döngünün 20 ms içinde bittiğinden emin olmalısınız; aksi halde garip şeyler olabilir.",
   "THEME": "Tema",
   "STYLE": "Blok Stili",
   "LANGUAGE": "Dil",
@@ -628,7 +631,8 @@
       "PERIODIC_METHOD": "Bu OpMode çalışırken tekrar tekrar çağrılır.",
       "END_METHOD": "Bu OpMode durduğunda, robot devre dışı bırakıldığında veya farklı bir OpMode seçildiğinde bir kez çağrılır.",
       "WHEN": "Bir OpMode çalışırken koşulu tekrar tekrar kontrol eder. Koşul her doğru olduğunda içindeki bloklar çalıştırılır.",
-      "STEPS": "Bir OpMode çalışırken adımları sırayla çalıştırır. Bir adımdaki bloklar, adımın koşulu doğru olana kadar tekrar tekrar çalıştırılır, ardından sonraki adım başlar. Bir OpMode her başladığında adımlar ilk adımdan yeniden başlar."
+      "STEPS": "Bir OpMode çalışırken adımları sırayla çalıştırır. Bir adımdaki bloklar, adımın koşulu doğru olana kadar tekrar tekrar çalıştırılır, ardından sonraki adım başlar. Bir OpMode her başladığında adımlar ilk adımdan yeniden başlar.",
+      "LIBRARY_SPOT": "{{libraryName}} kütüphanesinden, sürüm {{libraryVersion}}"
     },
     "CATEGORY": {
       "LISTS": "Listeler",

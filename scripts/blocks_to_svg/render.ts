@@ -15,8 +15,11 @@ import * as CustomBlocks from '../../frontend/blocks/setup_custom_blocks';
 import { FALLBACK_LANGUAGE, setBlocklyLocale } from '../../frontend/i18n/languages';
 import * as fieldGamepads from '../../frontend/fields/field_gamepads';
 import { customTokens } from '../../frontend/blocks/tokens';
-import { initialize as initializePythonBlocks } from '../../frontend/blocks/utils/python';
+import robotPyData from '../../frontend/blocks/utils/generated/robotpy_data.json';
+import { initialize as initializePythonBlocks, setRobotPyData } from '../../frontend/blocks/utils/python';
+import { PythonData } from '../../frontend/blocks/utils/python_json_types';
 import * as workspaces from '../../frontend/blocks/utils/workspaces';
+import { setLibraryColors } from '../../frontend/libraries/library_registry';
 import * as storageModule from '../../frontend/storage/module';
 import type { GamepadConfig } from '../../frontend/storage/project';
 import { upgradeGamepadConfigTo_0_10_0 } from '../../frontend/storage/upgrade_project';
@@ -53,6 +56,11 @@ export interface RenderOptions {
   projectInfo?: {version?: string, gamepadConfig?: GamepadConfig};
   /** Gamepad types by port, which replace the ones in projectInfo. */
   gamepads?: GamepadConfig;
+  /**
+   * Library colors (#RRGGBB) by library name, for the spot on blocks from libraries. The libraries
+   * aren't installed, so without a color a block from a library has an outlined spot.
+   */
+  libraryColors?: {[libraryName: string]: string};
 }
 
 let initialized = false;
@@ -69,6 +77,7 @@ async function initialize(): Promise<void> {
     interpolation: { escapeValue: false },
   });
   CustomBlocks.setup(Object.create(null));
+  setRobotPyData(robotPyData as PythonData);
   initializePythonBlocks();
   initialized = true;
 }
@@ -267,6 +276,8 @@ async function renderBlocksToSvg(jsonText: string, options: RenderOptions): Prom
   const { blocks, moduleType } = parseContent(JSON.parse(jsonText), options.moduleType);
   // This has to be set before the blocks are loaded, since their gamepad fields and warnings use it.
   fieldGamepads.updateGamepadConfig(getGamepadConfig(options));
+  // This also has to be set before the blocks are loaded, since they add the spots when loaded.
+  setLibraryColors(options.libraryColors ?? {});
 
   const themeName = 'mrc_theme_' + options.theme.replace(/-/g, '_');
   const theme = themes.find(theme => theme.name === themeName);

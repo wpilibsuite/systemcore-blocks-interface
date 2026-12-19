@@ -1,68 +1,88 @@
 // Copyright (c) FIRST and other WPILib contributors.
 
 /**
- * @fileoverview Makes the toolbox files of a third party library from its python data and
- * components, with categories for the python modules and classes that the library chooses to
- * show, like the ones that can be chosen in the toolbox settings for the built-in RobotPy modules.
+ * @fileoverview Makes toolbox categories for the python modules and classes that a third party
+ * library chooses to show in its python_toolbox.json, like the ones that can be chosen in the
+ * toolbox settings for the built-in RobotPy modules.
  *
- * This is used when a library is built (see example_libraries/generate_python_toolboxes.mjs), not while
- * Blocks is running. Python data from libraries is never shown with the built-in RobotPy modules.
+ * Python data from libraries is never shown with the built-in RobotPy modules.
  */
 
 import * as Blockly from 'blockly/core';
-import { getLibraryPythonData, setLibraryPythonData } from '../blocks/utils/python';
-import { PythonData } from '../blocks/utils/python_json_types';
 import { pascalCaseToSnakeCase } from '../storage/names';
 import * as pythonDataToolbox from '../toolbox/python_data_toolbox';
 import * as toolboxItems from '../toolbox/items';
-import { Library } from './blocks_lib';
+import { Library, MORE_BLOCKS_LABEL_PLACEHOLDER } from './blocks_lib';
 import { collectPythonData } from './library_registry';
 
 /**
- * The key of the message used for the label between the common blocks and the rest of the blocks
- * in a category. The library's locale files have to have this message.
+ * Returns a copy of the library that also has the toolboxes for its shownCategories. The library
+ * has to be installed (see library_registry.setInstalledLibraries), because the default values of
+ * the arguments of the blocks depend on the registered python data, for example for enum arguments.
+ *
+ * If the library has its own toolbox file with the same name, the library's file is used.
  */
-export const MORE_BLOCKS_MESSAGE_KEY = 'MORE_BLOCKS';
+export function addPythonDataToolboxes(library: Library): Library {
+  if (!library.shownCategories?.length) {
+    return library;
+  }
+  try {
+    return {
+      ...library,
+      toolboxes: {
+        ...makePythonDataToolboxes(library, library.shownCategories),
+        ...library.toolboxes,
+      },
+    };
+  } catch (e) {
+    // Bad python data in one library shouldn't keep the others from being used.
+    console.error(`Failed to make the toolbox categories of ${library.metadata.name}:`, e);
+    return library;
+  }
+}
 
 /**
- * Returns the toolbox files for the given python modules and classes of the library, keyed by
- * filename. shownCategories has the full names of the modules and classes to show, like
- * "rev.A301". Each category directly under a module gets its own file. The blocks of a module
- * itself, like its enums, are put in a file named after the module.
+ * Returns the toolboxes for the given python modules and classes of the library, keyed by
+ * filename, as if they were files in the library. Each category directly under a module gets its
+ * own file. The blocks of a module itself, like its enums, are put in a file named after the module.
  */
-export function makePythonDataToolboxes(
+function makePythonDataToolboxes(
     library: Library, shownCategories: string[]): {[filename: string]: toolboxItems.Category} {
-  const libraryPyData = getLibraryPythonData();
-  const previousPythonData: PythonData = {...libraryPyData};
-  const previousMoreBlocksLabel = Blockly.Msg['MORE_BLOCKS_LABEL'];
-  // The library's python data has to be registered, because the default values of the arguments
-  // of the blocks depend on it, for example for enum arguments.
-  const pythonData = collectPythonData([library]);
-  setLibraryPythonData(pythonData);
-  Blockly.Msg['MORE_BLOCKS_LABEL'] = `%{${MORE_BLOCKS_MESSAGE_KEY}}`;
-  try {
-    const toolboxes: {[filename: string]: toolboxItems.Category} = {};
-    const moduleCategories = pythonDataToolbox.getToolboxCategories(
-        pythonData, new Set(shownCategories), true);
-    for (const moduleCategory of moduleCategories) {
-      const moduleBlocks: toolboxItems.ContentsType[] = [];
-      for (const item of moduleCategory.contents || []) {
-        if (item.kind === 'category') {
-          const category = toLibraryCategory(item as toolboxItems.Category);
-          toolboxes[`${pascalCaseToSnakeCase(category.name)}.json`] = category;
-        } else {
-          moduleBlocks.push(item);
-        }
-      }
-      if (moduleBlocks.length) {
-        const moduleName = (moduleCategory as toolboxItems.PythonModuleCategory).moduleName;
-        toolboxes[`${moduleName.replace(/\./g, '_')}.json`] =
-            toLibraryCategory({...moduleCategory, contents: moduleBlocks});
+  const toolboxes: {[filename: string]: toolboxItems.Category} = {};
+  const addCategory = (category: toolboxItems.Category) => {
+    toolboxes[`${pascalCaseToSnakeCase(category.name)}.json`] = toLibraryCategory(category);
+  };
+  for (const topCategory of getCategories(library, shownCategories)) {
+    const moduleName = (topCategory as toolboxItems.PythonModuleCategory).moduleName;
+    if (!moduleName) {
+      // A class whose module isn't in the python data.
+      addCategory(topCategory);
+      continue;
+    }
+    const moduleBlocks: toolboxItems.ContentsType[] = [];
+    for (const item of topCategory.contents || []) {
+      if (item.kind === 'category') {
+        addCategory(item as toolboxItems.Category);
+      } else {
+        moduleBlocks.push(item);
       }
     }
-    return toolboxes;
+    if (moduleBlocks.length) {
+      toolboxes[`${moduleName.replace(/\./g, '_')}.json`] =
+          toLibraryCategory({...topCategory, contents: moduleBlocks});
+    }
+  }
+  return toolboxes;
+}
+
+/** Returns the categories, with a placeholder for the label that is translated when it is shown. */
+function getCategories(library: Library, shownCategories: string[]): toolboxItems.Category[] {
+  const previousMoreBlocksLabel = Blockly.Msg['MORE_BLOCKS_LABEL'];
+  Blockly.Msg['MORE_BLOCKS_LABEL'] = MORE_BLOCKS_LABEL_PLACEHOLDER;
+  try {
+    return pythonDataToolbox.getToolboxCategories(
+        collectPythonData([library]), new Set(shownCategories), true);
   } finally {
-    setLibraryPythonData(previousPythonData);
     if (previousMoreBlocksLabel === undefined) {
       delete Blockly.Msg['MORE_BLOCKS_LABEL'];
     } else {

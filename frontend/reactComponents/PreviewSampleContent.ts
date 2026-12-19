@@ -35,33 +35,47 @@ const SAMPLE_PREVIEW_BLOCKS: {[key: string]: any} = {
                 IF0: {
                   block: {
                     type: 'logic_compare',
-                    fields: { OP: 'EQ' },
+                    fields: { OP: 'NEQ' },
                     inputs: {
-                      A: { block: { type: 'math_number', fields: { NUM: 1 } } },
-                      B: { block: { type: 'math_number', fields: { NUM: 1 } } },
+                      A: {
+                        block: { type: 'mrc_gamepad_analog', fields: { GAMEPAD_PORT: '0', GAMEPAD_AXIS: '0' } },
+                      },
+                      B: { block: { type: 'math_number', fields: { NUM: 0 } } },
                     },
                   },
                 },
                 DO0: {
                   block: {
-                    type: 'text_print',
-                    inputs: {
-                      TEXT: { block: { type: 'text', fields: { TEXT: 'Hello' } } },
+                    type: 'mrc_call_python_function',
+                    extraState: {
+                      functionKind: 'static',
+                      moduleOrClassName: 'wpilib_blocks.DriverStationDisplay',
+                      returnType: 'None',
+                      args: [
+                        { name: 'caption', type: 'str' },
+                        { name: 'color', type: 'wpiutil.Color' },
+                        { name: 'data', type: 'object' },
+                      ],
+                      tooltip: '',
+                      importModule: 'wpilib_blocks',
                     },
-                  },
-                },
-              },
-              next: {
-                block: {
-                  type: 'controls_repeat_ext',
-                  inputs: {
-                    TIMES: { block: { type: 'math_number', fields: { NUM: 10 } } },
-                    DO: {
-                      block: {
-                        type: 'text_print',
-                        inputs: {
-                          TEXT: { block: { type: 'text', fields: { TEXT: 'Hi' } } },
+                    fields: { MODULE_OR_CLASS: 'DriverStationDisplay', FUNC: 'add_data' },
+                    inputs: {
+                      ARG0: { block: { type: 'text', fields: { TEXT: 'Left X' } } },
+                      ARG1: {
+                        block: {
+                          type: 'mrc_get_python_variable',
+                          extraState: {
+                            varKind: 'class',
+                            moduleOrClassName: 'wpiutil.Color',
+                            varType: 'wpiutil.Color',
+                            importModule: 'wpiutil',
+                          },
+                          fields: { MODULE_OR_CLASS: 'Color', VAR: 'GREEN' },
                         },
+                      },
+                      ARG2: {
+                        block: { type: 'mrc_gamepad_analog', fields: { GAMEPAD_PORT: '0', GAMEPAD_AXIS: '0' } },
                       },
                     },
                   },
