@@ -1,4 +1,5 @@
 {
+  "__TODO__": "These strings were created with the assistance of various AI tools and need to be reviewed by a native French speaker. If you are a native speaker, see \"Reviewing translations\" in docs/adding_a_language.md for how to review them.",
   "moveComponentDialog": {
     "title": "Déplacer {{componentName}} dans"
   },
@@ -16,7 +17,6 @@
   "MOVE_BLOCKS_CHANGES_OTHER_TABS": "Cela modifie aussi d'autres onglets, donc Annuler ne peut pas tout rétablir.",
   "MOVE_BLOCKS_SUCCESS": "Les blocs ont été déplacés vers {{name}} et les blocs qui appellent d'autres onglets ont été mis à jour.",
   "MOVE_BLOCKS_FAILED": "Échec du déplacement des blocs vers {{name}}.",
-  "__TODO__": "These strings were created with the assistance of various AI tools and need to be reviewed by a native French speaker.",
   "mechanism_delete": "Supprimer le mécanisme",
   "mechanism_rename": "Renommer le mécanisme",
   "mechanism_copy": "Copier le mécanisme",
@@ -111,6 +111,9 @@
   "PYTHON_CLASSES": "Classes Python",
   "CLASS_NAMES": "Noms de classe",
   "SHOW_SIMPLE_CLASS_NAMES": "Abréger les noms de classe sur les blocs",
+  "ADVANCED_BLOCKS": "Blocs avancés",
+  "SHOW_LOOP_BLOCKS": "Afficher la catégorie Boucles dans la boîte à outils",
+  "ADVANCED_BLOCKS_WARNING": "Les blocs de boucle peuvent empêcher votre robot de fonctionner correctement. Si vous les utilisez, vous devez vous assurer que chaque boucle se termine en moins de 20 ms, sinon des comportements étranges peuvent se produire.",
   "THEME": "Thème",
   "STYLE": "Style des Blocs",
   "LANGUAGE": "Langue",
@@ -640,7 +643,6 @@
       "LOOPS": "Boucles",
       "MATH": "Maths",
       "TEXT": "Texte",
-      "MISC": "Divers",
       "VARIABLES": "Variables",
       "METHODS": "Méthodes",
       "ROBOT_METHODS": "Méthodes robot",

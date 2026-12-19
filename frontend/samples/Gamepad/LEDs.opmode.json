@@ -1,0 +1,212 @@
+{
+  "moduleType": "opmode",
+  "moduleId": "%xSP[I+8vs[f},$OyA5x",
+  "blocks": {
+    "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+        {
+          "type": "mrc_opmode_details",
+          "id": "]I}12_Rq?fm!el{Ei~4m",
+          "x": 10,
+          "y": 10,
+          "deletable": false,
+          "fields": {
+            "TYPE": "Teleop",
+            "ENABLED": true,
+            "NAME": "",
+            "GROUP": "",
+            "DESCRIPTION": ""
+          },
+          "inputs": {
+            "FOREGROUND_COLOR": {
+              "shadow": {
+                "type": "mrc_get_python_variable",
+                "id": "l2Pr$dmd.dt|SnXm~3R~",
+                "extraState": {
+                  "varKind": "class",
+                  "moduleOrClassName": "wpiutil.Color",
+                  "varType": "wpiutil.Color",
+                  "importModule": "wpiutil"
+                },
+                "fields": {
+                  "MODULE_OR_CLASS": "Color",
+                  "VAR": "WHITE"
+                }
+              }
+            },
+            "BACKGROUND_COLOR": {
+              "shadow": {
+                "type": "mrc_get_python_variable",
+                "id": "+%$$9r_7:/fMSkr,)wT:",
+                "extraState": {
+                  "varKind": "class",
+                  "moduleOrClassName": "wpiutil.Color",
+                  "varType": "wpiutil.Color",
+                  "importModule": "wpiutil"
+                },
+                "fields": {
+                  "MODULE_OR_CLASS": "Color",
+                  "VAR": "BLACK"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "mrc_class_method_def",
+          "id": "=QH+M4N{fAH%{%4jkkTY",
+          "x": 10,
+          "y": 210,
+          "editable": false,
+          "extraState": {
+            "methodId": "=QH+M4N{fAH%{%4jkkTY",
+            "canChangeSignature": false,
+            "canBeCalledWithinClass": false,
+            "canBeCalledOutsideClass": false,
+            "returnType": "None",
+            "params": []
+          },
+          "fields": {
+            "NAME": "periodic"
+          },
+          "inputs": {
+            "STACK": {
+              "block": {
+                "type": "mrc_call_python_function",
+                "id": "6v,^~@Ep1uq;Hy@4x6+6",
+                "extraState": {
+                  "functionKind": "static",
+                  "returnType": "None",
+                  "args": [
+                    {
+                      "name": "color",
+                      "type": "wpiutil.Color"
+                    },
+                    {
+                      "name": "line",
+                      "type": "str"
+                    }
+                  ],
+                  "importModule": "wpilib_blocks",
+                  "moduleOrClassName": "wpilib_blocks.DriverStationDisplay"
+                },
+                "fields": {
+                  "MODULE_OR_CLASS": "DriverStationDisplay",
+                  "FUNC": "add_line"
+                },
+                "inputs": {
+                  "ARG0": {
+                    "shadow": {
+                      "type": "mrc_get_python_variable",
+                      "id": "i`e#Vqg.B9Gl+cbp+Cl(",
+                      "extraState": {
+                        "varKind": "class",
+                        "moduleOrClassName": "wpiutil.Color",
+                        "varType": "wpiutil.Color",
+                        "importModule": "wpiutil"
+                      },
+                      "fields": {
+                        "MODULE_OR_CLASS": "Color",
+                        "VAR": "WHITE"
+                      }
+                    }
+                  },
+                  "ARG1": {
+                    "shadow": {
+                      "type": "text",
+                      "id": "}/NLasdHPEOq;)qpkD#n",
+                      "fields": {
+                        "TEXT": "Press X to make Gamepad LEDs blue"
+                      }
+                    }
+                  }
+                },
+                "next": {
+                  "block": {
+                    "type": "controls_if",
+                    "id": "-9[(]:gUWSb9L%;PPzVA",
+                    "extraState": {
+                      "hasElse": true
+                    },
+                    "inputs": {
+                      "IF0": {
+                        "block": {
+                          "type": "mrc_gamepad_boolean",
+                          "id": "s4etITS.QlzMLhHAf8m7",
+                          "fields": {
+                            "GAMEPAD_PORT": "0",
+                            "GAMEPAD_BUTTON": "0",
+                            "GAMEPAD_ACTION": "IS_DOWN"
+                          }
+                        }
+                      },
+                      "DO0": {
+                        "block": {
+                          "type": "mrc_gamepad_leds",
+                          "id": "xOGjCuXVzM2V.QMq2NI:",
+                          "fields": {
+                            "GAMEPAD_PORT": "0"
+                          },
+                          "inputs": {
+                            "COLOR": {
+                              "shadow": {
+                                "type": "mrc_get_python_variable",
+                                "id": "U2D[zQyS7obGJ0{}6xNS",
+                                "extraState": {
+                                  "varKind": "class",
+                                  "moduleOrClassName": "wpiutil.Color",
+                                  "varType": "wpiutil.Color",
+                                  "importModule": "wpiutil"
+                                },
+                                "fields": {
+                                  "MODULE_OR_CLASS": "Color",
+                                  "VAR": "FIRST_RED"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "ELSE": {
+                        "block": {
+                          "type": "mrc_gamepad_leds",
+                          "id": "Apnek[P2:LCUf*{aR(+u",
+                          "fields": {
+                            "GAMEPAD_PORT": "0"
+                          },
+                          "inputs": {
+                            "COLOR": {
+                              "shadow": {
+                                "type": "mrc_get_python_variable",
+                                "id": "Z+3|t3=OC]:C+{s@KE#,",
+                                "extraState": {
+                                  "varKind": "class",
+                                  "moduleOrClassName": "wpiutil.Color",
+                                  "varType": "wpiutil.Color",
+                                  "importModule": "wpiutil"
+                                },
+                                "fields": {
+                                  "MODULE_OR_CLASS": "Color",
+                                  "VAR": "FIRST_BLUE"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "mechanisms": [],
+  "components": [],
+  "privateComponents": [],
+  "methods": []
+}

@@ -1,0 +1,26 @@
+{
+  "moduleType": "robot",
+  "moduleId": "Fuhf){^m:5]jgArdp.;:",
+  "blocks": {
+    "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+        {
+          "type": "mrc_mechanism_component_holder",
+          "id": "2JdU8-9#9p*ObkPPXJ7e",
+          "x": 10,
+          "y": 10,
+          "deletable": false,
+          "editable": false,
+          "extraState": {
+            "hidePrivateComponents": true
+          }
+        }
+      ]
+    }
+  },
+  "mechanisms": [],
+  "components": [],
+  "privateComponents": [],
+  "methods": []
+}

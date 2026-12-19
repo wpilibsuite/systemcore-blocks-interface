@@ -315,6 +315,7 @@ export function Component(props: MenuProps): React.JSX.Element {
         setCurrentProject={props.setCurrentProject}
         setAlertErrorMessage={props.setAlertErrorMessage}
         theme={props.theme}
+        renderer={props.renderer}
         libraries={props.libraries}
       />
       <VersionsModal

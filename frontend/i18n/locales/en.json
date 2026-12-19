@@ -110,6 +110,9 @@
   "PYTHON_CLASSES": "Python Classes",
   "CLASS_NAMES": "Class Names",
   "SHOW_SIMPLE_CLASS_NAMES": "Shorten Class Names on Blocks",
+  "ADVANCED_BLOCKS": "Advanced Blocks",
+  "SHOW_LOOP_BLOCKS": "Show Loops category in toolbox",
+  "ADVANCED_BLOCKS_WARNING": "Loop blocks can stop your robot from working correctly. If you use them, you must make sure every loop finishes within 20ms, or strange things may happen.",
   "THEME": "Theme",
   "STYLE": "Block Style",
   "LANGUAGE": "Language",
@@ -415,7 +418,7 @@
     "CODE_PANEL_RESIZE_TITLE": "Resize the Code Panel",
     "CODE_PANEL_RESIZE_DESC": "Drag this edge left or right to resize the code panel."
   },
-  "BLOCKLY":{
+  "BLOCKLY": {
     "OF_TYPE": "of type",
     "MOVE_COMPONENT_TO_MECHANISM": "Move this component into a mechanism",
     "WITH": "with",
@@ -561,7 +564,7 @@
       "PORT_HAS_NO_LEDS": "The controller on gamepad port {{port}} has no LEDs, so this block does nothing.",
       "PORT_HAS_NO_INPUT": "The controller on gamepad port {{port}} has no {{name}}, so this block does nothing. Choose another one."
     },
-    "TOOLTIP":{
+    "TOOLTIP": {
       "GAMEPAD_SET_LEDS": "Sets the color of the LEDs on the gamepad. Gamepads with only one LED color use the brightest of red, green, and blue.",
       "EVALUATE_BUT_IGNORE_RESULT": "Executes the connected block and ignores the result.  Allows you to call a function and ignore the return value.",
       "SHOW_OUTPUT": "Uncheck this to hide the output of this block so that it can be used as a statement. The value returned by the function will be ignored.",
@@ -629,7 +632,7 @@
       "STEPS": "Runs the steps in order while an opmode is running. The blocks in a step are run repeatedly until its condition is true, and then the next step starts. Each time an opmode starts, the steps start over from the first step.",
       "LIBRARY_SPOT": "From the {{libraryName}} library, version {{libraryVersion}}"
     },
-    "CATEGORY":{
+    "CATEGORY": {
       "LISTS": "Lists",
       "HARDWARE": "Hardware",
       "COMPONENTS": "Components",
@@ -639,7 +642,6 @@
       "LOOPS": "Loops",
       "MATH": "Math",
       "TEXT": "Text",
-      "MISC": "Miscellaneous",
       "VARIABLES": "Variables",
       "METHODS": "Methods",
       "ROBOT_METHODS": "Robot Methods",
@@ -661,7 +663,7 @@
       "ALERTS_TOOLTIP": "Show problems and warnings in the dashboards.",
       "PAGINATION_TOTAL": "{{start}}-{{end}} of {{total}} items"
     },
-    "WARNING":{
+    "WARNING": {
       "GET_ENUM_VALUE_MISSING_ENUM": "This block gets a enum value from an enum that no longer exists.",
       "GET_ENUM_VALUE_MISSING_VALUE": "This block gets a enum value that no longer exists.",
       "GET_MODULE_VARIABLE_MISSING_MODULE": "This block gets a module variable in a module that no longer exists.",
@@ -716,7 +718,7 @@
       "COMPONENT_REFERENCE_MISSING_COMPONENT": "This block represents a component that no longer exists.",
       "COMPONENT_REFERENCE_MISSING_MECHANISM": "This block represents a component that belongs to a mechanism that no longer exists."
     },
-    "ERROR":{
+    "ERROR": {
       "VAR_KIND_MUST_BE_MODULE_CLASS_OR_INSTANCE": "mrcVarKind must be \"module\", \"class\", or \"instance\"."
     }
   }

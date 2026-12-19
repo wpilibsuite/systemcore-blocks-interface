@@ -1,0 +1,19 @@
+# Lets other repos, like systemcore-blocks-libraries, install the modules that generate python data:
+#
+#   pip install "systemcore-blocks-python-tools @ git+https://github.com/wpilibsuite/systemcore-blocks-interface.git@<release tag>#subdirectory=python_tools"
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "systemcore-blocks-python-tools"
+version = "1.0.0"
+description = "Generates the python data that the Systemcore Blocks interface uses"
+requires-python = ">=3.12"
+license = {text = "BSD-3-Clause"}
+# See setup.py.
+dynamic = ["dependencies"]
+
+[tool.setuptools]
+py-modules = ["component", "json_util", "python_util", "robotpy_modules"]

@@ -34,6 +34,7 @@ import * as CustomBlocks from './blocks/setup_custom_blocks';
 import * as blocksLib from './libraries/blocks_lib';
 import * as libraryRegistry from './libraries/library_registry';
 import * as libraryStorage from './libraries/library_storage';
+import { addPythonDataToolboxes } from './libraries/python_data_toolboxes';
 import { LibraryInfo } from './blocks/utils/python_json_types';
 import { getLibraryToolbox } from './toolbox/library_toolbox';
 
@@ -146,7 +147,7 @@ interface AppContentProps {
 
 const AppContent: React.FC<AppContentProps> = ({ project, setProject }): React.JSX.Element => {
   const { t, i18n } = useTranslation();
-  const { settings, updateLanguage, updateTheme, updateShowSimpleClassNames, updateRenderer, updateOpenTabs, getOpenTabs, storage, isLoading } = useUserSettings();
+  const { settings, updateLanguage, updateTheme, updateShowSimpleClassNames, updateShowLoopBlocks, updateRenderer, updateOpenTabs, getOpenTabs, storage, isLoading } = useUserSettings();
 
   const [alertErrorMessage, setAlertErrorMessage] = React.useState('');
   const [messageApi, contextHolder] = Antd.message.useMessage();
@@ -356,7 +357,7 @@ const AppContent: React.FC<AppContentProps> = ({ project, setProject }): React.J
   const applyLibraries = (newLibraries: blocksLib.Library[]): void => {
     // Update the registry before the editors are updated, so blocks see the new libraries.
     libraryRegistry.setInstalledLibraries(newLibraries);
-    setLibraries(newLibraries);
+    setLibraries(newLibraries.map(addPythonDataToolboxes));
   };
 
   /** Loads the installed libraries and which of their toolbox categories are hidden. */
@@ -807,6 +808,7 @@ const AppContent: React.FC<AppContentProps> = ({ project, setProject }): React.J
                 theme={theme}
                 renderer={renderer}
                 showSimpleClassNames={showSimpleClassNames}
+                showLoopBlocks={settings.showLoopBlocks}
                 shownPythonToolboxCategories={shownPythonToolboxCategories}
                 libraries={libraries}
                 libraryToolbox={libraryToolbox}
@@ -828,6 +830,12 @@ const AppContent: React.FC<AppContentProps> = ({ project, setProject }): React.J
           onRendererChange={setRenderer}
           showSimpleClassNames={showSimpleClassNames}
           onShowSimpleClassNamesChange={setShowSimpleClassNames}
+          showLoopBlocks={settings.showLoopBlocks}
+          onShowLoopBlocksChange={(show) => {
+            updateShowLoopBlocks(show).catch((error) => {
+              console.error('Failed to save showLoopBlocks setting:', error);
+            });
+          }}
           shownPythonToolboxCategories={shownPythonToolboxCategories}
           onShownPythonToolboxCategoriesChange={handleShownPythonToolboxCategoriesChange}
         />

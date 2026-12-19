@@ -47,6 +47,7 @@ export interface TabContentProps {
   theme: string;
   renderer: string;
   showSimpleClassNames: boolean;
+  showLoopBlocks: boolean;
   shownPythonToolboxCategories: Set<string>;
   libraries: Library[];
   libraryToolbox: LibraryToolbox;
@@ -74,6 +75,7 @@ export const TabContent = React.forwardRef<TabContentRef, TabContentProps>(({
   theme,
   renderer,
   showSimpleClassNames,
+  showLoopBlocks,
   shownPythonToolboxCategories,
   libraries,
   libraryToolbox,
@@ -226,6 +228,7 @@ export const TabContent = React.forwardRef<TabContentRef, TabContentProps>(({
 
     setEditorInstance(newEditor);
     newEditor.updateShowSimpleClassNames(showSimpleClassNames);
+    newEditor.updateShowLoopBlocks(showLoopBlocks);
     newEditor.loadModuleBlocks();
     newEditor.updateToolbox(shownPythonToolboxCategories, libraryToolbox);
 
@@ -273,7 +276,7 @@ export const TabContent = React.forwardRef<TabContentRef, TabContentProps>(({
     // Deferred to let the workspace settle after loading blocks - calling scroll() immediately
     // has no effect (see the same pattern/comment in BlocklyComponent.tsx's setActive()).
     setTimeout(restoreViewport);
-  }, [module, project, storage, modulePath, showSimpleClassNames, shownPythonToolboxCategories, libraryToolbox, messageApi, handleBlocksChanged, openGamepadConfigDialog, onMoveComponentRequested, getModuleZoom, getModuleScroll]);
+  }, [module, project, storage, modulePath, showSimpleClassNames, showLoopBlocks, shownPythonToolboxCategories, libraryToolbox, messageApi, handleBlocksChanged, openGamepadConfigDialog, onMoveComponentRequested, getModuleZoom, getModuleScroll]);
 
   /** Called (debounced) when the user changes the workspace's zoom level. */
   const handleZoomChange = React.useCallback((zoom: number) => {
@@ -295,6 +298,13 @@ export const TabContent = React.forwardRef<TabContentRef, TabContentProps>(({
       editorInstance.updateShowSimpleClassNames(showSimpleClassNames);
     }
   }, [showSimpleClassNames, editorInstance]);
+
+  /** Update editor when showLoopBlocks changes. */
+  React.useEffect(() => {
+    if (editorInstance) {
+      editorInstance.updateShowLoopBlocks(showLoopBlocks);
+    }
+  }, [showLoopBlocks, editorInstance]);
 
   /** Update editor toolbox when categories change. */
   React.useEffect(() => {

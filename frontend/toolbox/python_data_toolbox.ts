@@ -152,8 +152,12 @@ function addCategoriesToParents(
     contents: toolboxItems.Category[]) {
   for (const path in categoriesToProcess) {
     const category = categoriesToProcess[path];
-    const lastDot = path.lastIndexOf('.');
-    const parentPath = (lastDot != -1) ? path.substring(0, lastDot) : '';
+    // Python data from a library might not have the module or class that directly contains this one,
+    // so use the closest one that it does have.
+    let parentPath = path;
+    do {
+      parentPath = parentPath.substring(0, Math.max(parentPath.lastIndexOf('.'), 0));
+    } while (parentPath && !allCategories[parentPath]);
     if (parentPath) {
       const parentCategory = allCategories[parentPath];
       if (parentCategory.contents) {

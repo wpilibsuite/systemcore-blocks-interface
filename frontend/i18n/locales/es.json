@@ -1,4 +1,5 @@
 {
+  "__TODO__": "These strings were created with the assistance of various AI tools and need to be reviewed by a native Spanish speaker. If you are a native speaker, see \"Reviewing translations\" in docs/adding_a_language.md for how to review them.",
   "moveComponentDialog": {
     "title": "Mover {{componentName}} a"
   },
@@ -16,7 +17,6 @@
   "MOVE_BLOCKS_CHANGES_OTHER_TABS": "Esto también cambia otras pestañas, así que Deshacer no puede revertirlo todo.",
   "MOVE_BLOCKS_SUCCESS": "Se movieron los bloques a {{name}} y se actualizaron los bloques que llaman entre pestañas.",
   "MOVE_BLOCKS_FAILED": "No se pudieron mover los bloques a {{name}}.",
-  "__TODO__": "These strings were created with the assistance of various AI tools and need to be reviewed by a native Spanish speaker.",
   "mechanism_delete": "Eliminar Mecanismo",
   "mechanism_rename": "Renombrar Mecanismo",
   "mechanism_copy": "Copiar Mecanismo",
@@ -106,6 +106,9 @@
   "PYTHON_CLASSES": "Clases de Python",
   "CLASS_NAMES": "Nombres de clase",
   "SHOW_SIMPLE_CLASS_NAMES": "Acortar los nombres de clase en los bloques",
+  "ADVANCED_BLOCKS": "Bloques avanzados",
+  "SHOW_LOOP_BLOCKS": "Mostrar la categoría Bucles en la caja de herramientas",
+  "ADVANCED_BLOCKS_WARNING": "Los bloques de bucle pueden impedir que tu robot funcione correctamente. Si los usas, debes asegurarte de que cada bucle termine en menos de 20 ms, o pueden ocurrir cosas extrañas.",
   "THEME": "Tema",
   "STYLE": "Estilo de Bloques",
   "LANGUAGE": "Idioma",
@@ -640,7 +643,6 @@
       "LOOPS": "Bucles",
       "MATH": "Matemáticas",
       "TEXT": "Texto",
-      "MISC": "Varios",
       "VARIABLES": "Variables",
       "METHODS": "Métodos",
       "ROBOT_METHODS": "Métodos del Robot",
@@ -662,7 +664,9 @@
       "ALERTS_TOOLTIP": "Muestra problemas y advertencias en los paneles.",
       "PAGINATION_TOTAL": "{{start}}-{{end}} de {{total}} elementos"
     },
-    "WARNING":{
+    "WARNING": {
+      "GET_ENUM_VALUE_MISSING_ENUM": "Este bloque obtiene un valor de una enumeración que ya no existe.",
+      "GET_ENUM_VALUE_MISSING_VALUE": "Este bloque obtiene un valor de enumeración que ya no existe.",
       "GET_MODULE_VARIABLE_MISSING_MODULE": "Este bloque obtiene una variable de módulo en un módulo que ya no existe.",
       "GET_MODULE_VARIABLE_MISSING_VARIABLE": "Este bloque obtiene una variable de módulo que ya no existe.",
       "GET_CLASS_VARIABLE_MISSING_CLASS": "Este bloque obtiene una variable de clase en una clase que ya no existe.",
@@ -715,7 +719,7 @@
       "COMPONENT_REFERENCE_MISSING_COMPONENT": "Este bloque representa un componente que ya no existe.",
       "COMPONENT_REFERENCE_MISSING_MECHANISM": "Este bloque representa un componente que pertenece a un mecanismo que ya no existe."
     },
-    "ERROR":{
+    "ERROR": {
       "VAR_KIND_MUST_BE_MODULE_CLASS_OR_INSTANCE": "mrcVarKind debe ser \"module\", \"class\" o \"instance\"."
     }
   }
