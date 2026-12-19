@@ -39,6 +39,24 @@
                         },
                         {
                             "defaultValue": "",
+                            "name": "data",
+                            "type": "object"
+                        }
+                    ],
+                    "declaringClassName": "wpilib_blocks.DriverStationDisplay",
+                    "functionName": "add_data",
+                    "returnType": "None",
+                    "tooltip": ""
+                },
+                {
+                    "args": [
+                        {
+                            "defaultValue": "",
+                            "name": "caption",
+                            "type": "str"
+                        },
+                        {
+                            "defaultValue": "",
                             "name": "color",
                             "type": "wpiutil.Color"
                         },
@@ -50,6 +68,19 @@
                     ],
                     "declaringClassName": "wpilib_blocks.DriverStationDisplay",
                     "functionName": "add_data",
+                    "returnType": "None",
+                    "tooltip": ""
+                },
+                {
+                    "args": [
+                        {
+                            "defaultValue": "",
+                            "name": "line",
+                            "type": "str"
+                        }
+                    ],
+                    "declaringClassName": "wpilib_blocks.DriverStationDisplay",
+                    "functionName": "add_line",
                     "returnType": "None",
                     "tooltip": ""
                 },
