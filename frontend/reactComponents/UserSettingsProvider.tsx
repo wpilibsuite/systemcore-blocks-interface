@@ -34,6 +34,8 @@ export interface UserSettings {
   theme: string;
   showSimpleClassNames: boolean;
   renderer: string;
+  /** Whether the advanced Loops category is in the toolbox. */
+  showLoopBlocks: boolean;
 }
 
 /** User settings context interface. */
@@ -42,6 +44,7 @@ export interface UserSettingsContextType {
   updateLanguage: (language: string) => Promise<void>;
   updateTheme: (theme: string) => Promise<void>;
   updateShowSimpleClassNames: (showSimpleClassNames: boolean) => Promise<void>;
+  updateShowLoopBlocks: (showLoopBlocks: boolean) => Promise<void>;
   updateRenderer: (renderer: string) => Promise<void>;
   /** Saves the moduleIds of a project's open tabs. */
   updateOpenTabs: (projectId: string, moduleIds: string[]) => Promise<void>;
@@ -81,6 +84,7 @@ export const UserSettingsProvider: React.FC<UserSettingsProviderProps> = ({
     theme: DEFAULT_THEME,
     showSimpleClassNames: DEFAULT_SHOW_SIMPLE_CLASS_NAMES,
     renderer: DEFAULT_RENDERER,
+    showLoopBlocks: false,
   });
   const [isLoading, setIsLoading] = React.useState<boolean>(true);
   const [error, setError] = React.useState<string | null>(null);
@@ -100,6 +104,7 @@ export const UserSettingsProvider: React.FC<UserSettingsProviderProps> = ({
           showSimpleClassNames:
               savedSettings.showSimpleClassNames ?? DEFAULT_SHOW_SIMPLE_CLASS_NAMES,
           renderer: savedSettings.renderer ?? DEFAULT_RENDERER,
+          showLoopBlocks: savedSettings.showLoopBlocks ?? false,
         });
         // The toolbox search's Tooltips checkbox is shown by the Blockly flyouts, not React, so
         // it's set and saved directly.
@@ -288,6 +293,23 @@ export const UserSettingsProvider: React.FC<UserSettingsProviderProps> = ({
     }
   };
 
+  /** Update showLoopBlocks setting. */
+  const updateShowLoopBlocks = async (showLoopBlocks: boolean): Promise<void> => {
+    try {
+      setError(null);
+      setSettings(prev => ({ ...prev, showLoopBlocks }));
+      if (storage) {
+        await userSettings.updateUserSettings(storage, saved => {
+          saved.showLoopBlocks = showLoopBlocks;
+        });
+      }
+    } catch (err) {
+      setError(`Failed to save showLoopBlocks setting: ${err}`);
+      console.error('Error saving showLoopBlocks setting:', err);
+      throw err;
+    }
+  };
+
   /** Update open tabs for a specific project. */
   const updateOpenTabs = async (projectId: string, moduleIds: string[]): Promise<void> => {
     try {
@@ -323,6 +345,7 @@ export const UserSettingsProvider: React.FC<UserSettingsProviderProps> = ({
     updateLanguage,
     updateTheme,
     updateShowSimpleClassNames,
+    updateShowLoopBlocks,
     updateRenderer,
     updateOpenTabs,
     getOpenTabs,

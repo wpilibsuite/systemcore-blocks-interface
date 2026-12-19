@@ -146,7 +146,7 @@ interface AppContentProps {
 
 const AppContent: React.FC<AppContentProps> = ({ project, setProject }): React.JSX.Element => {
   const { t, i18n } = useTranslation();
-  const { settings, updateLanguage, updateTheme, updateShowSimpleClassNames, updateRenderer, updateOpenTabs, getOpenTabs, storage, isLoading } = useUserSettings();
+  const { settings, updateLanguage, updateTheme, updateShowSimpleClassNames, updateShowLoopBlocks, updateRenderer, updateOpenTabs, getOpenTabs, storage, isLoading } = useUserSettings();
 
   const [alertErrorMessage, setAlertErrorMessage] = React.useState('');
   const [messageApi, contextHolder] = Antd.message.useMessage();
@@ -807,6 +807,7 @@ const AppContent: React.FC<AppContentProps> = ({ project, setProject }): React.J
                 theme={theme}
                 renderer={renderer}
                 showSimpleClassNames={showSimpleClassNames}
+                showLoopBlocks={settings.showLoopBlocks}
                 shownPythonToolboxCategories={shownPythonToolboxCategories}
                 libraries={libraries}
                 libraryToolbox={libraryToolbox}
@@ -828,6 +829,12 @@ const AppContent: React.FC<AppContentProps> = ({ project, setProject }): React.J
           onRendererChange={setRenderer}
           showSimpleClassNames={showSimpleClassNames}
           onShowSimpleClassNamesChange={setShowSimpleClassNames}
+          showLoopBlocks={settings.showLoopBlocks}
+          onShowLoopBlocksChange={(show) => {
+            updateShowLoopBlocks(show).catch((error) => {
+              console.error('Failed to save showLoopBlocks setting:', error);
+            });
+          }}
           shownPythonToolboxCategories={shownPythonToolboxCategories}
           onShownPythonToolboxCategoriesChange={handleShownPythonToolboxCategoriesChange}
         />

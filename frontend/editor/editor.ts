@@ -66,6 +66,7 @@ export class Editor {
   private shownPythonToolboxCategories: Set<string> | null = null;
   private libraryToolbox: LibraryToolbox = EMPTY_LIBRARY_TOOLBOX;
   private showSimpleClassNames: boolean = false;
+  private showLoopBlocks: boolean = false;
   private toolbox: Blockly.utils.toolbox.ToolboxInfo = EMPTY_TOOLBOX;
   private toolboxUpdateTimeout: NodeJS.Timeout | null = null;
   private portConflictTimeout: NodeJS.Timeout | null = null;
@@ -437,6 +438,19 @@ export class Editor {
 
   public getShowSimpleClassNames(): boolean {
     return this.showSimpleClassNames;
+  }
+
+  /** Shows or hides the advanced Loops category in the toolbox. */
+  public updateShowLoopBlocks(showLoopBlocks: boolean): void {
+    if (showLoopBlocks === this.showLoopBlocks) {
+      return;
+    }
+    this.showLoopBlocks = showLoopBlocks;
+    this.updateToolboxImpl();
+  }
+
+  public getShowLoopBlocks(): boolean {
+    return this.showLoopBlocks;
   }
 
   public getShownPythonToolboxCategories(): Set<string> | null {
