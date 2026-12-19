@@ -282,9 +282,13 @@ digits, and `_`). The files are the same as the built-in samples in `frontend/sa
   ```json
   {
     "description": "An arm that is moved to a position by a PID controller.",
-    "tags": ["arm", "PID"]
+    "tags": ["arm", "PID"],
+    "initialTab": "Teleop"
   }
   ```
+
+  `initialTab` is the class name of the module (robot, mechanism, or OpMode) whose tab is shown
+  first when the sample is previewed; without it, the robot is shown first.
 
 Other files are ignored. The easiest way to make a sample is to install your library, build the
 project in Blocks, and use **Download Current Project** in **Manage > Projects...**. The downloaded
