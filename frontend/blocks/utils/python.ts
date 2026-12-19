@@ -34,10 +34,6 @@ export const OPMODE_DISABLED_PERIODIC_METHOD_NAME = 'disabled_periodic';
 export const CLASS_NAME_ROBOT_BASE = 'wpilib.OpModeRobot';
 export const ROBOT_DRIVER_STATION_CONNECTED_METHOD_NAME = 'driver_station_connected';
 export const ROBOT_NONE_PERIODIC_METHOD_NAME = 'none_periodic';
-export const ROBOT_METHOD_NAMES_OVERRIDEABLE: string[] = [
-  ROBOT_DRIVER_STATION_CONNECTED_METHOD_NAME,
-  ROBOT_NONE_PERIODIC_METHOD_NAME,
-];
 // opmode_start, opmode_periodic, and opmode_end do not actually existing in wpilib.OpModeRobot,
 // so we provide FunctionData for them here:
 export const ROBOT_OPMODE_START_METHOD: FunctionData = {
@@ -75,23 +71,38 @@ export const ROBOT_SPECIAL_INSTANCE_METHODS: FunctionData[] = [
   ROBOT_OPMODE_PERIODIC_METHOD,
   ROBOT_OPMODE_END_METHOD,
 ];
+// In the toolbox, the methods in the *_PRIMARY lists are shown before the label for more methods,
+// and the methods in the *_MORE lists are shown after it, in the order they are listed.
+export const ROBOT_METHOD_NAMES_PRIMARY: string[] = [
+  OPMODE_PERIODIC_METHOD_NAME,
+];
+export const ROBOT_METHOD_NAMES_MORE: string[] = [
+  OPMODE_START_METHOD_NAME,
+  OPMODE_END_METHOD_NAME,
+  ROBOT_DRIVER_STATION_CONNECTED_METHOD_NAME,
+  ROBOT_NONE_PERIODIC_METHOD_NAME,
+];
 
 export const CLASS_NAME_MECHANISM = MODULE_NAME_WPILIB_BLOCKS + '.Mechanism';
-export const MECHANISM_METHOD_NAMES_OVERRIDEABLE: string[] = [
-  OPMODE_END_METHOD_NAME,
+export const MECHANISM_METHOD_NAMES_PRIMARY: string[] = [
   OPMODE_PERIODIC_METHOD_NAME,
+];
+export const MECHANISM_METHOD_NAMES_MORE: string[] = [
   OPMODE_START_METHOD_NAME,
+  OPMODE_END_METHOD_NAME,
 ];
 
 export const CLASS_NAME_OPMODE = 'wpilib.PeriodicOpMode';
 export const START_METHOD_NAME = 'start';
 export const PERIODIC_METHOD_NAME = 'periodic';
 export const END_METHOD_NAME = 'end';
-export const OPMODE_METHOD_NAMES_OVERRIDEABLE: string[] = [
-  OPMODE_DISABLED_PERIODIC_METHOD_NAME,
-  END_METHOD_NAME,
+export const OPMODE_METHOD_NAMES_PRIMARY: string[] = [
   PERIODIC_METHOD_NAME,
+];
+export const OPMODE_METHOD_NAMES_MORE: string[] = [
   START_METHOD_NAME,
+  END_METHOD_NAME,
+  OPMODE_DISABLED_PERIODIC_METHOD_NAME,
 ];
 
 

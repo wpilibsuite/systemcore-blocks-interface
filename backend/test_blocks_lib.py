@@ -146,6 +146,28 @@ class BlocksLibTest(unittest.TestCase):
         self.assertEqual(library['pythonData'], {'demo_pkg.json': VALID_PYTHON_DATA})
         self.assertEqual(blocks_lib.list_libraries(self.libraries_dir), [library])
 
+    def test_install_python_toolbox(self):
+        shown_categories = ['demo_pkg', 'demo_pkg.Reading', 'demo_pkg.Sensor']
+        entries = {
+            'metadata.json': VALID_METADATA,
+            'components/sensor.json': VALID_COMPONENT,
+            'python_data/demo_pkg.json': VALID_PYTHON_DATA,
+            'python_toolbox.json': {'shownCategories': shown_categories, 'ignore': ['demo_pkg.Other']},
+        }
+        library = blocks_lib.install_blocks_lib(self.make_lib(entries), self.libraries_dir)
+        self.assertEqual(library['shownCategories'], shown_categories)
+        self.assertEqual(blocks_lib.list_libraries(self.libraries_dir), [library])
+
+        # The categories count as something that the library adds.
+        del entries['components/sensor.json']
+        entries['python_toolbox.json'] = {'shownCategories': ['demo_pkg.Reading']}
+        library = blocks_lib.install_blocks_lib(self.make_lib(entries), self.libraries_dir)
+        self.assertEqual(library['shownCategories'], ['demo_pkg.Reading'])
+
+        library = blocks_lib.install_blocks_lib(
+            self.make_lib(self.valid_entries()), self.libraries_dir)
+        self.assertEqual(library['shownCategories'], [])
+
     def test_install_without_python_data(self):
         library = blocks_lib.install_blocks_lib(
             self.make_lib(self.valid_entries()), self.libraries_dir)
@@ -248,6 +270,13 @@ class BlocksLibTest(unittest.TestCase):
             'python data subclasses not a list': {
                 **self.valid_entries(),
                 'python_data/demo_pkg.json': {**VALID_PYTHON_DATA, 'subclasses': {'a': 'b'}}},
+            'python toolbox not json': {**self.valid_entries(), 'python_toolbox.json': '{'},
+            'python toolbox is null': {**self.valid_entries(), 'python_toolbox.json': 'null'},
+            'python toolbox without shown categories': {
+                **self.valid_entries(), 'python_toolbox.json': {'ignore': []}},
+            'python toolbox with an unknown class': {
+                **self.valid_entries(),
+                'python_toolbox.json': {'shownCategories': ['demo_pkg.Missing']}},
             'bad wheel name': dict(self.valid_entries(), **{'wheels/not-a-wheel.whl': b''}),
             'sample without robot': {
                 k: v for k, v in dict(self.valid_entries(), **VALID_SAMPLE).items()

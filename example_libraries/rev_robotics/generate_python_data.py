@@ -19,15 +19,13 @@ import sys
 import rev
 
 EXAMPLE_DIR = os.path.dirname(os.path.abspath(__file__))
-REPO_DIR = os.path.join(EXAMPLE_DIR, '..', '..')
-sys.path.append(os.path.join(REPO_DIR, 'python_tools'))
 # The library's own python package, which build.sh builds into a wheel.
 sys.path.append(os.path.join(EXAMPLE_DIR, 'python'))
 
 # The library's python package
 import rev_blocks
 
-# python_tools modules
+# systemcore-blocks-python-tools modules (python_tools/, installed with pip)
 import component
 import json_util
 import robotpy_modules
