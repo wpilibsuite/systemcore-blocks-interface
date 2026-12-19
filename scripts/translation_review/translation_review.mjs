@@ -195,10 +195,7 @@ function readLine(prompt, initialText) {
   });
 }
 
-/**
- * Asks for a new translation of a message. Returns it, or null if the translation shouldn't be
- * changed.
- */
+
 /**
  * Asks for a new translation of a message until it has the same placeholders as the English text.
  * Returns it, or null if the translation shouldn't be changed.

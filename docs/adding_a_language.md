@@ -88,8 +88,8 @@ hash of the English text and the translation at the time. A message needs review
 file, or if its English text or its translation has changed since it was reviewed, so messages that
 are added or changed later need review without anyone having to remember to say so.
 
-To review a language, run `npm run translation-review` with its code. It shows the messages that
-need review one at a time, with their English text:
+To review a language, run `npm run translation-review` with its language code. It shows the messages 
+that need review one at a time, with their English text:
 
 ```bash
 npm run translation-review is
