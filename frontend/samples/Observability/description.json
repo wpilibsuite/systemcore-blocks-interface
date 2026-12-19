@@ -7,5 +7,5 @@
         "telemetry",
         "tunables"
     ],
-    "initialTab": "Alerts"
+    "initialTab": "UseAlerts"
 }

@@ -12,7 +12,7 @@
           "y": 10,
           "deletable": false,
           "fields": {
-            "TYPE": "Teleop",
+            "TYPE": "Utility",
             "ENABLED": true,
             "NAME": "",
             "GROUP": "",
