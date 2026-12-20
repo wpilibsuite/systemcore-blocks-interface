@@ -154,7 +154,7 @@ export default function ReadOnlyBlocklyPreview(props: ReadOnlyBlocklyPreviewProp
     if (firstHighlightedBlock) {
       workspace.centerOnBlock(firstHighlightedBlock.id);
     } else {
-      workspace.scrollCenter();
+      workspace.scroll(0, 0);
     }
 
     const resizeObserver = new ResizeObserver(() => {
