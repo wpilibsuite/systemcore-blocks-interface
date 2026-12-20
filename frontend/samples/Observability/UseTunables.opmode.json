@@ -1,0 +1,352 @@
+{
+  "moduleType": "opmode",
+  "moduleId": "f-i/UXw=?gE2z+Bjn/G`",
+  "blocks": {
+    "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+        {
+          "type": "mrc_opmode_details",
+          "id": "ZHf{Qe7Mc8dAtg,~R+{@",
+          "x": 10,
+          "y": 10,
+          "deletable": false,
+          "fields": {
+            "TYPE": "Utility",
+            "ENABLED": true,
+            "NAME": "",
+            "GROUP": "",
+            "DESCRIPTION": ""
+          },
+          "inputs": {
+            "FOREGROUND_COLOR": {
+              "shadow": {
+                "type": "mrc_get_python_variable",
+                "id": ":cYqiLL08{kZPOL*c[7)",
+                "extraState": {
+                  "varKind": "class",
+                  "moduleOrClassName": "wpiutil.Color",
+                  "varType": "wpiutil.Color",
+                  "importModule": "wpiutil"
+                },
+                "fields": {
+                  "MODULE_OR_CLASS": "Color",
+                  "VAR": "WHITE"
+                }
+              }
+            },
+            "BACKGROUND_COLOR": {
+              "shadow": {
+                "type": "mrc_get_python_variable",
+                "id": "1=NM?)Kk`T;0)AX_HDZ|",
+                "extraState": {
+                  "varKind": "class",
+                  "moduleOrClassName": "wpiutil.Color",
+                  "varType": "wpiutil.Color",
+                  "importModule": "wpiutil"
+                },
+                "fields": {
+                  "MODULE_OR_CLASS": "Color",
+                  "VAR": "BLACK"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "mrc_class_method_def",
+          "id": "o#8~V|WO07{cPeP;$;@l",
+          "x": 10,
+          "y": 390,
+          "editable": false,
+          "extraState": {
+            "methodId": "o#8~V|WO07{cPeP;$;@l",
+            "canChangeSignature": false,
+            "canBeCalledWithinClass": false,
+            "canBeCalledOutsideClass": false,
+            "returnType": "None",
+            "params": []
+          },
+          "fields": {
+            "NAME": "periodic"
+          },
+          "inputs": {
+            "STACK": {
+              "block": {
+                "type": "mrc_call_python_function",
+                "id": "}M=VP%{EDw[,lajStv*H",
+                "extraState": {
+                  "functionKind": "static",
+                  "returnType": "None",
+                  "args": [
+                    {
+                      "name": "color",
+                      "type": "wpiutil.Color"
+                    },
+                    {
+                      "name": "line",
+                      "type": "str"
+                    }
+                  ],
+                  "importModule": "wpilib_blocks",
+                  "moduleOrClassName": "wpilib_blocks.DriverStationDisplay"
+                },
+                "fields": {
+                  "MODULE_OR_CLASS": "DriverStationDisplay",
+                  "FUNC": "add_line"
+                },
+                "inputs": {
+                  "ARG0": {
+                    "shadow": {
+                      "type": "mrc_get_python_variable",
+                      "id": "/|I5rh?Crb_jZAJgE=K*",
+                      "extraState": {
+                        "varKind": "class",
+                        "moduleOrClassName": "wpiutil.Color",
+                        "varType": "wpiutil.Color",
+                        "importModule": "wpiutil"
+                      },
+                      "fields": {
+                        "MODULE_OR_CLASS": "Color",
+                        "VAR": "WHITE"
+                      }
+                    }
+                  },
+                  "ARG1": {
+                    "shadow": {
+                      "type": "text",
+                      "id": "#^[/~S;vWe?*R/Z:EtWK",
+                      "fields": {
+                        "TEXT": "Change value in dashboard and see it change on driver station"
+                      }
+                    }
+                  }
+                },
+                "next": {
+                  "block": {
+                    "type": "mrc_call_python_function",
+                    "id": "A$6shw+4EYF;qHL8FXy~",
+                    "extraState": {
+                      "functionKind": "static",
+                      "returnType": "None",
+                      "args": [
+                        {
+                          "name": "caption",
+                          "type": "str"
+                        },
+                        {
+                          "name": "color",
+                          "type": "wpiutil.Color"
+                        },
+                        {
+                          "name": "data",
+                          "type": "object"
+                        }
+                      ],
+                      "importModule": "wpilib_blocks",
+                      "moduleOrClassName": "wpilib_blocks.DriverStationDisplay"
+                    },
+                    "fields": {
+                      "MODULE_OR_CLASS": "DriverStationDisplay",
+                      "FUNC": "add_data"
+                    },
+                    "inputs": {
+                      "ARG0": {
+                        "shadow": {
+                          "type": "text",
+                          "id": "h@G!w/1PSWf5#Tp5e@n_",
+                          "fields": {
+                            "TEXT": "Tunable value"
+                          }
+                        }
+                      },
+                      "ARG1": {
+                        "shadow": {
+                          "type": "mrc_get_python_variable",
+                          "id": "H+[lxqK!^.hUMgRfFT(h",
+                          "extraState": {
+                            "varKind": "class",
+                            "moduleOrClassName": "wpiutil.Color",
+                            "varType": "wpiutil.Color",
+                            "importModule": "wpiutil"
+                          },
+                          "fields": {
+                            "MODULE_OR_CLASS": "Color",
+                            "VAR": "WHITE"
+                          }
+                        }
+                      },
+                      "ARG2": {
+                        "block": {
+                          "type": "mrc_call_python_function",
+                          "id": "LQEv`?%#$vH,x8I]qw+s",
+                          "extraState": {
+                            "functionKind": "instance_variable",
+                            "returnType": "object",
+                            "args": [],
+                            "tooltip": "Gets the current local value. If a getter was provided, this calls it;\notherwise, it returns the stored value.\n\n:returns: current value",
+                            "moduleOrClassName": "tunables.Tunable"
+                          },
+                          "fields": {
+                            "VAR": {
+                              "id": "W6gJ|u~Uu]K0r?YAvO03"
+                            },
+                            "FUNC": "get"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "mrc_class_method_def",
+          "id": "n_+-)A/|}|g0(Dv0}e?9",
+          "x": 10,
+          "y": 210,
+          "extraState": {
+            "methodId": "n_+-)A/|}|g0(Dv0}e?9",
+            "canChangeSignature": false,
+            "canBeCalledWithinClass": false,
+            "canBeCalledOutsideClass": false,
+            "returnType": "None",
+            "params": [],
+            "pythonMethodName": "__init__"
+          },
+          "fields": {
+            "NAME": "init"
+          },
+          "inputs": {
+            "STACK": {
+              "block": {
+                "type": "variables_set",
+                "id": "1XlaQ}htCNl+S2riuM*!",
+                "fields": {
+                  "VAR": {
+                    "id": "W6gJ|u~Uu]K0r?YAvO03"
+                  }
+                },
+                "inputs": {
+                  "VALUE": {
+                    "block": {
+                      "type": "mrc_call_python_function",
+                      "id": "L[k+MAqWOAgdymO9ST!?",
+                      "extraState": {
+                        "functionKind": "instance_variable",
+                        "returnType": "tunables.Tunable",
+                        "args": [
+                          {
+                            "name": "name",
+                            "type": "str"
+                          },
+                          {
+                            "name": "value",
+                            "type": "object"
+                          }
+                        ],
+                        "tooltip": "Creates and publishes a tunable whose type is inferred from value or the explicit type selectors. on_tune runs after an accepted remote update.",
+                        "moduleOrClassName": "tunables.TunableTable",
+                        "defaultModuleName": "tunables"
+                      },
+                      "fields": {
+                        "VAR": "MRC_DEFAULT",
+                        "FUNC": "add"
+                      },
+                      "inputs": {
+                        "ARG0": {
+                          "shadow": {
+                            "type": "text",
+                            "id": "#dml)DjBSo/l-)D+No5-",
+                            "fields": {
+                              "TEXT": "Tunable"
+                            }
+                          }
+                        },
+                        "ARG1": {
+                          "block": {
+                            "type": "math_number",
+                            "id": "@@Jz6~u[VdiE=C3({85o",
+                            "fields": {
+                              "NUM": 0
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "mrc_class_method_def",
+          "id": "V{rFdu_fCs=MRPA`t+:L",
+          "x": 10,
+          "y": 690,
+          "extraState": {
+            "methodId": "V{rFdu_fCs=MRPA`t+:L",
+            "canChangeSignature": false,
+            "canBeCalledWithinClass": false,
+            "canBeCalledOutsideClass": false,
+            "returnType": "None",
+            "params": []
+          },
+          "fields": {
+            "NAME": "end"
+          },
+          "inputs": {
+            "STACK": {
+              "block": {
+                "type": "mrc_call_python_function",
+                "id": "W[r-=sZ)rpcwOb^rk:N*",
+                "extraState": {
+                  "functionKind": "instance_variable",
+                  "returnType": "None",
+                  "args": [
+                    {
+                      "name": "name",
+                      "type": "str"
+                    }
+                  ],
+                  "tooltip": "Removes the named tunable and its descendants, releasing retained Python values and callbacks.",
+                  "moduleOrClassName": "tunables.TunableTable",
+                  "defaultModuleName": "tunables"
+                },
+                "fields": {
+                  "VAR": "MRC_DEFAULT",
+                  "FUNC": "remove"
+                },
+                "inputs": {
+                  "ARG0": {
+                    "shadow": {
+                      "type": "text",
+                      "id": "2RbBUc~Uxp;%oFig@?lA",
+                      "fields": {
+                        "TEXT": "Tunable"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "variables": [
+      {
+        "name": "my_tunable",
+        "id": "W6gJ|u~Uu]K0r?YAvO03",
+        "type": "tunables.Tunable"
+      }
+    ]
+  },
+  "mechanisms": [],
+  "components": [],
+  "privateComponents": [],
+  "methods": []
+}

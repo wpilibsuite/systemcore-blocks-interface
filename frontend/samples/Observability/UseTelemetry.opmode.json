@@ -1,0 +1,139 @@
+{
+  "moduleType": "opmode",
+  "moduleId": ";jc)1tv-eyIU]zTOEi[n",
+  "blocks": {
+    "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+        {
+          "type": "mrc_opmode_details",
+          "id": "u0g`t$.o),4*~8/4OvG1",
+          "x": 10,
+          "y": 10,
+          "deletable": false,
+          "fields": {
+            "TYPE": "Utility",
+            "ENABLED": true,
+            "NAME": "",
+            "GROUP": "",
+            "DESCRIPTION": ""
+          },
+          "inputs": {
+            "FOREGROUND_COLOR": {
+              "shadow": {
+                "type": "mrc_get_python_variable",
+                "id": "GD02l8D6R`|40]3ui~+)",
+                "extraState": {
+                  "varKind": "class",
+                  "moduleOrClassName": "wpiutil.Color",
+                  "varType": "wpiutil.Color",
+                  "importModule": "wpiutil"
+                },
+                "fields": {
+                  "MODULE_OR_CLASS": "Color",
+                  "VAR": "WHITE"
+                }
+              }
+            },
+            "BACKGROUND_COLOR": {
+              "shadow": {
+                "type": "mrc_get_python_variable",
+                "id": "BWLgG6B)xMrhV`tC8,[_",
+                "extraState": {
+                  "varKind": "class",
+                  "moduleOrClassName": "wpiutil.Color",
+                  "varType": "wpiutil.Color",
+                  "importModule": "wpiutil"
+                },
+                "fields": {
+                  "MODULE_OR_CLASS": "Color",
+                  "VAR": "BLACK"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "mrc_class_method_def",
+          "id": "A{M9R(bJWBytuhvLt|tN",
+          "x": 10,
+          "y": 210,
+          "editable": false,
+          "extraState": {
+            "methodId": "A{M9R(bJWBytuhvLt|tN",
+            "canChangeSignature": false,
+            "canBeCalledWithinClass": false,
+            "canBeCalledOutsideClass": false,
+            "returnType": "None",
+            "params": []
+          },
+          "fields": {
+            "NAME": "periodic"
+          },
+          "inputs": {
+            "STACK": {
+              "block": {
+                "type": "mrc_call_python_function",
+                "id": ".x#/t+VBpPW7=eoW%uda",
+                "extraState": {
+                  "functionKind": "instance_variable",
+                  "returnType": "None",
+                  "args": [
+                    {
+                      "name": "name",
+                      "type": "str"
+                    },
+                    {
+                      "name": "value",
+                      "type": "object"
+                    }
+                  ],
+                  "tooltip": "Logs a telemetry value.\n\nSequences must pass an explicit element_type. Use bool, int, float, or str\nfor primitive arrays, object to log a string array using str() for each\nelement, or a WPIStruct class for struct arrays. type_string is only used\nas custom type metadata for scalar str and bytes-like values (bytes,\nbytearray, and memoryview). Wrap other buffer exporters in memoryview to\nexplicitly log their raw bytes in C order.",
+                  "moduleOrClassName": "telemetry.TelemetryTable",
+                  "defaultModuleName": "telemetry"
+                },
+                "fields": {
+                  "VAR": "MRC_DEFAULT",
+                  "FUNC": "log"
+                },
+                "inputs": {
+                  "ARG0": {
+                    "shadow": {
+                      "type": "text",
+                      "id": "#OmEk!/Z%J}wscU9[6J4",
+                      "fields": {
+                        "TEXT": "match time"
+                      }
+                    }
+                  },
+                  "ARG1": {
+                    "block": {
+                      "type": "mrc_call_python_function",
+                      "id": ":*E}X29-CpR*od+`utdz",
+                      "extraState": {
+                        "functionKind": "static",
+                        "returnType": "wpimath.units.seconds",
+                        "args": [],
+                        "tooltip": "Return the approximate match time. The FMS does not send an official match\ntime to the robots, but does send an approximate match time. The value will\ncount down the time remaining in the current period (auto or teleop).\nWarning: This is not an official time (so it cannot be used to dispute ref\ncalls or guarantee that a function will trigger before the match ends).\n\nWhen connected to the real field, this number only changes in full\ninteger increments, and always counts down.\n\nWhen the DS is in practice mode, this number is a floating point number,\nand counts down.\n\nWhen the DS is in teleop or autonomous mode, this number returns -1.0.\n\nSimulation matches DS behavior without an FMS connected.\n\n:returns: Time remaining in current match period (auto or teleop) in seconds",
+                        "importModule": "wpilib",
+                        "moduleOrClassName": "wpilib.DriverStationBackend"
+                      },
+                      "fields": {
+                        "MODULE_OR_CLASS": "DriverStationBackend",
+                        "FUNC": "get_match_time"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "mechanisms": [],
+  "components": [],
+  "privateComponents": [],
+  "methods": []
+}

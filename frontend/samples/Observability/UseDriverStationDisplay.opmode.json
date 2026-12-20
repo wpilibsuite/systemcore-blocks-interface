@@ -1,0 +1,289 @@
+{
+  "moduleType": "opmode",
+  "moduleId": "o7`h)=?3))snrSe).Jq]",
+  "blocks": {
+    "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+        {
+          "type": "mrc_opmode_details",
+          "id": "^?|K.A,ow9xBmmz]%CLI",
+          "x": 10,
+          "y": 10,
+          "deletable": false,
+          "fields": {
+            "TYPE": "Utility",
+            "ENABLED": true,
+            "NAME": "",
+            "GROUP": "",
+            "DESCRIPTION": ""
+          },
+          "inputs": {
+            "FOREGROUND_COLOR": {
+              "shadow": {
+                "type": "mrc_get_python_variable",
+                "id": "Jb#Xq7UUz5Ze``)9qVSi",
+                "extraState": {
+                  "varKind": "class",
+                  "moduleOrClassName": "wpiutil.Color",
+                  "varType": "wpiutil.Color",
+                  "importModule": "wpiutil"
+                },
+                "fields": {
+                  "MODULE_OR_CLASS": "Color",
+                  "VAR": "WHITE"
+                }
+              }
+            },
+            "BACKGROUND_COLOR": {
+              "shadow": {
+                "type": "mrc_get_python_variable",
+                "id": "Hyn#$Hq~%6J7sQg5H6JM",
+                "extraState": {
+                  "varKind": "class",
+                  "moduleOrClassName": "wpiutil.Color",
+                  "varType": "wpiutil.Color",
+                  "importModule": "wpiutil"
+                },
+                "fields": {
+                  "MODULE_OR_CLASS": "Color",
+                  "VAR": "BLACK"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "mrc_class_method_def",
+          "id": "-2nOU,IcTJRkFZrVia86",
+          "x": 10,
+          "y": 210,
+          "editable": false,
+          "extraState": {
+            "methodId": "-2nOU,IcTJRkFZrVia86",
+            "canChangeSignature": false,
+            "canBeCalledWithinClass": false,
+            "canBeCalledOutsideClass": false,
+            "returnType": "None",
+            "params": []
+          },
+          "fields": {
+            "NAME": "periodic"
+          },
+          "inputs": {
+            "STACK": {
+              "block": {
+                "type": "variables_set",
+                "id": "*hZ)#msmf?A2~ZE4Pm!d",
+                "fields": {
+                  "VAR": {
+                    "id": "E!SBUR)%Qj+mJKX~`7|Q"
+                  }
+                },
+                "inputs": {
+                  "VALUE": {
+                    "block": {
+                      "type": "mrc_call_python_function",
+                      "id": "(yD=%^-lU(-v9ij,6MZH",
+                      "extraState": {
+                        "functionKind": "static",
+                        "returnType": "wpimath.units.seconds",
+                        "args": [],
+                        "tooltip": "Return the approximate match time. The FMS does not send an official match\ntime to the robots, but does send an approximate match time. The value will\ncount down the time remaining in the current period (auto or teleop).\nWarning: This is not an official time (so it cannot be used to dispute ref\ncalls or guarantee that a function will trigger before the match ends).\n\nWhen connected to the real field, this number only changes in full\ninteger increments, and always counts down.\n\nWhen the DS is in practice mode, this number is a floating point number,\nand counts down.\n\nWhen the DS is in teleop or autonomous mode, this number returns -1.0.\n\nSimulation matches DS behavior without an FMS connected.\n\n:returns: Time remaining in current match period (auto or teleop) in seconds",
+                        "importModule": "wpilib",
+                        "moduleOrClassName": "wpilib.DriverStationBackend"
+                      },
+                      "fields": {
+                        "MODULE_OR_CLASS": "DriverStationBackend",
+                        "FUNC": "get_match_time"
+                      }
+                    }
+                  }
+                },
+                "next": {
+                  "block": {
+                    "type": "controls_if",
+                    "id": ",fyc4S~],T.B9P%e9RIl",
+                    "extraState": {
+                      "hasElse": true
+                    },
+                    "inputs": {
+                      "IF0": {
+                        "block": {
+                          "type": "logic_compare",
+                          "id": "WS=d^zF-Gb*ZB%p43861",
+                          "fields": {
+                            "OP": "GT"
+                          },
+                          "inputs": {
+                            "A": {
+                              "block": {
+                                "type": "variables_get",
+                                "id": "b?5-#Zh~rt#=9$@x-GP/",
+                                "fields": {
+                                  "VAR": {
+                                    "id": "E!SBUR)%Qj+mJKX~`7|Q"
+                                  }
+                                }
+                              }
+                            },
+                            "B": {
+                              "block": {
+                                "type": "math_number",
+                                "id": "]eLQDFYr..%).w`W,`4W",
+                                "icons": {
+                                  "comment": {
+                                    "text": "This would probably be 30, but this way we don't have to wait as long",
+                                    "pinned": false,
+                                    "height": 88.1328125,
+                                    "width": 192.953125,
+                                    "x": 678.29296875,
+                                    "y": 352.25390625
+                                  }
+                                },
+                                "fields": {
+                                  "NUM": 110
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "DO0": {
+                        "block": {
+                          "type": "mrc_call_python_function",
+                          "id": ":6]76,5APBHmTZN,)W:L",
+                          "extraState": {
+                            "functionKind": "static",
+                            "returnType": "None",
+                            "args": [
+                              {
+                                "name": "caption",
+                                "type": "str"
+                              },
+                              {
+                                "name": "data",
+                                "type": "object"
+                              }
+                            ],
+                            "importModule": "wpilib_blocks",
+                            "moduleOrClassName": "wpilib_blocks.DriverStationDisplay"
+                          },
+                          "fields": {
+                            "MODULE_OR_CLASS": "DriverStationDisplay",
+                            "FUNC": "add_data"
+                          },
+                          "inputs": {
+                            "ARG0": {
+                              "shadow": {
+                                "type": "text",
+                                "id": "#sbD@XeLS`nDH^PeMNbg",
+                                "fields": {
+                                  "TEXT": "Match Time"
+                                }
+                              }
+                            },
+                            "ARG1": {
+                              "block": {
+                                "type": "variables_get",
+                                "id": "8CnpRQz3Iq:4N*+GkXG_",
+                                "fields": {
+                                  "VAR": {
+                                    "id": "E!SBUR)%Qj+mJKX~`7|Q"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "ELSE": {
+                        "block": {
+                          "type": "mrc_call_python_function",
+                          "id": "H9Oo@[n/gMCpBRW.]ifz",
+                          "extraState": {
+                            "functionKind": "static",
+                            "returnType": "None",
+                            "args": [
+                              {
+                                "name": "caption",
+                                "type": "str"
+                              },
+                              {
+                                "name": "color",
+                                "type": "wpiutil.Color"
+                              },
+                              {
+                                "name": "data",
+                                "type": "object"
+                              }
+                            ],
+                            "importModule": "wpilib_blocks",
+                            "moduleOrClassName": "wpilib_blocks.DriverStationDisplay"
+                          },
+                          "fields": {
+                            "MODULE_OR_CLASS": "DriverStationDisplay",
+                            "FUNC": "add_data"
+                          },
+                          "inputs": {
+                            "ARG0": {
+                              "shadow": {
+                                "type": "text",
+                                "id": "/I]M-qW6.hCj.;|1V,rw",
+                                "fields": {
+                                  "TEXT": "Match Time"
+                                }
+                              }
+                            },
+                            "ARG1": {
+                              "shadow": {
+                                "type": "mrc_get_python_variable",
+                                "id": "pY5i-e3=dg3mboG~T~@g",
+                                "extraState": {
+                                  "varKind": "class",
+                                  "moduleOrClassName": "wpiutil.Color",
+                                  "varType": "wpiutil.Color",
+                                  "importModule": "wpiutil"
+                                },
+                                "fields": {
+                                  "MODULE_OR_CLASS": "Color",
+                                  "VAR": "RED"
+                                }
+                              }
+                            },
+                            "ARG2": {
+                              "block": {
+                                "type": "variables_get",
+                                "id": "=3d9S@rka~yIqBMl|N7`",
+                                "fields": {
+                                  "VAR": {
+                                    "id": "E!SBUR)%Qj+mJKX~`7|Q"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "variables": [
+      {
+        "name": "matchTimeRemaining",
+        "id": "E!SBUR)%Qj+mJKX~`7|Q",
+        "type": "Number"
+      }
+    ]
+  },
+  "mechanisms": [],
+  "components": [],
+  "privateComponents": [],
+  "methods": []
+}
