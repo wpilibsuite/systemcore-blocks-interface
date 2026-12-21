@@ -22,32 +22,24 @@ export function getToolboxItems(
     editor: Editor): toolboxItems.ContentsType[] {
   const contents: toolboxItems.ContentsType[] = [];
 
+  contents.push.apply(contents, [
+    ...getMethodsCategories(editor),
+    {
+      kind: 'sep',
+    },
+  ]);
+
   const robotPyCategories: toolboxItems.ContentsType[] = robotPyToolbox.getToolboxCategories(
       editor.getShownPythonToolboxCategories(), editor.getShowSimpleClassNames());
-  if (robotPyCategories.length) {
-    // For example, a DifferentialDrive can be given the robot's motor components.
-    plugComponentArgsForEditor(robotPyCategories, editor);
-    contents.push.apply(contents, robotPyCategories);
-    contents.push.apply(contents, [
-      {
-        kind: 'sep',
-      },
-    ]);
-  }
-
-  const runtimePyCategories: toolboxItems.ContentsType[] = runtimePyToolbox.getToolboxCategories();
-  if (runtimePyCategories.length) {
-    contents.push.apply(contents, runtimePyCategories);
-    contents.push.apply(contents, [
-      {
-        kind: 'sep',
-      },
-    ]);
-  }
-
-  const libraryCategories: toolboxItems.ContentsType[] = editor.getLibraryToolboxCategories();
-  if (libraryCategories.length) {
-    contents.push.apply(contents, libraryCategories);
+  // For example, a DifferentialDrive can be given the robot's motor components.
+  plugComponentArgsForEditor(robotPyCategories, editor);
+  const pythonCategories: toolboxItems.ContentsType[] = [
+    ...robotPyCategories,
+    ...runtimePyToolbox.getToolboxCategories(),
+    ...editor.getLibraryToolboxCategories(),
+  ];
+  if (pythonCategories.length) {
+    contents.push.apply(contents, pythonCategories);
     contents.push.apply(contents, [
       {
         kind: 'sep',
@@ -63,11 +55,7 @@ export function getToolboxItems(
       getMathCategory(),
       getTextCategory(),
       getListsCategory(),
-      {
-        kind: 'sep',
-      },
       getVariablesCategory(editor),
-      ...getMethodsCategories(editor),
     ],
   );
   return contents;
