@@ -141,8 +141,8 @@ def ignoreMember(parent, key: str, member):
       return True
     if not member.__name__.startswith(parent.__name__):
       return True
-    # protobuf modules (like ntcore.protobuf and wpimath.protobuf) use google.protobuf classes,
-    # which can't be used in blocks.
+    # protobuf modules (like ntcore.protobuf and wpimath.protobuf) are for serializing values, which
+    # telemetry does for you, and they bring in google.protobuf classes that have untyped arguments.
     if (key == "_impl" or key == "deployinfo" or key == "version" or key == "protobuf"):
       return True
     return False
