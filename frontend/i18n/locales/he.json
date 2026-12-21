@@ -97,6 +97,13 @@
     "TITLE": "הוסף לשונית",
     "SEARCH": "חיפוש..."
   },
+  "CONFIG_GAMEPADS_DIALOG": {
+    "TITLE": "הגדר בקרים",
+    "GAMEPAD_ID_COLUMN": "מזהה בקר",
+    "GAMEPAD_LABEL": "בקר {{id}}",
+    "CONTROLLER_TYPE_COLUMN": "סוג בקר",
+    "DESCRIPTION": "בחרו את סוג הבקר לכל יציאת בקר (0-{{lastPort}}):"
+  },
   "TOOLTIP_ADD_TAB": "הוסף לשונית",
   "PROJECT": "פרויקט",
   "PROJECTS": "פרויקטים",

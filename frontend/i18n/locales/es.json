@@ -186,6 +186,13 @@
     "TITLE": "Agregar Pestaña",
     "SEARCH": "Buscar..."
   },
+  "CONFIG_GAMEPADS_DIALOG": {
+    "TITLE": "Configurar Gamepads",
+    "GAMEPAD_ID_COLUMN": "ID del Gamepad",
+    "GAMEPAD_LABEL": "Gamepad {{id}}",
+    "CONTROLLER_TYPE_COLUMN": "Tipo de Mando",
+    "DESCRIPTION": "Selecciona el tipo de mando para cada puerto de gamepad (0-{{lastPort}}):"
+  },
   "TOOLTIP_ADD_TAB": "Agregar Pestaña",
   "MECHANISMS": "Mecanismos",
   "OPMODES": "OpModes",

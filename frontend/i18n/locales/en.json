@@ -96,6 +96,13 @@
     "TITLE": "Add Tab",
     "SEARCH": "Search..."
   },
+  "CONFIG_GAMEPADS_DIALOG": {
+    "TITLE": "Configure Gamepads",
+    "GAMEPAD_ID_COLUMN": "Gamepad ID",
+    "GAMEPAD_LABEL": "Gamepad {{id}}",
+    "CONTROLLER_TYPE_COLUMN": "Controller Type",
+    "DESCRIPTION": "Select the controller type for each gamepad port (0-{{lastPort}}):"
+  },
   "TOOLTIP_ADD_TAB": "Add Tab",
   "PROJECT": "Project",
   "PROJECTS": "Projects",

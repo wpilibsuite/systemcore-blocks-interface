@@ -97,6 +97,13 @@
     "TITLE": "Sekme Ekle",
     "SEARCH": "Ara..."
   },
+  "CONFIG_GAMEPADS_DIALOG": {
+    "TITLE": "Oyun Kumandalarını Yapılandır",
+    "GAMEPAD_ID_COLUMN": "Oyun Kumandası Kimliği",
+    "GAMEPAD_LABEL": "Oyun Kumandası {{id}}",
+    "CONTROLLER_TYPE_COLUMN": "Kumanda Türü",
+    "DESCRIPTION": "Her oyun kumandası portu için kumanda türünü seçin (0-{{lastPort}}):"
+  },
   "TOOLTIP_ADD_TAB": "Sekme Ekle",
   "PROJECT": "Proje",
   "PROJECTS": "Projeler",

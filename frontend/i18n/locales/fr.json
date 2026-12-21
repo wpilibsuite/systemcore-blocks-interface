@@ -97,6 +97,13 @@
     "TITLE": "Ajouter un onglet",
     "SEARCH": "Rechercher..."
   },
+  "CONFIG_GAMEPADS_DIALOG": {
+    "TITLE": "Configurer les manettes",
+    "GAMEPAD_ID_COLUMN": "ID de la manette",
+    "GAMEPAD_LABEL": "Manette {{id}}",
+    "CONTROLLER_TYPE_COLUMN": "Type de manette",
+    "DESCRIPTION": "Sélectionnez le type de manette pour chaque port de manette (0-{{lastPort}}) :"
+  },
   "TOOLTIP_ADD_TAB": "Ajouter un onglet",
   "PROJECT": "Projet",
   "PROJECTS": "Projets",
