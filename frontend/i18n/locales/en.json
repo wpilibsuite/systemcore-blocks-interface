@@ -26,6 +26,8 @@
   "ADVANCED_BLOCKS": "Advanced Blocks",
   "ADVANCED_BLOCKS_WARNING": "Loop blocks can stop your robot from working correctly. If you use them, you must make sure every loop finishes within 20ms, or strange things may happen.",
   "APPLY": "Apply",
+  "APP_TITLE": "WPILib Blocks",
+  "APP_TITLE_OFFLINE": "WPILib Blocks (offline)",
   "BACK_TO_PROJECTS": "Back to projects",
   "BLOCKLY": {
     "ADD_ITEM": "add item",

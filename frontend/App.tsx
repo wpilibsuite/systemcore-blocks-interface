@@ -234,6 +234,12 @@ const AppContent: React.FC<AppContentProps> = ({ project, setProject }): React.J
     }
   }, [settings.showSimpleClassNames, showSimpleClassNames, showSimpleClassNamesInitialized, isLoading]);
 
+  /** Keep the page title in the current language, and show when there is no backend. */
+  React.useEffect(() => {
+    document.title = (storage instanceof serverSideStorage.ServerSideStorage) ?
+        t('APP_TITLE') : t('APP_TITLE_OFFLINE');
+  }, [t, i18n.language, storage]);
+
   /** Keep the dates that the date picker formats in the current language. */
   React.useEffect(() => {
     setDayjsLocale(i18n.language);
