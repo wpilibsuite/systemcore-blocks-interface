@@ -17,15 +17,6 @@
   "MOVE_BLOCKS_CHANGES_OTHER_TABS": "Cela modifie aussi d'autres onglets, donc Annuler ne peut pas tout rétablir.",
   "MOVE_BLOCKS_SUCCESS": "Les blocs ont été déplacés vers {{name}} et les blocs qui appellent d'autres onglets ont été mis à jour.",
   "MOVE_BLOCKS_FAILED": "Échec du déplacement des blocs vers {{name}}.",
-  "MECHANISM_DELETE": "Supprimer le mécanisme",
-  "MECHANISM_RENAME": "Renommer le mécanisme",
-  "MECHANISM_COPY": "Copier le mécanisme",
-  "OPMODE_DELETE": "Supprimer l'OpMode",
-  "OPMODE_RENAME": "Renommer l'OpMode",
-  "OPMODE_COPY": "Copier l'OpMode",
-  "PROJECT_DELETE": "Supprimer le projet",
-  "PROJECT_RENAME": "Renommer le projet",
-  "PROJECT_COPY": "Copier le projet",
   "FAIL_LIST_PROJECTS": "Échec du chargement de la liste des projets.",
   "NO_PROJECT_SELECTED": "Aucun projet sélectionné.",
   "DEPLOY_FAILED": "Échec du déploiement du projet.",
@@ -80,9 +71,6 @@
   "MODULE_DIFFERENT": "Différent",
   "MODULE_UPLOADED": "Envoyé",
   "MODULE_EXISTING_ONLY": "Actuel seulement",
-  "KEEP_NEW": "Conserver envoyé",
-  "KEEP_OLD": "Conserver actuel",
-  "KEEP_NONE": "Ne rien conserver",
   "MERGE_UPLOADED": "Envoyé",
   "MERGE_CURRENT": "Actuel",
   "MERGE_NONE": "Aucun",
@@ -94,8 +82,7 @@
   "EXAMPLE_OPMODE": "Par exemple : AutoGarerEtLancer",
   "EXAMPLE_PROJECT": "Par exemple : RobotRouesFolles",
   "ADD_TAB_DIALOG": {
-    "TITLE": "Ajouter un onglet",
-    "SEARCH": "Rechercher..."
+    "TITLE": "Ajouter un onglet"
   },
   "CONFIG_GAMEPADS_DIALOG": {
     "TITLE": "Configurer les manettes",
@@ -176,9 +163,7 @@
   "BACK_TO_PROJECTS": "Retour aux projets",
   "MECHANISM_COPIED_TO_PROJECT": "\"{{name}}\" copié vers {{projectName}}",
   "FAILED_TO_COPY_MECHANISM": "Échec de la copie du mécanisme",
-  "COPY_SUFFIX": "{{name}} (copie)",
   "DELETE_MODULE_CONFIRM": "Supprimer {{title}} ?",
-  "MANAGEMENT": "Gestion",
   "TYPE_MANAGEMENT": "Gestion de {{type}}",
   "RENAME_TYPE_TITLE": "Renommer {{type}} : {{title}}",
   "COPY_TYPE_TITLE": "Copier {{type}} : {{title}}",
@@ -378,9 +363,7 @@
     "DEUTERANOPIA_DESCRIPTION": "Conçu pour les personnes atteintes de daltonisme Deutéranopie",
     "DEUTERANOPIA_DARK": "Deutéranopie sombre",
     "DEUTERANOPIA_DARK_DESCRIPTION": "Thème sombre pour les personnes atteintes de daltonisme Deutéranopie",
-    "CHOOSE_DESCRIPTION": "Choisissez un thème qui correspond le mieux à vos préférences et à votre environnement de travail.",
-    "PREVIEW": "Aperçu du thème",
-    "PREVIEW_DESCRIPTION": "Le thème sélectionné sera appliqué à toute l'interface de l'application."
+    "CHOOSE_DESCRIPTION": "Choisissez un thème qui correspond le mieux à vos préférences et à votre environnement de travail."
   },
   "RENDERER_MODAL": {
     "ZELOS": "Zelos (style Scratch)",
@@ -463,7 +446,6 @@
     "DISPLAY_DESCRIPTION": "Description d'affichage",
     "DISPLAY_FOREGROUND_COLOR": "Couleur de premier plan",
     "DISPLAY_BACKGROUND_COLOR": "Couleur d'arrière-plan",
-    "PRINT": "imprimer",
     "NO_MECHANISM_CONTENTS": "Aucun contenu de mécanisme",
     "NO_ROBOT_CONTENTS": "Aucun contenu de robot",
     "CALL": "appeler",
@@ -473,7 +455,6 @@
     "GET": "obtenir",
     "SET": "définir",
     "TO": "à",
-    "CAPTION": "légende",
     "VALUE": "valeur",
     "COLOR": "couleur",
     "LINE": "ligne",
@@ -668,8 +649,7 @@
       "TUNABLES": "Réglables",
       "TUNABLES_TOOLTIP": "Utilisez des valeurs qui peuvent être modifiées dans les tableaux de bord.",
       "ALERTS": "Alertes",
-      "ALERTS_TOOLTIP": "Affichez les problèmes et les avertissements dans les tableaux de bord.",
-      "PAGINATION_TOTAL": "{{start}}-{{end}} sur {{total}} éléments"
+      "ALERTS_TOOLTIP": "Affichez les problèmes et les avertissements dans les tableaux de bord."
     },
     "WARNING": {
       "GET_ENUM_VALUE_MISSING_ENUM": "Ce bloc obtient une valeur d'énumération d'une énumération qui n'existe plus.",

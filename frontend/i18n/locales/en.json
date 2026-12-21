@@ -16,15 +16,6 @@
   "MOVE_BLOCKS_CHANGES_OTHER_TABS": "This also changes other tabs, so Undo can't reverse all of it.",
   "MOVE_BLOCKS_SUCCESS": "Moved the blocks to {{name}} and updated the blocks that call between tabs.",
   "MOVE_BLOCKS_FAILED": "Failed to move the blocks to {{name}}.",
-  "MECHANISM_DELETE": "Delete Mechanism",
-  "MECHANISM_RENAME": "Rename Mechanism",
-  "MECHANISM_COPY": "Copy Mechanism",
-  "OPMODE_DELETE": "Delete OpMode",
-  "OPMODE_RENAME": "Rename OpMode",
-  "OPMODE_COPY": "Copy OpMode",
-  "PROJECT_DELETE": "Delete Project",
-  "PROJECT_RENAME": "Rename Project",
-  "PROJECT_COPY": "Copy Project",
   "FAIL_LIST_PROJECTS": "Failed to load the list of projects.",
   "NO_PROJECT_SELECTED": "No project selected.",
   "DEPLOY_FAILED": "Failed to deploy project.",
@@ -79,9 +70,6 @@
   "MODULE_DIFFERENT": "Different",
   "MODULE_UPLOADED": "Uploaded",
   "MODULE_EXISTING_ONLY": "Current Only",
-  "KEEP_NEW": "Keep Uploaded",
-  "KEEP_OLD": "Keep Current",
-  "KEEP_NONE": "Keep None",
   "MERGE_UPLOADED": "Uploaded",
   "MERGE_CURRENT": "Current",
   "MERGE_NONE": "None",
@@ -93,8 +81,7 @@
   "EXAMPLE_OPMODE": "For example: AutoParkAndShoot",
   "EXAMPLE_PROJECT": "For example: WackyWheelerRobot",
   "ADD_TAB_DIALOG": {
-    "TITLE": "Add Tab",
-    "SEARCH": "Search..."
+    "TITLE": "Add Tab"
   },
   "CONFIG_GAMEPADS_DIALOG": {
     "TITLE": "Configure Gamepads",
@@ -175,9 +162,7 @@
   "BACK_TO_PROJECTS": "Back to projects",
   "MECHANISM_COPIED_TO_PROJECT": "Copied \"{{name}}\" to {{projectName}}",
   "FAILED_TO_COPY_MECHANISM": "Failed to copy mechanism",
-  "COPY_SUFFIX": "{{name}} (copy)",
   "DELETE_MODULE_CONFIRM": "Delete {{title}}?",
-  "MANAGEMENT": "Management",
   "TYPE_MANAGEMENT": "{{type}} Management",
   "RENAME_TYPE_TITLE": "Rename {{type}}: {{title}}",
   "COPY_TYPE_TITLE": "Copy {{type}}: {{title}}",
@@ -377,9 +362,7 @@
     "DEUTERANOPIA_DESCRIPTION": "Designed for those with Deuteranopia color blindness",
     "DEUTERANOPIA_DARK": "Deuteranopia Dark",
     "DEUTERANOPIA_DARK_DESCRIPTION": "Dark theme for those with Deuteranopia color blindness",
-    "CHOOSE_DESCRIPTION": "Choose a theme that best suits your preference and working environment.",
-    "PREVIEW": "Theme Preview",
-    "PREVIEW_DESCRIPTION": "The selected theme will be applied to the entire application interface."
+    "CHOOSE_DESCRIPTION": "Choose a theme that best suits your preference and working environment."
   },
   "RENDERER_MODAL": {
     "ZELOS": "Zelos (Scratch-like)",
@@ -462,7 +445,6 @@
     "DISPLAY_DESCRIPTION": "Display Description",
     "DISPLAY_FOREGROUND_COLOR": "Foreground Color",
     "DISPLAY_BACKGROUND_COLOR": "Background Color",
-    "PRINT": "print",
     "NO_MECHANISM_CONTENTS": "No Mechanism Contents",
     "NO_ROBOT_CONTENTS": "No Robot Content",
     "CALL": "call",
@@ -472,7 +454,6 @@
     "GET": "get",
     "SET": "set",
     "TO": "to",
-    "CAPTION": "caption",
     "VALUE": "value",
     "COLOR": "color",
     "LINE": "line",
@@ -667,8 +648,7 @@
       "TUNABLES": "Tunables",
       "TUNABLES_TOOLTIP": "Use values that can be changed in the dashboards.",
       "ALERTS": "Alerts",
-      "ALERTS_TOOLTIP": "Show problems and warnings in the dashboards.",
-      "PAGINATION_TOTAL": "{{start}}-{{end}} of {{total}} items"
+      "ALERTS_TOOLTIP": "Show problems and warnings in the dashboards."
     },
     "WARNING": {
       "GET_ENUM_VALUE_MISSING_ENUM": "This block gets a enum value from an enum that no longer exists.",

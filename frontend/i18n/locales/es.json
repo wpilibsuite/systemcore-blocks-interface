@@ -17,15 +17,6 @@
   "MOVE_BLOCKS_CHANGES_OTHER_TABS": "Esto también cambia otras pestañas, así que Deshacer no puede revertirlo todo.",
   "MOVE_BLOCKS_SUCCESS": "Se movieron los bloques a {{name}} y se actualizaron los bloques que llaman entre pestañas.",
   "MOVE_BLOCKS_FAILED": "No se pudieron mover los bloques a {{name}}.",
-  "MECHANISM_DELETE": "Eliminar Mecanismo",
-  "MECHANISM_RENAME": "Renombrar Mecanismo",
-  "MECHANISM_COPY": "Copiar Mecanismo",
-  "OPMODE_DELETE": "Eliminar OpMode",
-  "OPMODE_RENAME": "Renombrar OpMode",
-  "OPMODE_COPY": "Copiar OpMode",
-  "PROJECT_DELETE": "Eliminar Proyecto",
-  "PROJECT_RENAME": "Renombrar Proyecto",
-  "PROJECT_COPY": "Copiar Proyecto",
   "FAIL_LIST_PROJECTS": "Error al cargar la lista de proyectos.",
   "NO_PROJECT_SELECTED": "No hay ningún proyecto seleccionado.",
   "DEPLOY_FAILED": "Error al implementar el proyecto.",
@@ -80,9 +71,6 @@
   "MODULE_DIFFERENT": "Diferente",
   "MODULE_UPLOADED": "Cargado",
   "MODULE_EXISTING_ONLY": "Solo actual",
-  "KEEP_NEW": "Conservar cargado",
-  "KEEP_OLD": "Conservar actual",
-  "KEEP_NONE": "No conservar",
   "MERGE_UPLOADED": "Cargado",
   "MERGE_CURRENT": "Actual",
   "MERGE_NONE": "Ninguno",
@@ -164,9 +152,7 @@
   "BACK_TO_PROJECTS": "Volver a proyectos",
   "MECHANISM_COPIED_TO_PROJECT": "Se copió \"{{name}}\" a {{projectName}}",
   "FAILED_TO_COPY_MECHANISM": "Error al copiar el mecanismo",
-  "COPY_SUFFIX": "{{name}} (copia)",
   "DELETE_MODULE_CONFIRM": "¿Eliminar {{title}}?",
-  "MANAGEMENT": "Gestión",
   "TYPE_MANAGEMENT": "Gestión de {{type}}",
   "RENAME_TYPE_TITLE": "Renombrar {{type}}: {{title}}",
   "COPY_TYPE_TITLE": "Copiar {{type}}: {{title}}",
@@ -183,8 +169,7 @@
   "COPY_CODE_FAILED": "No se pudo copiar el código: {{error}}",
   "SORT_TABS": "Ordenar Pestañas",
   "ADD_TAB_DIALOG": {
-    "TITLE": "Agregar Pestaña",
-    "SEARCH": "Buscar..."
+    "TITLE": "Agregar Pestaña"
   },
   "CONFIG_GAMEPADS_DIALOG": {
     "TITLE": "Configurar Gamepads",
@@ -378,9 +363,7 @@
     "DEUTERANOPIA_DESCRIPTION": "Diseñado para personas con daltonismo Deuteranopia",
     "DEUTERANOPIA_DARK": "Deuteranopia Oscuro",
     "DEUTERANOPIA_DARK_DESCRIPTION": "Tema oscuro para personas con daltonismo Deuteranopia",
-    "CHOOSE_DESCRIPTION": "Elija un tema que mejor se adapte a sus preferencias y entorno de trabajo.",
-    "PREVIEW": "Vista Previa del Tema",
-    "PREVIEW_DESCRIPTION": "El tema seleccionado se aplicará a toda la interfaz de la aplicación."
+    "CHOOSE_DESCRIPTION": "Elija un tema que mejor se adapte a sus preferencias y entorno de trabajo."
   },
   "RENDERER_MODAL": {
     "ZELOS": "Zelos (estilo Scratch)",
@@ -463,7 +446,6 @@
     "DISPLAY_DESCRIPTION": "Descripción a Mostrar",
     "DISPLAY_FOREGROUND_COLOR": "Color de Primer Plano",
     "DISPLAY_BACKGROUND_COLOR": "Color de Fondo",
-    "PRINT": "imprimir",
     "NO_MECHANISM_CONTENTS": "Sin Contenido de Mecanismo",
     "NO_ROBOT_CONTENTS": "Sin Contenido de Robot",
     "CALL": "llamar",
@@ -473,7 +455,6 @@
     "GET": "obtener",
     "SET": "establecer",
     "TO": "a",
-    "CAPTION": "título",
     "VALUE": "valor",
     "COLOR": "color",
     "LINE": "línea",
@@ -668,8 +649,7 @@
       "TUNABLES": "Ajustables",
       "TUNABLES_TOOLTIP": "Usa valores que se pueden cambiar en los paneles.",
       "ALERTS": "Alertas",
-      "ALERTS_TOOLTIP": "Muestra problemas y advertencias en los paneles.",
-      "PAGINATION_TOTAL": "{{start}}-{{end}} de {{total}} elementos"
+      "ALERTS_TOOLTIP": "Muestra problemas y advertencias en los paneles."
     },
     "WARNING": {
       "GET_ENUM_VALUE_MISSING_ENUM": "Este bloque obtiene un valor de una enumeración que ya no existe.",

@@ -17,15 +17,6 @@
   "MOVE_BLOCKS_CHANGES_OTHER_TABS": "זה משנה גם לשוניות אחרות, ולכן ביטול לא יכול לבטל את הכול.",
   "MOVE_BLOCKS_SUCCESS": "הבלוקים הועברו אל {{name}} והבלוקים שקוראים בין לשוניות עודכנו.",
   "MOVE_BLOCKS_FAILED": "העברת הבלוקים אל {{name}} נכשלה.",
-  "MECHANISM_DELETE": "מחק מנגנון",
-  "MECHANISM_RENAME": "שנה שם מנגנון",
-  "MECHANISM_COPY": "העתק מנגנון",
-  "OPMODE_DELETE": "מחק אופמוד",
-  "OPMODE_RENAME": "שנה שם אופמוד",
-  "OPMODE_COPY": "העתק אופמוד",
-  "PROJECT_DELETE": "מחק פרויקט",
-  "PROJECT_RENAME": "שנה שם פרויקט",
-  "PROJECT_COPY": "העתק פרויקט",
   "FAIL_LIST_PROJECTS": "נכשל בטעינת רשימת הפרויקטים.",
   "NO_PROJECT_SELECTED": "לא נבחר פרויקט.",
   "DEPLOY_FAILED": "פריסת הפרויקט נכשלה.",
@@ -80,9 +71,6 @@
   "MODULE_DIFFERENT": "שונה",
   "MODULE_UPLOADED": "מועלה",
   "MODULE_EXISTING_ONLY": "נוכחי בלבד",
-  "KEEP_NEW": "שמור מועלה",
-  "KEEP_OLD": "שמור נוכחי",
-  "KEEP_NONE": "אל תשמור",
   "MERGE_UPLOADED": "מועלה",
   "MERGE_CURRENT": "נוכחי",
   "MERGE_NONE": "כלום",
@@ -94,8 +82,7 @@
   "EXAMPLE_OPMODE": "לדוגמה: AutoParkAndShoot",
   "EXAMPLE_PROJECT": "לדוגמה: WackyWheelerRobot",
   "ADD_TAB_DIALOG": {
-    "TITLE": "הוסף לשונית",
-    "SEARCH": "חיפוש..."
+    "TITLE": "הוסף לשונית"
   },
   "CONFIG_GAMEPADS_DIALOG": {
     "TITLE": "הגדר בקרים",
@@ -176,9 +163,7 @@
   "BACK_TO_PROJECTS": "חזרה לפרויקטים",
   "MECHANISM_COPIED_TO_PROJECT": "\"{{name}}\" הועתק אל {{projectName}}",
   "FAILED_TO_COPY_MECHANISM": "העתקת המנגנון נכשלה",
-  "COPY_SUFFIX": "{{name}} (עותק)",
   "DELETE_MODULE_CONFIRM": "מחק את {{title}}?",
-  "MANAGEMENT": "ניהול",
   "TYPE_MANAGEMENT": "ניהול {{type}}",
   "RENAME_TYPE_TITLE": "שינוי שם {{type}}: {{title}}",
   "COPY_TYPE_TITLE": "העתקת {{type}}: {{title}}",
@@ -384,9 +369,7 @@
     "DEUTERANOPIA_DESCRIPTION": "מעוצב עבור אנשים עם עיוורון צבעים דיוטרנופיה",
     "DEUTERANOPIA_DARK": "דיוטרנופיה כהה",
     "DEUTERANOPIA_DARK_DESCRIPTION": "ערכת נושא כהה עבור אנשים עם עיוורון צבעים דיוטרנופיה",
-    "CHOOSE_DESCRIPTION": "בחר ערכת נושא שמתאימה ביותר להעדפותיך וסביבת העבודה שלך.",
-    "PREVIEW": "תצוגה מקדימה של ערכת נושא",
-    "PREVIEW_DESCRIPTION": "ערכת הנושא הנבחרת תוחל על כל ממשק האפליקציה."
+    "CHOOSE_DESCRIPTION": "בחר ערכת נושא שמתאימה ביותר להעדפותיך וסביבת העבודה שלך."
   },
   "RENDERER_MODAL": {
     "ZELOS": "Zelos (בסגנון Scratch)",
@@ -469,7 +452,6 @@
     "DISPLAY_DESCRIPTION": "תיאור לתצוגה",
     "DISPLAY_FOREGROUND_COLOR": "צבע חזית",
     "DISPLAY_BACKGROUND_COLOR": "צבע רקע",
-    "PRINT": "הדפס",
     "NO_MECHANISM_CONTENTS": "אין תוכן במנגנון",
     "NO_ROBOT_CONTENTS": "אין תוכן ברובוט",
     "CALL": "קרא",
@@ -479,7 +461,6 @@
     "GET": "קבל",
     "SET": "הגדר",
     "TO": "ל",
-    "CAPTION": "כיתוב",
     "VALUE": "ערך",
     "COLOR": "צבע",
     "LINE": "שורה",
@@ -674,8 +655,7 @@
       "TUNABLES": "ערכים מתכווננים",
       "TUNABLES_TOOLTIP": "השתמשו בערכים שניתן לשנות בלוחות המחוונים.",
       "ALERTS": "התראות",
-      "ALERTS_TOOLTIP": "הציגו בעיות ואזהרות בלוחות המחוונים.",
-      "PAGINATION_TOTAL": "{{start}}-{{end}} מתוך {{total}} פריטים"
+      "ALERTS_TOOLTIP": "הציגו בעיות ואזהרות בלוחות המחוונים."
     },
     "WARNING": {
       "GET_ENUM_VALUE_MISSING_ENUM": "בלוק זה מקבל ערך ספירה מספירה שכבר אינה קיימת.",

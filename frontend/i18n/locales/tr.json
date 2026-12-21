@@ -17,15 +17,6 @@
   "MOVE_BLOCKS_CHANGES_OTHER_TABS": "Bu işlem diğer sekmeleri de değiştirir, bu yüzden Geri Al işlemi hepsini geri alamaz.",
   "MOVE_BLOCKS_SUCCESS": "Bloklar {{name}} içine taşındı ve sekmeler arası çağrı yapan bloklar güncellendi.",
   "MOVE_BLOCKS_FAILED": "Bloklar {{name}} içine taşınamadı.",
-  "MECHANISM_DELETE": "Mekanizmayı Sil",
-  "MECHANISM_RENAME": "Mekanizmayı Yeniden Adlandır",
-  "MECHANISM_COPY": "Mekanizmayı Kopyala",
-  "OPMODE_DELETE": "OpMode'u Sil",
-  "OPMODE_RENAME": "OpMode'u Yeniden Adlandır",
-  "OPMODE_COPY": "OpMode'u Kopyala",
-  "PROJECT_DELETE": "Projeyi Sil",
-  "PROJECT_RENAME": "Projeyi Yeniden Adlandır",
-  "PROJECT_COPY": "Projeyi Kopyala",
   "FAIL_LIST_PROJECTS": "Proje listesi yüklenemedi.",
   "NO_PROJECT_SELECTED": "Proje seçilmedi.",
   "DEPLOY_FAILED": "Proje robota yüklenemedi.",
@@ -80,9 +71,6 @@
   "MODULE_DIFFERENT": "Farklı",
   "MODULE_UPLOADED": "Karşıya Yüklenen",
   "MODULE_EXISTING_ONLY": "Yalnızca Mevcut",
-  "KEEP_NEW": "Yükleneni Tut",
-  "KEEP_OLD": "Mevcudu Tut",
-  "KEEP_NONE": "Hiçbirini Tutma",
   "MERGE_UPLOADED": "Karşıya Yüklenen",
   "MERGE_CURRENT": "Mevcut",
   "MERGE_NONE": "Hiçbiri",
@@ -94,8 +82,7 @@
   "EXAMPLE_OPMODE": "Örneğin: AutoParkAndShoot",
   "EXAMPLE_PROJECT": "Örneğin: WackyWheelerRobot",
   "ADD_TAB_DIALOG": {
-    "TITLE": "Sekme Ekle",
-    "SEARCH": "Ara..."
+    "TITLE": "Sekme Ekle"
   },
   "CONFIG_GAMEPADS_DIALOG": {
     "TITLE": "Oyun Kumandalarını Yapılandır",
@@ -176,9 +163,7 @@
   "BACK_TO_PROJECTS": "Projelere dön",
   "MECHANISM_COPIED_TO_PROJECT": "\"{{name}}\", {{projectName}} projesine kopyalandı",
   "FAILED_TO_COPY_MECHANISM": "Mekanizma kopyalanamadı",
-  "COPY_SUFFIX": "{{name}} (kopya)",
   "DELETE_MODULE_CONFIRM": "{{title}} silinsin mi?",
-  "MANAGEMENT": "Yönetim",
   "TYPE_MANAGEMENT": "{{type}} Yönetimi",
   "RENAME_TYPE_TITLE": "{{type}} Yeniden Adlandır: {{title}}",
   "COPY_TYPE_TITLE": "{{type}} Kopyala: {{title}}",
@@ -378,9 +363,7 @@
     "DEUTERANOPIA_DESCRIPTION": "Döteranopi renk körlüğü olanlar için tasarlandı",
     "DEUTERANOPIA_DARK": "Döteranopi Koyu",
     "DEUTERANOPIA_DARK_DESCRIPTION": "Döteranopi renk körlüğü olanlar için koyu tema",
-    "CHOOSE_DESCRIPTION": "Tercihinize ve çalışma ortamınıza en uygun temayı seçin.",
-    "PREVIEW": "Tema Önizlemesi",
-    "PREVIEW_DESCRIPTION": "Seçilen tema uygulamanın tüm arayüzüne uygulanacak."
+    "CHOOSE_DESCRIPTION": "Tercihinize ve çalışma ortamınıza en uygun temayı seçin."
   },
   "RENDERER_MODAL": {
     "ZELOS": "Zelos (Scratch benzeri)",
@@ -464,7 +447,6 @@
     "DISPLAY_DESCRIPTION": "Görünen Açıklama",
     "DISPLAY_FOREGROUND_COLOR": "Ön Plan Rengi",
     "DISPLAY_BACKGROUND_COLOR": "Arka Plan Rengi",
-    "PRINT": "yazdır",
     "NO_MECHANISM_CONTENTS": "Mekanizma İçeriği Yok",
     "NO_ROBOT_CONTENTS": "Robot İçeriği Yok",
     "CALL": "çağır",
@@ -474,7 +456,6 @@
     "GET": "al",
     "SET": "ayarla",
     "TO": "değerini",
-    "CAPTION": "başlık",
     "VALUE": "değer",
     "COLOR": "renk",
     "LINE": "satır",
@@ -670,8 +651,7 @@
       "TUNABLES": "Ayarlanabilirler",
       "TUNABLES_TOOLTIP": "Panolarda değiştirilebilen değerler kullanın.",
       "ALERTS": "Uyarılar",
-      "ALERTS_TOOLTIP": "Sorunları ve uyarıları panolarda gösterin.",
-      "PAGINATION_TOTAL": "{{total}} öğeden {{start}}-{{end}}"
+      "ALERTS_TOOLTIP": "Sorunları ve uyarıları panolarda gösterin."
     },
     "WARNING": {
       "GET_ENUM_VALUE_MISSING_ENUM": "Bu blok, artık var olmayan bir enum'dan bir enum değeri alıyor.",
