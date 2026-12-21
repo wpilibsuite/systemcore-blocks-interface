@@ -121,8 +121,8 @@ const ClassNameComponent = React.forwardRef<ClassNameComponentRef, ClassNameComp
   /** Gets the example text based on tab type. */
   const getExampleText = (): string => {
     return props.tabType === TabType.MECHANISM ?
-      t('example_mechanism') :
-      t('example_opmode');
+      t('EXAMPLE_MECHANISM') :
+      t('EXAMPLE_OPMODE');
   };
 
   /** Gets the input width based on whether button is present. */
@@ -176,7 +176,7 @@ const ClassNameComponent = React.forwardRef<ClassNameComponentRef, ClassNameComp
   return (
     <>
       <Antd.Typography.Paragraph>
-        {t('class_rule_description')}
+        {t('CLASS_RULE_DESCRIPTION')}
       </Antd.Typography.Paragraph>
       <Antd.Typography.Paragraph>
         {getExampleText()}

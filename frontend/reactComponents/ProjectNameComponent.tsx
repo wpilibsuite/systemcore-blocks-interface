@@ -130,10 +130,10 @@ export default function ProjectNameComponent(props: ProjectNameComponentProps): 
   return (
     <>
       <Antd.Typography.Paragraph>
-        {t('class_rule_description')}
+        {t('CLASS_RULE_DESCRIPTION')}
       </Antd.Typography.Paragraph>
       <Antd.Typography.Paragraph>
-        {t('example_project')}
+        {t('EXAMPLE_PROJECT')}
       </Antd.Typography.Paragraph>
       <Antd.Space.Compact style={FULL_WIDTH_STYLE}>
         {renderInput()}

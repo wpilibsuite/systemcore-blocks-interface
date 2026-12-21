@@ -130,8 +130,8 @@ export function Component(props: MenuProps): React.JSX.Element {
         resolve(array);
       } catch (e) {
         console.error('Failed to load the list of project names:', e);
-        props.setAlertErrorMessage(t('fail_list_projects'));
-        reject(new Error(t('fail_list_projects')));
+        props.setAlertErrorMessage(t('FAIL_LIST_PROJECTS'));
+        reject(new Error(t('FAIL_LIST_PROJECTS')));
       }
     });
   };

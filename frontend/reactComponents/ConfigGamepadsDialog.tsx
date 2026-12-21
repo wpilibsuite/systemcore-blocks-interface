@@ -67,18 +67,18 @@ export default function ConfigGamepadsDialog(props: ConfigGamepadsDialogProps) {
   // Define table columns
   const columns = [
     {
-      title: t('configGamepadsDialog.gamepadIdColumn', 'Gamepad ID'),
+      title: t('CONFIG_GAMEPADS_DIALOG.GAMEPAD_ID_COLUMN'),
       dataIndex: 'gamepadId',
       key: 'gamepadId',
       width: 120,
       render: (gamepadId: number) => (
         <span style={{ fontWeight: 500 }}>
-          {t('configGamepadsDialog.gamepadLabel', `Gamepad ${gamepadId}`)}
+          {t('CONFIG_GAMEPADS_DIALOG.GAMEPAD_LABEL', { id: gamepadId })}
         </span>
       ),
     },
     {
-      title: t('configGamepadsDialog.controllerTypeColumn', 'Controller Type'),
+      title: t('CONFIG_GAMEPADS_DIALOG.CONTROLLER_TYPE_COLUMN'),
       dataIndex: 'controllerType',
       key: 'controllerType',
       render: (controllerType: GamepadType, record: any) => (
@@ -105,17 +105,17 @@ export default function ConfigGamepadsDialog(props: ConfigGamepadsDialogProps) {
 
   return (
     <Antd.Modal
-      title={t('configGamepadsDialog.title', 'Configure Gamepads')}
+      title={t('CONFIG_GAMEPADS_DIALOG.TITLE')}
       open={props.isOpen}
       onOk={handleOk}
       onCancel={handleCancel}
       width={600}
-      okText={t('configGamepadsDialog.ok', 'Save')}
-      cancelText={t('configGamepadsDialog.cancel', 'Cancel')}
+      okText={t('SAVE')}
+      cancelText={t('CANCEL')}
     >
       <div style={{ marginTop: 16 }}>
         <p style={{ marginBottom: 16, color: token.colorTextSecondary }}>
-          {t('configGamepadsDialog.description', 'Select the controller type for each gamepad port (0-5):')}
+          {t('CONFIG_GAMEPADS_DIALOG.DESCRIPTION', { lastPort: GAMEPAD_COUNT - 1 })}
         </p>
         
         <Antd.Table
