@@ -48,6 +48,7 @@ For each PR, make sure the categories that are appropriate for your PR have been
 
 # If it is plumbing between modules
 * [ ] Ran through [testing_before_release_checklist.md](testing_before_release_checklist.md)
+* [ ] Added a component to a mechanism, both with the robot tab open and closed, and without going to the robot tab, deployed (or downloaded) and verified that robot.py passes the new component's args to the mechanism
 
 # If it changes libraries (blocks_lib)
 * [ ] Made the matching change in both `frontend/libraries/blocks_lib.ts` and `backend/blocks_lib.py`
@@ -61,6 +62,7 @@ For each PR, make sure the categories that are appropriate for your PR have been
 * [ ] Filtered the version list by description, by days (within and older than), by chosen dates, and by tag
 * [ ] Opened a version, then compared it with Current and with another version, changed and swapped the compared sides, restored it, and saved it as a new project
 * [ ] Opened Clean Up, checked it showed the versions without a description older than 14 days, selected them with Select all <n>, and deleted them
+* [ ] Uploaded a project, and merged an upload into an existing project (choosing None for a module) and replaced one, and verified the "Uploaded" and "Before uploading" versions were created, the None module was removed, and older versions were kept
 
 # If it is a change to the backend
 * [ ] Verified that deploy still works on Systemcore

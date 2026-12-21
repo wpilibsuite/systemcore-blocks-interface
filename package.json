@@ -1,6 +1,6 @@
 {
   "name": "system_core_blocks",
-  "version": "2027.1.0",
+  "version": "2027.1.0-beta1",
   "license": "BSD-3-Clause",
   "homepage": "/blocks",
   "private": true,
@@ -45,10 +45,11 @@
     "package:backend": "rsync -a --delete --delete-excluded --exclude=venv --exclude=__pycache__ --exclude='test*' backend/ packaging/overlay/opt/blocks/backend",
     "package:cache": "cd packaging && ./buildCache.sh",
     "package:venv": "cd packaging && ./buildVenv.sh",
-    "package:dist": "rsync -a dist/ packaging/overlay/opt/blocks/dist",
+    "package:dist": "rsync -a --delete dist/ packaging/overlay/opt/blocks/dist",
     "test": "vitest",
     "gen": "node src/Blockly/gen.js",
     "blocks-to-svg": "node scripts/blocks_to_svg/blocks_to_svg.mjs",
+    "translation-review": "node scripts/translation_review/translation_review.mjs",
     "dev": "vite",
     "tscheck": "npx tsc -b --noEmit"
   },

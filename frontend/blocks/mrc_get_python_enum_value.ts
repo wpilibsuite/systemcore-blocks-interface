@@ -9,7 +9,17 @@ import * as Blockly from 'blockly';
 import { Order } from 'blockly/python';
 
 import { classNameToShowOnBlocks, getEnumData, getOutputCheck } from './utils/python';
-import { EnumData } from './utils/python_json_types';
+import {
+    EnumData,
+    LibraryInfo,
+    libraryInfoToString,
+    parseLibraryInfo } from './utils/python_json_types';
+import {
+    addLibraryToExtraState,
+    getBlockLibrary,
+    getMissingLibrary,
+    getMissingLibraryWarning,
+    updateLibrarySpotColor } from './utils/library_blocks';
 import { Editor } from '../editor/editor';
 import { ExtendedPythonGenerator } from '../editor/extended_python_generator';
 import { createFieldDropdown } from '../fields/FieldDropdown';
@@ -43,6 +53,7 @@ type GetPythonEnumValueBlock = Blockly.Block & GetPythonEnumValueMixin;
 interface GetPythonEnumValueMixin extends GetPythonEnumValueMixinType {
   mrcEnumType: string,
   mrcImportModule: string,
+  mrcLibrary: LibraryInfo | null,
 }
 type GetPythonEnumValueMixinType = typeof GET_PYTHON_ENUM_VALUE;
 
@@ -50,6 +61,11 @@ type GetPythonEnumValueMixinType = typeof GET_PYTHON_ENUM_VALUE;
 type GetPythonEnumValueExtraState = {
   enumType: string,
   importModule: string,
+  /**
+   * The third party library that the enum comes from, as name@version (see libraryInfoToString).
+   * Specified only if the enum comes from a library.
+   */
+  library?: string,
 };
 
 const GET_PYTHON_ENUM_VALUE = {
@@ -57,6 +73,7 @@ const GET_PYTHON_ENUM_VALUE = {
    * Block initialization.
    */
   init: function(this: GetPythonEnumValueBlock): void {
+    this.mrcLibrary = null;
     this.appendDummyInput('ENUM')
         .appendField(createFieldNonEditableText(''), FIELD_ENUM_CLASS_NAME)
         .appendField('.');
@@ -93,6 +110,13 @@ const GET_PYTHON_ENUM_VALUE = {
     if (this.mrcImportModule) {
       extraState.importModule = this.mrcImportModule;
     }
+    // Blocks in a library's toolbox are defined without the library, and a block dragged from the
+    // flyout is copied by saving it, so this is where those blocks get their library. This also
+    // updates the saved version when the library is upgraded.
+    this.mrcLibrary = getBlockLibrary(this.mrcEnumType, this.mrcLibrary);
+    if (this.mrcLibrary) {
+      extraState.library = libraryInfoToString(this.mrcLibrary);
+    }
     return extraState;
   },
   /**
@@ -104,6 +128,7 @@ const GET_PYTHON_ENUM_VALUE = {
   ): void {
     this.mrcEnumType = extraState.enumType;
     this.mrcImportModule = extraState.importModule ? extraState.importModule : '';
+    this.mrcLibrary = extraState.library ? parseLibraryInfo(extraState.library) : null;
     this.updateBlock_();
   },
   /**
@@ -130,6 +155,7 @@ const GET_PYTHON_ENUM_VALUE = {
       this.getInput('ENUM')!
         .appendField(createFieldNonEditableText(''), FIELD_ENUM_VALUE)
     }
+    updateLibrarySpotColor(this, this.mrcEnumType, this.mrcLibrary, 'ENUM');
   },
 
   /**
@@ -147,14 +173,25 @@ const GET_PYTHON_ENUM_VALUE = {
     replaceNonEditableTextField(
         this, FIELD_ENUM_VALUE, getEnumData(this.mrcEnumType)?.enumValues,
         () => createFieldDropdown(PythonEnumValues[this.mrcEnumType]));
+    updateLibrarySpotColor(this, this.mrcEnumType, this.mrcLibrary, 'ENUM');
     this.checkBlock();
+  },
+  /**
+   * mrcGetMissingLibrary is called by the editor to find the libraries that need to be installed.
+   * Returns the library that the enum comes from if it isn't installed, otherwise null.
+   */
+  mrcGetMissingLibrary: function(this: GetPythonEnumValueBlock): LibraryInfo | null {
+    return getMissingLibrary(this.mrcEnumType, this.mrcLibrary);
   },
   checkBlock: function(this: GetPythonEnumValueBlock): void {
     const warnings: string[] = [];
 
+    const missingLibrary = this.mrcGetMissingLibrary();
     const enumClassName = this.mrcEnumType;
     const enumData = getEnumData(enumClassName);
-    if (enumData) {
+    if (missingLibrary) {
+      warnings.push(getMissingLibraryWarning(missingLibrary));
+    } else if (enumData) {
       const blockEnumValue = this.getFieldValue(FIELD_ENUM_VALUE);
       if (!enumData.enumValues.includes(blockEnumValue)) {
         warnings.push(Blockly.Msg.WARNING_GET_ENUM_VALUE_MISSING_VALUE);
@@ -243,4 +280,12 @@ export function createEnumBlock(
   fields[FIELD_ENUM_CLASS_NAME] = classNameToShowOnBlocks(enumData.enumClassName, showSimpleClassNames);
   fields[FIELD_ENUM_VALUE] = enumValue;
   return new toolboxItems.Block(BLOCK_NAME, extraState, fields, null);
+}
+
+/**
+ * Upgrades a block saved before 0.11.0: if its enum comes from an installed library, adds the
+ * library and its version. Returns true if the block was changed.
+ */
+export function upgradeBlockJsonTo_0_11_0(blockJson: any): boolean {
+  return addLibraryToExtraState(blockJson.extraState, blockJson.extraState?.enumType);
 }

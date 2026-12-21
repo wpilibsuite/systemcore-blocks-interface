@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rev_blocks"
-version = "1.0.0"
+version = "1.0.1"
 description = "REV Robotics devices made easier to use from the SystemCore blocks interface"
 requires-python = ">=3.12"
 license = {text = "BSD-3-Clause"}

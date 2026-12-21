@@ -34,11 +34,13 @@ import * as CustomBlocks from './blocks/setup_custom_blocks';
 import * as blocksLib from './libraries/blocks_lib';
 import * as libraryRegistry from './libraries/library_registry';
 import * as libraryStorage from './libraries/library_storage';
+import { addPythonDataToolboxes } from './libraries/python_data_toolboxes';
+import { LibraryInfo } from './blocks/utils/python_json_types';
 import { getLibraryToolbox } from './toolbox/library_toolbox';
 
 import { initialize as initializePythonBlocks } from './blocks/utils/python';
 import { antdThemeFromString } from './reactComponents/ThemeSettings';
-import { getAntdLocale, setDayjsLocale } from './i18n/antd_locale';
+import { getAntdLocale, setDayjsLocale } from './i18n/languages';
 import { useTranslation } from 'react-i18next';
 import {
   UserSettingsProvider,
@@ -145,10 +147,14 @@ interface AppContentProps {
 
 const AppContent: React.FC<AppContentProps> = ({ project, setProject }): React.JSX.Element => {
   const { t, i18n } = useTranslation();
-  const { settings, updateLanguage, updateTheme, updateShowSimpleClassNames, updateRenderer, updateOpenTabs, getOpenTabs, storage, isLoading } = useUserSettings();
+  const { settings, updateLanguage, updateTheme, updateShowSimpleClassNames, updateShowLoopBlocks, updateRenderer, updateOpenTabs, getOpenTabs, storage, isLoading } = useUserSettings();
 
   const [alertErrorMessage, setAlertErrorMessage] = React.useState('');
   const [messageApi, contextHolder] = Antd.message.useMessage();
+  const [modal, modalContextHolder] = Antd.Modal.useModal();
+  // The names of the missing libraries that the user has already been asked to add in the current
+  // project, so they aren't asked again each time they switch tabs.
+  const askedMissingLibraryNames = React.useRef<Set<string>>(new Set());
   const [settingsModalIsOpen, setSettingsModalIsOpen] = React.useState(false);
   const [librariesModalIsOpen, setLibrariesModalIsOpen] = React.useState(false);
   const [libraries, setLibraries] = React.useState<blocksLib.Library[]>([]);
@@ -351,7 +357,7 @@ const AppContent: React.FC<AppContentProps> = ({ project, setProject }): React.J
   const applyLibraries = (newLibraries: blocksLib.Library[]): void => {
     // Update the registry before the editors are updated, so blocks see the new libraries.
     libraryRegistry.setInstalledLibraries(newLibraries);
-    setLibraries(newLibraries);
+    setLibraries(newLibraries.map(addPythonDataToolboxes));
   };
 
   /** Loads the installed libraries and which of their toolbox categories are hidden. */
@@ -399,6 +405,8 @@ const AppContent: React.FC<AppContentProps> = ({ project, setProject }): React.J
       return;
     }
     await librariesStorage.remove(libraryName);
+    // The user chose to remove the library, so don't ask them to add it back.
+    askedMissingLibraryNames.current.add(libraryName);
     applyLibraries(await librariesStorage.list());
     // Forget which of the removed library's categories were hidden.
     const hiddenKeys = new Set(
@@ -407,6 +415,43 @@ const AppContent: React.FC<AppContentProps> = ({ project, setProject }): React.J
       await saveHiddenLibraryToolboxKeys(hiddenKeys);
     }
   };
+
+  /**
+   * Asks the user whether to add the libraries that the current module needs but that aren't
+   * available, unless they have already been asked about all of them in this project.
+   */
+  const handleMissingLibraries = React.useCallback((missingLibraries: LibraryInfo[]): void => {
+    if (missingLibraries.every(library => askedMissingLibraryNames.current.has(library.name))) {
+      return;
+    }
+    missingLibraries.forEach(library => askedMissingLibraryNames.current.add(library.name));
+    modal.confirm({
+      title: t('MISSING_LIBRARIES_TITLE'),
+      content: (
+        <div>
+          <div>{t('MISSING_LIBRARIES_MESSAGE')}</div>
+          <ul>
+            {missingLibraries.map((library) => (
+              <li key={library.name + '@' + library.version}>
+                {t('MISSING_LIBRARY', {
+                  libraryName: library.name,
+                  libraryVersion: library.version,
+                })}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ),
+      okText: missingLibraries.length === 1 ? t('ADD_LIBRARY') : t('ADD_LIBRARIES'),
+      cancelText: t('CANCEL'),
+      onOk: () => setLibrariesModalIsOpen(true),
+    });
+  }, [modal, t]);
+
+  // Ask about missing libraries again when a different project is opened.
+  React.useEffect(() => {
+    askedMissingLibraryNames.current = new Set();
+  }, [project?.projectInfo.projectId]);
 
   /** Initializes gamepad configuration from current project. */
   const initializeGamepadConfig = (): void => {
@@ -696,6 +741,7 @@ const AppContent: React.FC<AppContentProps> = ({ project, setProject }): React.J
       locale={getAntdLocale(i18n.language)}
     >
       {contextHolder}
+      {modalContextHolder}
       <BlocklyDialogs />
       <AutosaveProvider
         saveCurrentTab={saveCurrentTab}
@@ -736,6 +782,7 @@ const AppContent: React.FC<AppContentProps> = ({ project, setProject }): React.J
                 openSettings={() => setSettingsModalIsOpen(true)}
                 openLibraries={() => setLibrariesModalIsOpen(true)}
                 libraries={libraries}
+                librariesLoaded={librariesLoaded}
                 theme={theme}
                 renderer={renderer}
                 saveCurrentTab={saveCurrentTab}
@@ -761,12 +808,14 @@ const AppContent: React.FC<AppContentProps> = ({ project, setProject }): React.J
                 theme={theme}
                 renderer={renderer}
                 showSimpleClassNames={showSimpleClassNames}
+                showLoopBlocks={settings.showLoopBlocks}
                 shownPythonToolboxCategories={shownPythonToolboxCategories}
                 libraries={libraries}
                 libraryToolbox={libraryToolbox}
                 messageApi={messageApi}
                 openGamepadConfigDialog={openGamepadConfigDialog}
                 switchToProjectAndSelectTab={switchToProjectAndSelectTab}
+                onMissingLibraries={handleMissingLibraries}
               />}
             </Antd.Layout>
           </Antd.Layout>
@@ -781,6 +830,12 @@ const AppContent: React.FC<AppContentProps> = ({ project, setProject }): React.J
           onRendererChange={setRenderer}
           showSimpleClassNames={showSimpleClassNames}
           onShowSimpleClassNamesChange={setShowSimpleClassNames}
+          showLoopBlocks={settings.showLoopBlocks}
+          onShowLoopBlocksChange={(show) => {
+            updateShowLoopBlocks(show).catch((error) => {
+              console.error('Failed to save showLoopBlocks setting:', error);
+            });
+          }}
           shownPythonToolboxCategories={shownPythonToolboxCategories}
           onShownPythonToolboxCategoriesChange={handleShownPythonToolboxCategoriesChange}
         />

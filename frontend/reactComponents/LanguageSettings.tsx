@@ -7,18 +7,7 @@
 import * as React from 'react';
 import * as Antd from 'antd';
 import * as I18Next from 'react-i18next';
-
-interface LanguageOption {
-    code: string;
-    nameKey: string;
-}
-
-const LANGUAGE_OPTIONS: LanguageOption[] = [
-    { code: 'en', nameKey: 'ENGLISH' },
-    { code: 'es', nameKey: 'SPANISH' },
-    { code: 'fr', nameKey: 'FRENCH' },
-    { code: 'he', nameKey: 'HEBREW' },
-];
+import { LANGUAGE_OPTIONS } from '../i18n/languages';
 
 export interface LanguageSettingsProps {
     language: string;

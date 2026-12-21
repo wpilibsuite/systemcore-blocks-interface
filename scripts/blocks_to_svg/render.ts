@@ -7,18 +7,24 @@
  */
 
 import * as Blockly from 'blockly/core';
-import * as En from 'blockly/msg/en';
-import * as Es from 'blockly/msg/es';
-import * as He from 'blockly/msg/he';
 import 'blockly/blocks';
 import i18n from 'i18next';
+import * as semver from 'semver';
 
 import * as CustomBlocks from '../../frontend/blocks/setup_custom_blocks';
+import { FALLBACK_LANGUAGE, setBlocklyLocale } from '../../frontend/i18n/languages';
+import * as fieldGamepads from '../../frontend/fields/field_gamepads';
 import { customTokens } from '../../frontend/blocks/tokens';
-import { initialize as initializePythonBlocks } from '../../frontend/blocks/utils/python';
+import robotPyData from '../../frontend/blocks/utils/generated/robotpy_data.json';
+import { initialize as initializePythonBlocks, setRobotPyData } from '../../frontend/blocks/utils/python';
+import { PythonData } from '../../frontend/blocks/utils/python_json_types';
 import * as workspaces from '../../frontend/blocks/utils/workspaces';
+import { setLibraryColors } from '../../frontend/libraries/library_registry';
 import * as storageModule from '../../frontend/storage/module';
+import type { GamepadConfig } from '../../frontend/storage/project';
+import { upgradeGamepadConfigTo_0_10_0 } from '../../frontend/storage/upgrade_project';
 import { themes } from '../../frontend/themes/mrc_themes';
+import { GamepadTypeUtils } from '../../frontend/types/GamepadType';
 import '../../frontend/themes/first_blocks_style'; // Registers the first_blocks_style renderer.
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -28,12 +34,6 @@ const APP_MESSAGES: {[language: string]: object} = Object.fromEntries(
     Object.entries(import.meta.glob<object>(
         '../../frontend/i18n/locales/*.json', { eager: true, import: 'default' }))
         .map(([file, messages]) => [file.replace(/^.*\/|\.json$/g, ''), messages]));
-
-/**
- * Blockly's own messages, keyed by language. Like the app (see BlocklyComponent), other languages
- * use the English ones.
- */
-const BLOCKLY_MESSAGES: {[language: string]: object} = { en: En, es: Es, he: He };
 
 /** Space around the blocks in the SVG, in pixels. */
 const MARGIN = 10;
@@ -49,6 +49,18 @@ export interface RenderOptions {
    * mrc_class_method_def:periodic), type, or id. If not given, all the blocks are rendered.
    */
   block?: string;
+  /**
+   * The version and gamepad config from the project's project.info.json, for the gamepad types on
+   * the ports. If not given, the gamepad config of a new project is used.
+   */
+  projectInfo?: {version?: string, gamepadConfig?: GamepadConfig};
+  /** Gamepad types by port, which replace the ones in projectInfo. */
+  gamepads?: GamepadConfig;
+  /**
+   * Library colors (#RRGGBB) by library name, for the spot on blocks from libraries. The libraries
+   * aren't installed, so without a color a block from a library has an outlined spot.
+   */
+  libraryColors?: {[libraryName: string]: string};
 }
 
 let initialized = false;
@@ -59,12 +71,13 @@ async function initialize(): Promise<void> {
   }
   await i18n.init({
     lng: 'en',
-    fallbackLng: 'en',
+    fallbackLng: FALLBACK_LANGUAGE,
     resources: Object.fromEntries(Object.entries(APP_MESSAGES).map(
         ([language, messages]) => [language, { translation: messages }])),
     interpolation: { escapeValue: false },
   });
   CustomBlocks.setup(Object.create(null));
+  setRobotPyData(robotPyData as PythonData);
   initializePythonBlocks();
   initialized = true;
 }
@@ -76,8 +89,29 @@ async function setLanguage(language: string): Promise<void> {
     throw new Error(`Unknown language "${language}". The languages are ${languages.join(', ')}.`);
   }
   await i18n.changeLanguage(language);
-  Blockly.setLocale((BLOCKLY_MESSAGES[language] ?? En) as any);
-  Blockly.setLocale(customTokens(i18n.t.bind(i18n) as (key: string) => string));
+  setBlocklyLocale(language, i18n.t.bind(i18n) as (key: string) => string);
+}
+
+/**
+ * Returns the gamepad config for the given options: the one in the project info (upgraded the way
+ * the app upgrades it), or a new project's, with the types in options.gamepads replacing it.
+ */
+function getGamepadConfig(options: RenderOptions): GamepadConfig {
+  const { version, gamepadConfig } = options.projectInfo ?? {};
+  let config = gamepadConfig ?? GamepadTypeUtils.getDefaultGamepadConfig();
+  if (version && semver.valid(version) && semver.lt(version, '0.10.0')) {
+    config = upgradeGamepadConfigTo_0_10_0(config);
+  }
+  if (options.gamepads) {
+    const types = GamepadTypeUtils.getAllTypes();
+    for (const type of Object.values(options.gamepads)) {
+      if (!types.includes(type)) {
+        throw new Error(`Unknown gamepad type "${type}". The types are ${types.join(', ')}.`);
+      }
+    }
+    config = { ...config, ...options.gamepads };
+  }
+  return GamepadTypeUtils.removeNoneEntries(config);
 }
 
 /**
@@ -240,6 +274,10 @@ async function renderBlocksToSvg(jsonText: string, options: RenderOptions): Prom
   await initialize();
   await setLanguage(options.language);
   const { blocks, moduleType } = parseContent(JSON.parse(jsonText), options.moduleType);
+  // This has to be set before the blocks are loaded, since their gamepad fields and warnings use it.
+  fieldGamepads.updateGamepadConfig(getGamepadConfig(options));
+  // This also has to be set before the blocks are loaded, since they add the spots when loaded.
+  setLibraryColors(options.libraryColors ?? {});
 
   const themeName = 'mrc_theme_' + options.theme.replace(/-/g, '_');
   const theme = themes.find(theme => theme.name === themeName);

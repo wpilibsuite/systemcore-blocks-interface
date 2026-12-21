@@ -1,12 +1,13 @@
 // Copyright (c) FIRST and other WPILib contributors.
 
+import i18n from 'i18next';
 import JSZip from 'jszip';
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import * as blocksLib from '../frontend/libraries/blocks_lib';
 import * as libraryI18n from '../frontend/libraries/library_i18n';
 import { setInstalledLibraries } from '../frontend/libraries/library_registry';
 import { buildLibraryTree } from '../frontend/libraries/library_tree';
-import * as pythonDataToolboxes from '../frontend/libraries/python_data_toolboxes';
+import { addPythonDataToolboxes } from '../frontend/libraries/python_data_toolboxes';
 import * as python from '../frontend/blocks/utils/python';
 import * as samplesRegistry from '../frontend/samples/samples_registry';
 import { getLibraryToolbox } from '../frontend/toolbox/library_toolbox';
@@ -267,8 +268,12 @@ describe('parseBlocksLib', () => {
 
 describe('normalizeComponentClass', () => {
   test('fills in the optional fields', () => {
-    const classData = blocksLib.normalizeComponentClass(COMPONENT as any, 'demo');
+    const library = { name: 'demo', version: '1.0.0' };
+    const classData = blocksLib.normalizeComponentClass(COMPONENT as any, library);
     expect(classData.isComponent).toBe(true);
+    expect(classData.library).toEqual(library);
+    expect(classData.constructors[0].library).toEqual(library);
+    expect(classData.instanceMethods[0].library).toEqual(library);
     expect(classData.staticMethods).toEqual([]);
     expect(classData.enums).toEqual([]);
     expect(classData.constructors[0].declaringClassName).toBe('demo_pkg.Sensor');
@@ -282,8 +287,11 @@ describe('normalizeComponentClass', () => {
 
 describe('normalizePythonData', () => {
   test('fills in the optional fields', () => {
+    const library = { name: 'demo', version: '1.0.0' };
     const pythonData = blocksLib.normalizePythonData(
-        { ...PYTHON_DATA, aliases: undefined, subclasses: undefined } as any);
+        { ...PYTHON_DATA, aliases: undefined, subclasses: undefined } as any, library);
+    expect(pythonData.classes[0].library).toEqual(library);
+    expect(pythonData.classes[0].instanceMethods[0].library).toEqual(library);
     expect(pythonData.modules[0].functions).toEqual([]);
     expect(pythonData.modules[0].moduleVariables).toEqual([]);
     expect(pythonData.classes[0].isComponent).toBe(false);
@@ -331,28 +339,88 @@ describe('library python data', () => {
     expect(python.getSubclassNames('wpilib.MotorController')).toEqual(builtInSubclasses);
   });
 
-  test('makes toolbox files for the modules and classes that are shown', async () => {
-    const library = await makePythonDataLibrary();
-    const toolboxes = pythonDataToolboxes.makePythonDataToolboxes(
-        library, ['demo_pkg', 'demo_pkg.Sensor', 'demo_pkg.Sensor.Reading']);
-    expect(Object.keys(toolboxes).sort()).toEqual(['demo_pkg.json', 'sensor.json']);
-    // The module's own blocks, its enum values, are in a file named after the module.
-    expect(toolboxes['demo_pkg.json'].name).toBe('demo_pkg');
-    expect(toolboxes['demo_pkg.json'].contents!.map((block: any) => block.fields.ENUM_VALUE))
-        .toEqual(['FAST', 'SLOW']);
-    expect(getCategoryNames(toolboxes['sensor.json'])).toEqual(['Sensor', 'Reading']);
-    // Only the properties of a Blockly toolbox category are kept.
-    expect(Object.keys(toolboxes['sensor.json']).sort()).toEqual(['contents', 'kind', 'name']);
-    // The toolbox files can be used in a library, and the registered python data is restored.
-    expect(python.getClassData('demo_pkg.Motor')).toBeNull();
-    const libraryToolbox = getLibraryToolbox([{ ...library, toolboxes }], new Set());
-    expect(getCategoryNames(libraryToolbox.categories[0])).toEqual(['demo', 'demo_pkg', 'Sensor', 'Reading']);
+  describe('python toolbox', () => {
+    const makeLibraryWithShownCategories = async (
+        shownCategories: string[], overrides: {[name: string]: any} = {}) =>
+      blocksLib.parseBlocksLib(await makeLib({
+        'metadata.json': METADATA,
+        'components/sensor.json': COMPONENT,
+        'python_data/demo_pkg.json': PYTHON_DATA,
+        'python_toolbox.json': { shownCategories },
+        ...overrides,
+      }));
 
-    const motorToolboxes = pythonDataToolboxes.makePythonDataToolboxes(library, ['demo_pkg.Motor']);
-    expect(Object.keys(motorToolboxes)).toEqual(['motor.json']);
-    const labels = motorToolboxes['motor.json'].contents!.filter(item => item.kind === 'label');
-    expect(labels).toEqual([]);
-    expect(pythonDataToolboxes.makePythonDataToolboxes(library, [])).toEqual({});
+    /** Installs the library and returns it with the toolboxes for its shownCategories. */
+    const install = (library: blocksLib.Library): blocksLib.Library => {
+      setInstalledLibraries([library]);
+      return addPythonDataToolboxes(library);
+    };
+
+    afterEach(() => setInstalledLibraries([]));
+
+    test('makes toolboxes for the modules and classes that are shown', async () => {
+      const library = await makeLibraryWithShownCategories(
+          ['demo_pkg', 'demo_pkg.Sensor', 'demo_pkg.Sensor.Reading']);
+      expect(library.toolboxes).toEqual({});
+      const toolboxes: {[filename: string]: any} = install(library).toolboxes;
+      expect(Object.keys(toolboxes).sort()).toEqual(['demo_pkg.json', 'sensor.json']);
+      // The module's own blocks, its enum values, are in a file named after the module.
+      expect(toolboxes['demo_pkg.json'].name).toBe('demo_pkg');
+      expect(toolboxes['demo_pkg.json'].contents.map((block: any) => block.fields.ENUM_VALUE))
+          .toEqual(['FAST', 'SLOW']);
+      expect(getCategoryNames(toolboxes['sensor.json'])).toEqual(['Sensor', 'Reading']);
+      // Only the properties of a Blockly toolbox category are kept.
+      expect(Object.keys(toolboxes['sensor.json']).sort()).toEqual(['contents', 'kind', 'name']);
+      // The library that is saved without a backend isn't changed.
+      expect(library.toolboxes).toEqual({});
+      const libraryToolbox = getLibraryToolbox([{ ...library, toolboxes }], new Set());
+      expect(getCategoryNames(libraryToolbox.categories[0])).toEqual(['demo', 'demo_pkg', 'Sensor', 'Reading']);
+    });
+
+    test('makes toolboxes when the module and outer class are not in the library', async () => {
+      const library = await makeLibraryWithShownCategories(['demo_pkg.Sensor.Reading'], {
+        'components/sensor.json': undefined,
+        'python_data/demo_pkg.json': { classes: PYTHON_DATA.classes },
+      });
+      expect(Object.keys(install(library).toolboxes)).toEqual(['reading.json']);
+    });
+
+    test('uses the toolbox file in the library if it has the same name', async () => {
+      const library = await makeLibraryWithShownCategories(
+          ['demo_pkg.Motor', 'demo_pkg.Sensor.Reading'], { 'toolboxes/motor.json': TOOLBOX });
+      const toolboxes = install(library).toolboxes;
+      expect(Object.keys(toolboxes).sort()).toEqual(['motor.json', 'sensor.json']);
+      expect(toolboxes['motor.json']).toEqual(TOOLBOX);
+    });
+
+    test('translates the label between the common blocks and the other blocks', async () => {
+      const motor = PYTHON_DATA.classes[0];
+      const library = await makeLibraryWithShownCategories(['demo_pkg.Motor'], {
+        'python_data/demo_pkg.json': { ...PYTHON_DATA, classes: [{ ...motor, instanceMethods: [
+          { ...motor.instanceMethods![0], isCommon: true },
+          { ...motor.instanceMethods![0], functionName: 'start' },
+        ] }] },
+      });
+      const translator = vi.spyOn(i18n, 't').mockImplementation(
+          ((key: string, options: any) => `${key} ${options.lng}`) as any);
+      try {
+        const { categories } = getLibraryToolbox([install(library)], new Set(), 'es');
+        const category = categories[0].contents![0] as any;
+        expect(category.contents.filter((item: any) => item.kind === 'label').map((item: any) => item.text))
+            .toEqual(['BLOCKLY.MORE_BLOCKS_LABEL es']);
+      } finally {
+        translator.mockRestore();
+      }
+    });
+
+    test('rejects an invalid python toolbox', async () => {
+      await expect(makeLibraryWithShownCategories(['demo_pkg.Missing']))
+          .rejects.toThrow('"demo_pkg.Missing" in python_toolbox.json');
+      for (const pythonToolbox of ['null', '{', {}, { shownCategories: 'demo_pkg' }]) {
+        await expect(makeLibraryWithShownCategories([], { 'python_toolbox.json': pythonToolbox }))
+            .rejects.toThrow('python_toolbox.json');
+      }
+    });
   });
 });
 

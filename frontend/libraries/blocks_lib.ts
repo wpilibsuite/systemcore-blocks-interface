@@ -11,6 +11,8 @@
  *   components/*.json - optional component classes that are added to the components toolbox
  *   python_data/*.json - optional python modules and classes, in the format of the generated
  *                        robotpy_data.json, that the library's blocks and components use
+ *   python_toolbox.json - optional list of the python modules and classes, from components/ and
+ *                         python_data/, that toolbox categories are made for
  *   samples/<SampleName>/*.json - optional sample projects that are shown with the built-in samples
  *   locales/<language>.json - optional translations for the strings that are shown to the user
  *
@@ -24,6 +26,7 @@ import {
     ArgData,
     ClassData,
     FunctionData,
+    LibraryInfo,
     ModuleData,
     PythonData } from '../blocks/utils/python_json_types';
 
@@ -32,6 +35,7 @@ declare const __APP_VERSION__: string;
 export const BLOCKS_LIB_FILE_EXTENSION = '.blocks_lib';
 
 const METADATA_FILE = 'metadata.json';
+const PYTHON_TOOLBOX_FILE = 'python_toolbox.json';
 const WHEELS_DIR = 'wheels';
 const TOOLBOXES_DIR = 'toolboxes';
 const COMPONENTS_DIR = 'components';
@@ -46,6 +50,13 @@ export const DEFAULT_LOCALE = 'en';
 const SAMPLE_PROJECT_INFO_FILE = 'project.info.json';
 const SAMPLE_DESCRIPTION_FILE = 'description.json';
 const SAMPLE_ROBOT_FILE = 'Robot.robot.json';
+
+/**
+ * The text of the label between the common blocks and the rest of the blocks in a category made for
+ * a python module or class. library_i18n.localizeLibraryText replaces it with the app's own message.
+ * It doesn't match REFERENCE_PATTERN, so it can't be confused with a message in the library.
+ */
+export const MORE_BLOCKS_LABEL_PLACEHOLDER = '%{:MORE_BLOCKS_LABEL}';
 
 export const SUPPORTED_FORMAT_VERSIONS = [1];
 
@@ -112,6 +123,12 @@ export interface Library {
    * before python data was supported don't have this.
    */
   pythonData?: {[filename: string]: PythonData};
+  /**
+   * The full names of the python modules and classes that toolbox categories are made for, like
+   * "rev.A301". See python_data_toolboxes.addPythonDataToolboxes. Libraries installed before this
+   * was supported don't have this.
+   */
+  shownCategories?: string[];
   /**
    * Maps each sample name to the sample's files. Each file is a project file, like
    * Robot.robot.json or project.info.json, or description.json, which has the description and tags
@@ -437,6 +454,33 @@ function validatePythonData(pythonData: any, filename: string): PythonData {
   return pythonData as PythonData;
 }
 
+/**
+ * Checks that the python toolbox is an object whose shownCategories are the names of modules and
+ * classes in the library, and returns the shownCategories.
+ */
+function validatePythonToolbox(
+    pythonToolbox: any,
+    components: {[filename: string]: ClassData},
+    pythonData: {[filename: string]: PythonData}): string[] {
+  const shownCategories = isJsonObject(pythonToolbox) ? pythonToolbox.shownCategories : undefined;
+  if (!Array.isArray(shownCategories) || !shownCategories.every(name => typeof name === 'string')) {
+    throw new BlocksLibError(
+        `${PYTHON_TOOLBOX_FILE} must contain a JSON object with "shownCategories", an array of strings`);
+  }
+  const names = new Set<string>(Object.values(components).map(component => component.className));
+  for (const data of Object.values(pythonData)) {
+    (data.modules || []).forEach(moduleData => names.add(moduleData.moduleName));
+    (data.classes || []).forEach(classData => names.add(classData.className));
+  }
+  for (const name of shownCategories) {
+    if (!names.has(name)) {
+      throw new BlocksLibError(
+          `"${name}" in ${PYTHON_TOOLBOX_FILE} is not a module or class in ${COMPONENTS_DIR}/ or ${PYTHON_DATA_DIR}/`);
+    }
+  }
+  return shownCategories;
+}
+
 function isSampleFilename(filename: string): boolean {
   return filename === SAMPLE_PROJECT_INFO_FILE || filename === SAMPLE_DESCRIPTION_FILE ||
       SAMPLE_MODULE_FILENAME_PATTERN.test(filename);
@@ -467,9 +511,19 @@ function normalizeArgs(args: any): ArgData[] {
   }));
 }
 
-function normalizeFunction(functionData: any, className: string, returnType: string): FunctionData {
+/** Returns the name and version of the library, which are saved in the blocks that use it. */
+export function getLibraryInfo(metadata: LibraryMetadata): LibraryInfo {
+  return {
+    name: metadata.name,
+    version: metadata.version,
+  };
+}
+
+function normalizeFunction(
+    functionData: any, className: string, returnType: string, library: LibraryInfo): FunctionData {
   return {
     ...functionData,
+    library,
     tooltip: functionData.tooltip || '',
     returnType: functionData.returnType || returnType,
     args: normalizeArgs(functionData.args),
@@ -479,33 +533,35 @@ function normalizeFunction(functionData: any, className: string, returnType: str
 }
 
 /**
- * Returns a copy of the component class from the library with the given name, with the optional
- * fields filled in so that it can be used like the classes generated from RobotPy, and with the
- * references to messages in its tooltips qualified with the library name.
+ * Returns a copy of the component class from the library, with the optional fields filled in so
+ * that it can be used like the classes generated from RobotPy, with the library that it and its
+ * functions come from, and with the references to messages in its tooltips qualified with the
+ * library name.
  */
-export function normalizeComponentClass(component: ClassData, libraryName: string): ClassData {
-  component = mapTranslatableStrings(component, text => qualifyReference(libraryName, text));
+export function normalizeComponentClass(component: ClassData, library: LibraryInfo): ClassData {
+  component = mapTranslatableStrings(component, text => qualifyReference(library.name, text));
   return {
-    ...normalizeClass(component),
+    ...normalizeClass(component, library),
     isComponent: true,
   };
 }
 
 /**
  * Returns a copy of the python data from a library with the optional fields filled in, so that it
- * can be used like the python data generated from RobotPy. Its classes aren't components, since a
- * library's components are in its components directory.
+ * can be used like the python data generated from RobotPy, and with the library that its classes
+ * and functions come from. Its classes aren't components, since a library's components are in its
+ * components directory.
  */
-export function normalizePythonData(pythonData: PythonData): PythonData {
+export function normalizePythonData(pythonData: PythonData, library: LibraryInfo): PythonData {
   return {
     modules: (pythonData.modules || []).map((moduleData): ModuleData => ({
       ...moduleData,
       moduleVariables: moduleData.moduleVariables || [],
-      functions: (moduleData.functions || []).map(f => normalizeFunction(f, '', 'None')),
+      functions: (moduleData.functions || []).map(f => normalizeFunction(f, '', 'None', library)),
       enums: moduleData.enums || [],
     })),
     classes: (pythonData.classes || []).map(classData => ({
-      ...normalizeClass(classData),
+      ...normalizeClass(classData, library),
       isComponent: false,
     })),
     aliases: pythonData.aliases || {},
@@ -513,15 +569,19 @@ export function normalizePythonData(pythonData: PythonData): PythonData {
   };
 }
 
-function normalizeClass(classData: ClassData): ClassData {
+function normalizeClass(classData: ClassData, library: LibraryInfo): ClassData {
   const className = classData.className;
   return {
     ...classData,
+    library,
     classVariables: classData.classVariables || [],
     instanceVariables: classData.instanceVariables || [],
-    constructors: (classData.constructors || []).map(f => normalizeFunction(f, className, className)),
-    instanceMethods: (classData.instanceMethods || []).map(f => normalizeFunction(f, className, 'None')),
-    staticMethods: (classData.staticMethods || []).map(f => normalizeFunction(f, className, 'None')),
+    constructors: (classData.constructors || [])
+        .map(f => normalizeFunction(f, className, className, library)),
+    instanceMethods: (classData.instanceMethods || [])
+        .map(f => normalizeFunction(f, className, 'None', library)),
+    staticMethods: (classData.staticMethods || [])
+        .map(f => normalizeFunction(f, className, 'None', library)),
     enums: classData.enums || [],
   };
 }
@@ -592,6 +652,7 @@ export async function parseBlocksLib(data: ArrayBuffer): Promise<Library> {
   const pythonData: {[filename: string]: PythonData} = {};
   const samples: {[sampleName: string]: {[filename: string]: any}} = {};
   const locales: {[language: string]: LocaleMessages} = {};
+  let pythonToolbox: any = undefined;
   const wheels: string[] = [];
   const pythonModules = new Set<string>();
 
@@ -606,6 +667,10 @@ export async function parseBlocksLib(data: ArrayBuffer): Promise<Library> {
         samples[sampleName] = samples[sampleName] || {};
         samples[sampleName][filename] = await parseJson(zip, name);
       }
+      continue;
+    }
+    if (parts.length === 1 && parts[0] === PYTHON_TOOLBOX_FILE) {
+      pythonToolbox = await parseJson(zip, name);
       continue;
     }
     if (parts.length !== 2) {
@@ -635,11 +700,13 @@ export async function parseBlocksLib(data: ArrayBuffer): Promise<Library> {
     }
   }
 
+  const shownCategories =
+      pythonToolbox === undefined ? [] : validatePythonToolbox(pythonToolbox, components, pythonData);
   if (Object.keys(toolboxes).length === 0 && Object.keys(components).length === 0 &&
-      Object.keys(samples).length === 0) {
+      Object.keys(samples).length === 0 && shownCategories.length === 0) {
     throw new BlocksLibError(
         `The library must contain at least one ${TOOLBOXES_DIR}/*.json, ${COMPONENTS_DIR}/*.json, ` +
-        `or ${SAMPLES_DIR}/<SampleName>/*.json file`);
+        `or ${SAMPLES_DIR}/<SampleName>/*.json file, or "shownCategories" in ${PYTHON_TOOLBOX_FILE}`);
   }
   validateSamples(samples);
 
@@ -648,6 +715,7 @@ export async function parseBlocksLib(data: ArrayBuffer): Promise<Library> {
     toolboxes,
     components,
     pythonData,
+    shownCategories,
     samples,
     locales,
     wheels,

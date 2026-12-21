@@ -18,8 +18,8 @@ import * as storageProject from '../storage/project';
 import * as commonStorage from '../storage/common_storage';
 import { LibraryToolbox } from '../toolbox/library_toolbox';
 import { Library } from '../libraries/blocks_lib';
+import { LibraryInfo } from '../blocks/utils/python_json_types';
 import * as classMethodDef from '../blocks/mrc_class_method_def'
-import * as steps from '../blocks/mrc_steps';
 import * as mrcComponent from '../blocks/mrc_component'
 import * as moveComponentRequest from '../blocks/utils/move_component_request'
 import * as variablesCategory from '../toolbox/variables_category';
@@ -47,6 +47,7 @@ export interface TabContentProps {
   theme: string;
   renderer: string;
   showSimpleClassNames: boolean;
+  showLoopBlocks: boolean;
   shownPythonToolboxCategories: Set<string>;
   libraries: Library[];
   libraryToolbox: LibraryToolbox;
@@ -55,6 +56,11 @@ export interface TabContentProps {
   isActive: boolean;
   openGamepadConfigDialog?: () => void;
   onMoveComponentRequested?: (componentBlockId: string, componentName: string) => void;
+  /**
+   * Called with the libraries that the module's blocks need but that aren't available, each time
+   * the module becomes current.
+   */
+  onMissingLibraries?: (missingLibraries: LibraryInfo[]) => void;
 }
 
 /**
@@ -69,6 +75,7 @@ export const TabContent = React.forwardRef<TabContentRef, TabContentProps>(({
   theme,
   renderer,
   showSimpleClassNames,
+  showLoopBlocks,
   shownPythonToolboxCategories,
   libraries,
   libraryToolbox,
@@ -77,6 +84,7 @@ export const TabContent = React.forwardRef<TabContentRef, TabContentProps>(({
   isActive,
   openGamepadConfigDialog,
   onMoveComponentRequested,
+  onMissingLibraries,
 }, ref) => {
   const blocklyComponent = React.useRef<BlocklyComponentType | null>(null);
   const [editorInstance, setEditorInstance] = React.useState<editor.Editor | null>(null);
@@ -89,6 +97,9 @@ export const TabContent = React.forwardRef<TabContentRef, TabContentProps>(({
   const autosave = useAutosave();
   const { getModuleZoom, updateModuleZoom, getModuleScroll, updateModuleScroll } = useUserSettings();
   const isInitialActivation = React.useRef(true);
+  // Kept in a ref so that a new callback doesn't make the module current again.
+  const onMissingLibrariesRef = React.useRef(onMissingLibraries);
+  onMissingLibrariesRef.current = onMissingLibraries;
   // The unused variables shown in the dialog for deleting them, or null if it isn't open.
   const [unusedVariables, setUnusedVariables] = React.useState<UnusedVariable[] | null>(null);
 
@@ -163,7 +174,6 @@ export const TabContent = React.forwardRef<TabContentRef, TabContentProps>(({
   const setupWorkspace = React.useCallback(async (_modulePath: string, newWorkspace: Blockly.WorkspaceSvg) => {
     newWorkspace.addChangeListener(handleBlocksChanged);
     classMethodDef.registerToolboxButton(newWorkspace);
-    steps.registerToolboxButton(newWorkspace);
     newWorkspace.registerButtonCallback(
         variablesCategory.DELETE_UNUSED_VARIABLES_CALLBACK_KEY, () => {
           setUnusedVariables(variablesCategory.getUnusedVariables(newWorkspace).map(variable => ({
@@ -218,6 +228,7 @@ export const TabContent = React.forwardRef<TabContentRef, TabContentProps>(({
 
     setEditorInstance(newEditor);
     newEditor.updateShowSimpleClassNames(showSimpleClassNames);
+    newEditor.updateShowLoopBlocks(showLoopBlocks);
     newEditor.loadModuleBlocks();
     newEditor.updateToolbox(shownPythonToolboxCategories, libraryToolbox);
 
@@ -265,7 +276,7 @@ export const TabContent = React.forwardRef<TabContentRef, TabContentProps>(({
     // Deferred to let the workspace settle after loading blocks - calling scroll() immediately
     // has no effect (see the same pattern/comment in BlocklyComponent.tsx's setActive()).
     setTimeout(restoreViewport);
-  }, [module, project, storage, modulePath, showSimpleClassNames, shownPythonToolboxCategories, libraryToolbox, messageApi, handleBlocksChanged, openGamepadConfigDialog, onMoveComponentRequested, getModuleZoom, getModuleScroll]);
+  }, [module, project, storage, modulePath, showSimpleClassNames, showLoopBlocks, shownPythonToolboxCategories, libraryToolbox, messageApi, handleBlocksChanged, openGamepadConfigDialog, onMoveComponentRequested, getModuleZoom, getModuleScroll]);
 
   /** Called (debounced) when the user changes the workspace's zoom level. */
   const handleZoomChange = React.useCallback((zoom: number) => {
@@ -287,6 +298,13 @@ export const TabContent = React.forwardRef<TabContentRef, TabContentProps>(({
       editorInstance.updateShowSimpleClassNames(showSimpleClassNames);
     }
   }, [showSimpleClassNames, editorInstance]);
+
+  /** Update editor when showLoopBlocks changes. */
+  React.useEffect(() => {
+    if (editorInstance) {
+      editorInstance.updateShowLoopBlocks(showLoopBlocks);
+    }
+  }, [showLoopBlocks, editorInstance]);
 
   /** Update editor toolbox when categories change. */
   React.useEffect(() => {
@@ -320,6 +338,7 @@ export const TabContent = React.forwardRef<TabContentRef, TabContentProps>(({
       // Set flag to ignore changes during activation
       isInitialActivation.current = true;
       editorInstance.makeCurrent(project).then(() => {
+        onMissingLibrariesRef.current?.(editorInstance.getMissingLibraries());
         // Clear the flag after a brief delay to allow workspace to settle
         setTimeout(() => {
           isInitialActivation.current = false;

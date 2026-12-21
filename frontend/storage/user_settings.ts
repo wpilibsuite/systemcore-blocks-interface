@@ -51,11 +51,15 @@ export interface UserSettingsData {
   theme?: string;
   renderer?: string;
   showSimpleClassNames?: boolean;
+  /** Whether the advanced Loops category is in the toolbox. */
+  showLoopBlocks?: boolean;
   /** The zoom level most recently used for any module. */
   lastZoom?: number;
   tourCompleted?: boolean;
   shownPythonToolboxCategories?: string[];
   hiddenLibraryToolboxKeys?: string[];
+  /** Whether searching in a toolbox category also searches the blocks' tooltips. */
+  searchToolboxTooltips?: boolean;
 }
 
 function makeProjectKey(storage: commonStorage.Storage, projectId: string): string {

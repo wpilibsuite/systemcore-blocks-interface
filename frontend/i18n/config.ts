@@ -10,6 +10,7 @@
 import i18n from "i18next";      
 import HttpApi from "i18next-http-backend";                
 import { initReactI18next } from "react-i18next";
+import { FALLBACK_LANGUAGE } from "./languages";
 
 i18n
   // Add backend as a plugin so we can load the needed translation at runtime
@@ -24,7 +25,7 @@ i18n
     lng: "en",
 
     // Fallback locale used when a translation is missing.
-    fallbackLng: "en",
+    fallbackLng: FALLBACK_LANGUAGE,
 
     // Normally, we want `escapeValue: true` as it ensures that i18next escapes any code in
     // translation messages, safeguarding against XSS (cross-site scripting) attacks. However,

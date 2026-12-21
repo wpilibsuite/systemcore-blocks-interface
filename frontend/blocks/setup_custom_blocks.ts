@@ -1,6 +1,7 @@
 // Copyright (c) FIRST and other WPILib contributors.
 
 import * as CallPythonFunction from './mrc_call_python_function';
+import * as ControlsForEach from './controls_for_each';
 import * as ClassMethodDef from './mrc_class_method_def';
 import * as Component from './mrc_component';
 import * as ComponentReference from './mrc_component_reference';
@@ -25,6 +26,8 @@ import * as Steps from './mrc_steps';
 import * as When from './mrc_when';
 import * as StepContainer from './mrc_step_container';
 import * as JumpToStep from './mrc_jump_to_step';
+import * as StartSteps from './mrc_start_steps';
+import * as StopSteps from './mrc_stop_steps';
 import * as GamepadBoolean from './mrc_gamepad_boolean';
 import * as GamepadAnalog from './mrc_gamepad_analog';
 import * as GamepadRumble from './mrc_gamepad_rumble';
@@ -34,6 +37,7 @@ import { registerVariableMap } from './utils/variable_types';
 
 const customBlocks = [
   CallPythonFunction,
+  ControlsForEach,
   ClassMethodDef,
   Component,
   ComponentReference,
@@ -58,6 +62,8 @@ const customBlocks = [
   When,
   StepContainer,
   JumpToStep,
+  StartSteps,
+  StopSteps,
   GamepadBoolean,
   GamepadAnalog,
   GamepadRumble,

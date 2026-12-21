@@ -13,20 +13,24 @@ import {
     CLASS_NAME_MECHANISM,
     CLASS_NAME_OPMODE,
     CLASS_NAME_ROBOT_BASE,
-    MECHANISM_METHOD_NAMES_OVERRIDEABLE,
-    OPMODE_METHOD_NAMES_OVERRIDEABLE,
-    ROBOT_SPECIAL_INSTANCE_METHODS,
-    ROBOT_METHOD_NAMES_OVERRIDEABLE } from '../blocks/utils/python';
+    MECHANISM_METHOD_NAMES_MORE,
+    MECHANISM_METHOD_NAMES_PRIMARY,
+    OPMODE_METHOD_NAMES_MORE,
+    OPMODE_METHOD_NAMES_PRIMARY,
+    ROBOT_METHOD_NAMES_MORE,
+    ROBOT_METHOD_NAMES_PRIMARY,
+    ROBOT_SPECIAL_INSTANCE_METHODS } from '../blocks/utils/python';
 import { addInstanceWithinBlocks } from '../blocks/mrc_call_python_function';
 import {
     createCustomMethodBlock,
     createCustomMethodBlockWithReturn,
     getBaseClassBlocks,
-    getBlocksForInstanceMethods,
     getInitBlockOrButton } from '../blocks/mrc_class_method_def';
-import { getStepsBlockOrButton } from '../blocks/mrc_steps';
+import { createStepsBlock } from '../blocks/mrc_steps';
+import { getStepsControlBlocks } from '../blocks/utils/steps_control';
 import { createWhenBlock } from '../blocks/mrc_when';
 import { Editor } from '../editor/editor';
+import { FunctionData } from '../blocks/utils/python_json_types';
 
 
 const CUSTOM_CATEGORY_INHERITED_METHODS = 'MRC_INHERITED_METHODS';
@@ -94,33 +98,27 @@ class MethodsCategory {
     // The init method (__init__ in python) is allowed in the Robot, Mechanism, and OpMode modules.
     contents.push(getInitBlockOrButton(workspace, methodNamesAlreadyOverridden));
 
-    // The when block is allowed in the Robot, Mechanism, and OpMode modules. In a Robot or
-    // Mechanism, its when_ methods are called from opmode_periodic; in an OpMode, from periodic.
-    contents.push(createWhenBlock());
-
-    // The steps block is allowed once in the Robot, Mechanism, and OpMode modules.
-    contents.push(getStepsBlockOrButton(workspace));
-
     switch (editor.getModuleType()) {
       case storageModule.ModuleType.ROBOT:
         // Add the methods for a Robot.
-        contents.push(...getBlocksForInstanceMethods(
-            workspace, ROBOT_SPECIAL_INSTANCE_METHODS, methodNamesAlreadyOverridden));
-        this.addBaseClassBlocksForCurrentModule(
+        this.addMethodBlocks(
             workspace, Blockly.Msg['MORE_ROBOT_METHODS_LABEL'], CLASS_NAME_ROBOT_BASE,
-            ROBOT_METHOD_NAMES_OVERRIDEABLE, methodNamesAlreadyOverridden, contents);
+            ROBOT_METHOD_NAMES_PRIMARY, ROBOT_METHOD_NAMES_MORE, methodNamesAlreadyOverridden,
+            contents, ROBOT_SPECIAL_INSTANCE_METHODS);
         break;
       case storageModule.ModuleType.MECHANISM:
         // Add the methods for a Mechanism.
-        this.addBaseClassBlocksForCurrentModule(
+        this.addMethodBlocks(
             workspace, Blockly.Msg['MORE_MECHANISM_METHODS_LABEL'], CLASS_NAME_MECHANISM,
-            MECHANISM_METHOD_NAMES_OVERRIDEABLE, methodNamesAlreadyOverridden, contents);
+            MECHANISM_METHOD_NAMES_PRIMARY, MECHANISM_METHOD_NAMES_MORE,
+            methodNamesAlreadyOverridden, contents);
         break;
       case storageModule.ModuleType.OPMODE:
         // Add the methods for an OpMode.
-        this.addBaseClassBlocksForCurrentModule(
+        this.addMethodBlocks(
             workspace, Blockly.Msg['MORE_OPMODE_METHODS_LABEL'], CLASS_NAME_OPMODE,
-            OPMODE_METHOD_NAMES_OVERRIDEABLE, methodNamesAlreadyOverridden, contents);
+            OPMODE_METHOD_NAMES_PRIMARY, OPMODE_METHOD_NAMES_MORE, methodNamesAlreadyOverridden,
+            contents);
         break;
     }
 
@@ -141,6 +139,12 @@ class MethodsCategory {
       createCustomMethodBlockWithReturn(),
     ];
 
+    // Steps blocks are allowed in the Robot, Mechanism, and OpMode modules. Each one has its own
+    // name and current step.
+    contents.push(createStepsBlock(workspace));
+    // Blocks to start and stop the steps blocks in this module, if there are any.
+    contents.push(...getStepsControlBlocks(workspace));
+
     // Get blocks for calling methods defined in the current workspace.
     const methodsFromWorkspace = editor.getMethodsForWithinFromWorkspace();
     addInstanceWithinBlocks(methodsFromWorkspace, contents, editor.getShowSimpleClassNames());
@@ -150,16 +154,26 @@ class MethodsCategory {
     };
   }
 
-  private addBaseClassBlocksForCurrentModule(
+  /**
+   * Adds the blocks for the methods in methodNamesPrimary, then the label, the when block, and
+   * the blocks for the methods in methodNamesMore.
+   */
+  private addMethodBlocks(
       workspace: Blockly.WorkspaceSvg, label: string, baseClassName: string,
-      methodNamesOverrideable: string[], methodNamesAlreadyOverridden: string[],
-      contents: toolboxItems.ContentsType[]) {
-    const baseClassBlocks: toolboxItems.ContentsType[] = getBaseClassBlocks(
-        workspace, baseClassName, methodNamesOverrideable, methodNamesAlreadyOverridden);
-    if (baseClassBlocks.length) {
-      contents.push(
-          new toolboxItems.Label(label),
-          ...baseClassBlocks);
-    }
+      methodNamesPrimary: string[], methodNamesMore: string[],
+      methodNamesAlreadyOverridden: string[], contents: toolboxItems.ContentsType[],
+      specialInstanceMethods: FunctionData[] = []) {
+    contents.push(
+        ...getBaseClassBlocks(
+            workspace, baseClassName, methodNamesPrimary, methodNamesAlreadyOverridden,
+            specialInstanceMethods),
+        new toolboxItems.Label(label),
+        // The when block is allowed in the Robot, Mechanism, and OpMode modules. In a Robot or
+        // Mechanism, its when_ methods are called from opmode_periodic; in an OpMode, from
+        // periodic.
+        createWhenBlock(),
+        ...getBaseClassBlocks(
+            workspace, baseClassName, methodNamesMore, methodNamesAlreadyOverridden,
+            specialInstanceMethods));
   }
 }

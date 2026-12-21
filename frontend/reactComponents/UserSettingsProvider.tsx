@@ -9,6 +9,10 @@ import * as React from 'react';
 import { Storage } from '../storage/common_storage';
 import * as userSettings from '../storage/user_settings';
 import { FIRST_BLOCKS_STYLE_RENDERER_NAME } from '../themes/first_blocks_style';
+import {
+  DEFAULT_SEARCH_TOOLTIPS,
+  setSearchTooltips,
+  setSearchTooltipsListener } from '../toolbox/searchable_flyout';
 
 /** Default values for user settings. */
 export const DEFAULT_LANGUAGE = 'en';
@@ -30,6 +34,8 @@ export interface UserSettings {
   theme: string;
   showSimpleClassNames: boolean;
   renderer: string;
+  /** Whether the advanced Loops category is in the toolbox. */
+  showLoopBlocks: boolean;
 }
 
 /** User settings context interface. */
@@ -38,6 +44,7 @@ export interface UserSettingsContextType {
   updateLanguage: (language: string) => Promise<void>;
   updateTheme: (theme: string) => Promise<void>;
   updateShowSimpleClassNames: (showSimpleClassNames: boolean) => Promise<void>;
+  updateShowLoopBlocks: (showLoopBlocks: boolean) => Promise<void>;
   updateRenderer: (renderer: string) => Promise<void>;
   /** Saves the moduleIds of a project's open tabs. */
   updateOpenTabs: (projectId: string, moduleIds: string[]) => Promise<void>;
@@ -77,6 +84,7 @@ export const UserSettingsProvider: React.FC<UserSettingsProviderProps> = ({
     theme: DEFAULT_THEME,
     showSimpleClassNames: DEFAULT_SHOW_SIMPLE_CLASS_NAMES,
     renderer: DEFAULT_RENDERER,
+    showLoopBlocks: false,
   });
   const [isLoading, setIsLoading] = React.useState<boolean>(true);
   const [error, setError] = React.useState<string | null>(null);
@@ -96,7 +104,11 @@ export const UserSettingsProvider: React.FC<UserSettingsProviderProps> = ({
           showSimpleClassNames:
               savedSettings.showSimpleClassNames ?? DEFAULT_SHOW_SIMPLE_CLASS_NAMES,
           renderer: savedSettings.renderer ?? DEFAULT_RENDERER,
+          showLoopBlocks: savedSettings.showLoopBlocks ?? false,
         });
+        // The toolbox search's Tooltips checkbox is shown by the Blockly flyouts, not React, so
+        // it's set and saved directly.
+        setSearchTooltips(savedSettings.searchToolboxTooltips ?? DEFAULT_SEARCH_TOOLTIPS);
       } catch (err) {
         setError(`Failed to load user settings: ${err}`);
         console.error('Error loading user settings:', err);
@@ -112,6 +124,19 @@ export const UserSettingsProvider: React.FC<UserSettingsProviderProps> = ({
       setIsLoading(false);
     }
   }, [storage, currentProjectName]);
+
+  /** Save the toolbox search's Tooltips checkbox when the user changes it. */
+  React.useEffect(() => {
+    if (!storage) {
+      return;
+    }
+    setSearchTooltipsListener((searchTooltips: boolean) => {
+      userSettings.updateUserSettings(storage, saved => {
+        saved.searchToolboxTooltips = searchTooltips;
+      }).catch(err => console.error('Error saving toolbox search setting:', err));
+    });
+    return () => setSearchTooltipsListener(null);
+  }, [storage]);
 
   /** Update language setting. */
   const updateLanguage = async (language: string): Promise<void> => {
@@ -268,6 +293,23 @@ export const UserSettingsProvider: React.FC<UserSettingsProviderProps> = ({
     }
   };
 
+  /** Update showLoopBlocks setting. */
+  const updateShowLoopBlocks = async (showLoopBlocks: boolean): Promise<void> => {
+    try {
+      setError(null);
+      setSettings(prev => ({ ...prev, showLoopBlocks }));
+      if (storage) {
+        await userSettings.updateUserSettings(storage, saved => {
+          saved.showLoopBlocks = showLoopBlocks;
+        });
+      }
+    } catch (err) {
+      setError(`Failed to save showLoopBlocks setting: ${err}`);
+      console.error('Error saving showLoopBlocks setting:', err);
+      throw err;
+    }
+  };
+
   /** Update open tabs for a specific project. */
   const updateOpenTabs = async (projectId: string, moduleIds: string[]): Promise<void> => {
     try {
@@ -303,6 +345,7 @@ export const UserSettingsProvider: React.FC<UserSettingsProviderProps> = ({
     updateLanguage,
     updateTheme,
     updateShowSimpleClassNames,
+    updateShowLoopBlocks,
     updateRenderer,
     updateOpenTabs,
     getOpenTabs,
