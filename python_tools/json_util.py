@@ -399,10 +399,6 @@ class JsonGenerator:
     public_modules.sort(key=lambda m: python_util.getFullModuleName(m))
     return public_modules
 
-  def _createFunctionIsEnumValue(
-      self, enum_cls: type) -> typing.Callable[[object], bool]:
-    return lambda value: type(value) == enum_cls
-
   def _createArgData(self, arg_name: str, arg_type: str, default_value: str = ''):
     if default_value and default_value.startswith('<') and default_value.endswith('>'):
       default_value = '<' + self._getClassName(default_value[1:-1]) + '>'
@@ -572,10 +568,9 @@ class JsonGenerator:
             'Expected UpperCamelCase.',
             file=sys.stderr)
 
-      fnIsEnumValue = self._createFunctionIsEnumValue(value)
       enum_values = []
       enum_tooltip = ''
-      for keyEnum, valueEnum in inspect.getmembers(value, fnIsEnumValue):
+      for keyEnum, valueEnum in python_util.getEnumMembers(value):
         enum_values.append(keyEnum)
 
         if any(char.islower() for char in keyEnum):
@@ -919,10 +914,9 @@ class JsonGenerator:
             'Expected UpperCamelCase.',
             file=sys.stderr)
 
-      fnIsEnumValue = self._createFunctionIsEnumValue(value)
       enum_values = []
       enum_tooltip = ''
-      for keyEnum, valueEnum in inspect.getmembers(value, fnIsEnumValue):
+      for keyEnum, valueEnum in python_util.getEnumMembers(value):
         enum_values.append(keyEnum)
 
         if any(char.islower() for char in keyEnum):
