@@ -1,6 +1,6 @@
 {
-  "moveComponentDialog": {
-    "title": "Move {{componentName}} into"
+  "MOVE_COMPONENT_DIALOG": {
+    "TITLE": "Move {{componentName}} into"
   },
   "MOVE": "Move",
   "MOVE_TO_EXISTING_MECHANISM": "An Existing Mechanism",
@@ -16,16 +16,16 @@
   "MOVE_BLOCKS_CHANGES_OTHER_TABS": "This also changes other tabs, so Undo can't reverse all of it.",
   "MOVE_BLOCKS_SUCCESS": "Moved the blocks to {{name}} and updated the blocks that call between tabs.",
   "MOVE_BLOCKS_FAILED": "Failed to move the blocks to {{name}}.",
-  "mechanism_delete": "Delete Mechanism",
-  "mechanism_rename": "Rename Mechanism",
-  "mechanism_copy": "Copy Mechanism",
-  "opmode_delete": "Delete OpMode",
-  "opmode_rename": "Rename OpMode",
-  "opmode_copy": "Copy OpMode",
-  "project_delete": "Delete Project",
-  "project_rename": "Rename Project",
-  "project_copy": "Copy Project",
-  "fail_list_projects": "Failed to load the list of projects.",
+  "MECHANISM_DELETE": "Delete Mechanism",
+  "MECHANISM_RENAME": "Rename Mechanism",
+  "MECHANISM_COPY": "Copy Mechanism",
+  "OPMODE_DELETE": "Delete OpMode",
+  "OPMODE_RENAME": "Rename OpMode",
+  "OPMODE_COPY": "Copy OpMode",
+  "PROJECT_DELETE": "Delete Project",
+  "PROJECT_RENAME": "Rename Project",
+  "PROJECT_COPY": "Copy Project",
+  "FAIL_LIST_PROJECTS": "Failed to load the list of projects.",
   "NO_PROJECT_SELECTED": "No project selected.",
   "DEPLOY_FAILED": "Failed to deploy project.",
   "DEPLOY_SUCCESS": "Deployment successful!",
@@ -88,13 +88,13 @@
   "MERGE": "Merge",
   "MECHANISM": "Mechanism",
   "OPMODE": "OpMode",
-  "class_rule_description": "No spaces are allowed in the name. Each word in the name should start with a capital letter.",
-  "example_mechanism": "For example: GamePieceShooter",
-  "example_opmode": "For example: AutoParkAndShoot",
-  "example_project": "For example: WackyWheelerRobot",
-  "addTabDialog": {
-    "title": "Add Tab",
-    "search": "Search..."
+  "CLASS_RULE_DESCRIPTION": "No spaces are allowed in the name. Each word in the name should start with a capital letter.",
+  "EXAMPLE_MECHANISM": "For example: GamePieceShooter",
+  "EXAMPLE_OPMODE": "For example: AutoParkAndShoot",
+  "EXAMPLE_PROJECT": "For example: WackyWheelerRobot",
+  "ADD_TAB_DIALOG": {
+    "TITLE": "Add Tab",
+    "SEARCH": "Search..."
   },
   "TOOLTIP_ADD_TAB": "Add Tab",
   "PROJECT": "Project",

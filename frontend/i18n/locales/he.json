@@ -1,7 +1,7 @@
 {
   "__TODO__": "These strings were created with the assistance of various AI tools and need to be reviewed by a native Hebrew speaker. If you are a native speaker, see \"Reviewing translations\" in docs/adding_a_language.md for how to review them.",
-  "moveComponentDialog": {
-    "title": "העברת {{componentName}} אל"
+  "MOVE_COMPONENT_DIALOG": {
+    "TITLE": "העברת {{componentName}} אל"
   },
   "MOVE": "העבר",
   "MOVE_TO_EXISTING_MECHANISM": "מנגנון קיים",
@@ -17,16 +17,16 @@
   "MOVE_BLOCKS_CHANGES_OTHER_TABS": "זה משנה גם לשוניות אחרות, ולכן ביטול לא יכול לבטל את הכול.",
   "MOVE_BLOCKS_SUCCESS": "הבלוקים הועברו אל {{name}} והבלוקים שקוראים בין לשוניות עודכנו.",
   "MOVE_BLOCKS_FAILED": "העברת הבלוקים אל {{name}} נכשלה.",
-  "mechanism_delete": "מחק מנגנון",
-  "mechanism_rename": "שנה שם מנגנון",
-  "mechanism_copy": "העתק מנגנון",
-  "opmode_delete": "מחק אופמוד",
-  "opmode_rename": "שנה שם אופמוד",
-  "opmode_copy": "העתק אופמוד",
-  "project_delete": "מחק פרויקט",
-  "project_rename": "שנה שם פרויקט",
-  "project_copy": "העתק פרויקט",
-  "fail_list_projects": "נכשל בטעינת רשימת הפרויקטים.",
+  "MECHANISM_DELETE": "מחק מנגנון",
+  "MECHANISM_RENAME": "שנה שם מנגנון",
+  "MECHANISM_COPY": "העתק מנגנון",
+  "OPMODE_DELETE": "מחק אופמוד",
+  "OPMODE_RENAME": "שנה שם אופמוד",
+  "OPMODE_COPY": "העתק אופמוד",
+  "PROJECT_DELETE": "מחק פרויקט",
+  "PROJECT_RENAME": "שנה שם פרויקט",
+  "PROJECT_COPY": "העתק פרויקט",
+  "FAIL_LIST_PROJECTS": "נכשל בטעינת רשימת הפרויקטים.",
   "NO_PROJECT_SELECTED": "לא נבחר פרויקט.",
   "DEPLOY_FAILED": "פריסת הפרויקט נכשלה.",
   "DEPLOY_SUCCESS": "הפריסה הצליחה!",
@@ -89,13 +89,13 @@
   "MERGE": "מזג",
   "MECHANISM": "מנגנון",
   "OPMODE": "אופמוד",
-  "class_rule_description": "אסור שיהיו רווחים בשם. כל מילה בשם צריכה להתחיל באות גדולה.",
-  "example_mechanism": "לדוגמה: GamePieceShooter",
-  "example_opmode": "לדוגמה: AutoParkAndShoot",
-  "example_project": "לדוגמה: WackyWheelerRobot",
-  "addTabDialog": {
-    "title": "הוסף לשונית",
-    "search": "חיפוש..."
+  "CLASS_RULE_DESCRIPTION": "אסור שיהיו רווחים בשם. כל מילה בשם צריכה להתחיל באות גדולה.",
+  "EXAMPLE_MECHANISM": "לדוגמה: GamePieceShooter",
+  "EXAMPLE_OPMODE": "לדוגמה: AutoParkAndShoot",
+  "EXAMPLE_PROJECT": "לדוגמה: WackyWheelerRobot",
+  "ADD_TAB_DIALOG": {
+    "TITLE": "הוסף לשונית",
+    "SEARCH": "חיפוש..."
   },
   "TOOLTIP_ADD_TAB": "הוסף לשונית",
   "PROJECT": "פרויקט",

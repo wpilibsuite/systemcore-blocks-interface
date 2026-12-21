@@ -1,7 +1,7 @@
 {
   "__TODO__": "These strings were created with the assistance of various AI tools and need to be reviewed by a native French speaker. If you are a native speaker, see \"Reviewing translations\" in docs/adding_a_language.md for how to review them.",
-  "moveComponentDialog": {
-    "title": "Déplacer {{componentName}} dans"
+  "MOVE_COMPONENT_DIALOG": {
+    "TITLE": "Déplacer {{componentName}} dans"
   },
   "MOVE": "Déplacer",
   "MOVE_TO_EXISTING_MECHANISM": "Un mécanisme existant",
@@ -17,16 +17,16 @@
   "MOVE_BLOCKS_CHANGES_OTHER_TABS": "Cela modifie aussi d'autres onglets, donc Annuler ne peut pas tout rétablir.",
   "MOVE_BLOCKS_SUCCESS": "Les blocs ont été déplacés vers {{name}} et les blocs qui appellent d'autres onglets ont été mis à jour.",
   "MOVE_BLOCKS_FAILED": "Échec du déplacement des blocs vers {{name}}.",
-  "mechanism_delete": "Supprimer le mécanisme",
-  "mechanism_rename": "Renommer le mécanisme",
-  "mechanism_copy": "Copier le mécanisme",
-  "opmode_delete": "Supprimer l'OpMode",
-  "opmode_rename": "Renommer l'OpMode",
-  "opmode_copy": "Copier l'OpMode",
-  "project_delete": "Supprimer le projet",
-  "project_rename": "Renommer le projet",
-  "project_copy": "Copier le projet",
-  "fail_list_projects": "Échec du chargement de la liste des projets.",
+  "MECHANISM_DELETE": "Supprimer le mécanisme",
+  "MECHANISM_RENAME": "Renommer le mécanisme",
+  "MECHANISM_COPY": "Copier le mécanisme",
+  "OPMODE_DELETE": "Supprimer l'OpMode",
+  "OPMODE_RENAME": "Renommer l'OpMode",
+  "OPMODE_COPY": "Copier l'OpMode",
+  "PROJECT_DELETE": "Supprimer le projet",
+  "PROJECT_RENAME": "Renommer le projet",
+  "PROJECT_COPY": "Copier le projet",
+  "FAIL_LIST_PROJECTS": "Échec du chargement de la liste des projets.",
   "NO_PROJECT_SELECTED": "Aucun projet sélectionné.",
   "DEPLOY_FAILED": "Échec du déploiement du projet.",
   "DEPLOY_SUCCESS": "Déploiement réussi !",
@@ -89,13 +89,13 @@
   "MERGE": "Fusionner",
   "MECHANISM": "Mécanisme",
   "OPMODE": "OpMode",
-  "class_rule_description": "Les espaces ne sont pas autorisés dans le nom. Chaque mot du nom doit commencer par une majuscule.",
-  "example_mechanism": "Par exemple : LanceurDePieces",
-  "example_opmode": "Par exemple : AutoGarerEtLancer",
-  "example_project": "Par exemple : RobotRouesFolles",
-  "addTabDialog": {
-    "title": "Ajouter un onglet",
-    "search": "Rechercher..."
+  "CLASS_RULE_DESCRIPTION": "Les espaces ne sont pas autorisés dans le nom. Chaque mot du nom doit commencer par une majuscule.",
+  "EXAMPLE_MECHANISM": "Par exemple : LanceurDePieces",
+  "EXAMPLE_OPMODE": "Par exemple : AutoGarerEtLancer",
+  "EXAMPLE_PROJECT": "Par exemple : RobotRouesFolles",
+  "ADD_TAB_DIALOG": {
+    "TITLE": "Ajouter un onglet",
+    "SEARCH": "Rechercher..."
   },
   "TOOLTIP_ADD_TAB": "Ajouter un onglet",
   "PROJECT": "Projet",

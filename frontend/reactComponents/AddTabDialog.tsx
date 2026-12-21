@@ -95,7 +95,7 @@ export default function AddTabDialog(props: AddTabDialogProps) {
   return (
     <>
     <Antd.Modal
-      title={t('addTabDialog.title')}
+      title={t('ADD_TAB_DIALOG.TITLE')}
       open={props.isOpen}
       onCancel={props.onCancel}
       footer={null}

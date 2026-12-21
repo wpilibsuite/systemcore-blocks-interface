@@ -1,7 +1,7 @@
 {
   "__TODO__": "These strings were created with the assistance of various AI tools and need to be reviewed by a native Turkish speaker. If you are a native speaker, see \"Reviewing translations\" in docs/adding_a_language.md for how to review them.",
-  "moveComponentDialog": {
-    "title": "{{componentName}} bileşenini şuraya taşı"
+  "MOVE_COMPONENT_DIALOG": {
+    "TITLE": "{{componentName}} bileşenini şuraya taşı"
   },
   "MOVE": "Taşı",
   "MOVE_TO_EXISTING_MECHANISM": "Mevcut Bir Mekanizma",
@@ -17,16 +17,16 @@
   "MOVE_BLOCKS_CHANGES_OTHER_TABS": "Bu işlem diğer sekmeleri de değiştirir, bu yüzden Geri Al işlemi hepsini geri alamaz.",
   "MOVE_BLOCKS_SUCCESS": "Bloklar {{name}} içine taşındı ve sekmeler arası çağrı yapan bloklar güncellendi.",
   "MOVE_BLOCKS_FAILED": "Bloklar {{name}} içine taşınamadı.",
-  "mechanism_delete": "Mekanizmayı Sil",
-  "mechanism_rename": "Mekanizmayı Yeniden Adlandır",
-  "mechanism_copy": "Mekanizmayı Kopyala",
-  "opmode_delete": "OpMode'u Sil",
-  "opmode_rename": "OpMode'u Yeniden Adlandır",
-  "opmode_copy": "OpMode'u Kopyala",
-  "project_delete": "Projeyi Sil",
-  "project_rename": "Projeyi Yeniden Adlandır",
-  "project_copy": "Projeyi Kopyala",
-  "fail_list_projects": "Proje listesi yüklenemedi.",
+  "MECHANISM_DELETE": "Mekanizmayı Sil",
+  "MECHANISM_RENAME": "Mekanizmayı Yeniden Adlandır",
+  "MECHANISM_COPY": "Mekanizmayı Kopyala",
+  "OPMODE_DELETE": "OpMode'u Sil",
+  "OPMODE_RENAME": "OpMode'u Yeniden Adlandır",
+  "OPMODE_COPY": "OpMode'u Kopyala",
+  "PROJECT_DELETE": "Projeyi Sil",
+  "PROJECT_RENAME": "Projeyi Yeniden Adlandır",
+  "PROJECT_COPY": "Projeyi Kopyala",
+  "FAIL_LIST_PROJECTS": "Proje listesi yüklenemedi.",
   "NO_PROJECT_SELECTED": "Proje seçilmedi.",
   "DEPLOY_FAILED": "Proje robota yüklenemedi.",
   "DEPLOY_SUCCESS": "Robota yükleme başarılı!",
@@ -89,13 +89,13 @@
   "MERGE": "Birleştir",
   "MECHANISM": "Mekanizma",
   "OPMODE": "OpMode",
-  "class_rule_description": "Adda boşluk kullanılamaz. Addaki her kelime büyük harfle başlamalıdır.",
-  "example_mechanism": "Örneğin: GamePieceShooter",
-  "example_opmode": "Örneğin: AutoParkAndShoot",
-  "example_project": "Örneğin: WackyWheelerRobot",
-  "addTabDialog": {
-    "title": "Sekme Ekle",
-    "search": "Ara..."
+  "CLASS_RULE_DESCRIPTION": "Adda boşluk kullanılamaz. Addaki her kelime büyük harfle başlamalıdır.",
+  "EXAMPLE_MECHANISM": "Örneğin: GamePieceShooter",
+  "EXAMPLE_OPMODE": "Örneğin: AutoParkAndShoot",
+  "EXAMPLE_PROJECT": "Örneğin: WackyWheelerRobot",
+  "ADD_TAB_DIALOG": {
+    "TITLE": "Sekme Ekle",
+    "SEARCH": "Ara..."
   },
   "TOOLTIP_ADD_TAB": "Sekme Ekle",
   "PROJECT": "Proje",

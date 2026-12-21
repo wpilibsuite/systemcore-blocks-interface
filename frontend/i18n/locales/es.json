@@ -1,7 +1,7 @@
 {
   "__TODO__": "These strings were created with the assistance of various AI tools and need to be reviewed by a native Spanish speaker. If you are a native speaker, see \"Reviewing translations\" in docs/adding_a_language.md for how to review them.",
-  "moveComponentDialog": {
-    "title": "Mover {{componentName}} a"
+  "MOVE_COMPONENT_DIALOG": {
+    "TITLE": "Mover {{componentName}} a"
   },
   "MOVE": "Mover",
   "MOVE_TO_EXISTING_MECHANISM": "Un mecanismo existente",
@@ -17,16 +17,16 @@
   "MOVE_BLOCKS_CHANGES_OTHER_TABS": "Esto también cambia otras pestañas, así que Deshacer no puede revertirlo todo.",
   "MOVE_BLOCKS_SUCCESS": "Se movieron los bloques a {{name}} y se actualizaron los bloques que llaman entre pestañas.",
   "MOVE_BLOCKS_FAILED": "No se pudieron mover los bloques a {{name}}.",
-  "mechanism_delete": "Eliminar Mecanismo",
-  "mechanism_rename": "Renombrar Mecanismo",
-  "mechanism_copy": "Copiar Mecanismo",
-  "opmode_delete": "Eliminar OpMode",
-  "opmode_rename": "Renombrar OpMode",
-  "opmode_copy": "Copiar OpMode",
-  "project_delete": "Eliminar Proyecto",
-  "project_rename": "Renombrar Proyecto",
-  "project_copy": "Copiar Proyecto",
-  "fail_list_projects": "Error al cargar la lista de proyectos.",
+  "MECHANISM_DELETE": "Eliminar Mecanismo",
+  "MECHANISM_RENAME": "Renombrar Mecanismo",
+  "MECHANISM_COPY": "Copiar Mecanismo",
+  "OPMODE_DELETE": "Eliminar OpMode",
+  "OPMODE_RENAME": "Renombrar OpMode",
+  "OPMODE_COPY": "Copiar OpMode",
+  "PROJECT_DELETE": "Eliminar Proyecto",
+  "PROJECT_RENAME": "Renombrar Proyecto",
+  "PROJECT_COPY": "Copiar Proyecto",
+  "FAIL_LIST_PROJECTS": "Error al cargar la lista de proyectos.",
   "NO_PROJECT_SELECTED": "No hay ningún proyecto seleccionado.",
   "DEPLOY_FAILED": "Error al implementar el proyecto.",
   "DEPLOY_SUCCESS": "¡Implementación exitosa!",
@@ -89,10 +89,10 @@
   "MERGE": "Combinar",
   "MECHANISM": "Mecanismo",
   "OPMODE": "OpMode",
-  "class_rule_description": "No se permiten espacios en el nombre. Cada palabra en el nombre debe comenzar con una letra mayúscula.",
-  "example_mechanism": "Por ejemplo: DisparadorDePiezas",
-  "example_opmode": "Por ejemplo: AutoEstacionarYDisparar",
-  "example_project": "Por ejemplo: RobotRuedasLocas",
+  "CLASS_RULE_DESCRIPTION": "No se permiten espacios en el nombre. Cada palabra en el nombre debe comenzar con una letra mayúscula.",
+  "EXAMPLE_MECHANISM": "Por ejemplo: DisparadorDePiezas",
+  "EXAMPLE_OPMODE": "Por ejemplo: AutoEstacionarYDisparar",
+  "EXAMPLE_PROJECT": "Por ejemplo: RobotRuedasLocas",
   "PROJECT": "Proyecto",
   "PROJECTS": "Proyectos",
   "SAVE": "Guardar",
@@ -182,9 +182,9 @@
   "COPY_CODE_SUCCESS": "Copia completada correctamente.",
   "COPY_CODE_FAILED": "No se pudo copiar el código: {{error}}",
   "SORT_TABS": "Ordenar Pestañas",
-  "addTabDialog": {
-    "title": "Agregar Pestaña",
-    "search": "Buscar..."
+  "ADD_TAB_DIALOG": {
+    "TITLE": "Agregar Pestaña",
+    "SEARCH": "Buscar..."
   },
   "TOOLTIP_ADD_TAB": "Agregar Pestaña",
   "MECHANISMS": "Mecanismos",
