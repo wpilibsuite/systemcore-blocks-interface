@@ -301,11 +301,12 @@ export function getBlocksVersion(): string {
 /** Returns true if the library works with this version of blocks. */
 export function isCompatible(metadata: LibraryMetadata): boolean {
   const range = semver.validRange(metadata.blocksVersion);
-  const version = semver.coerce(getBlocksVersion());
-  if (!range || !version) {
+  if (!range) {
     return false;
   }
-  return semver.satisfies(version, range);
+  // includePrerelease lets a prerelease of Blocks (like 2027.1.0-beta.1) match ranges like
+  // ">=0.12.0", while still treating it as older than its release (so it doesn't match ">=2027.1.0").
+  return semver.satisfies(getBlocksVersion(), range, { includePrerelease: true });
 }
 
 /**

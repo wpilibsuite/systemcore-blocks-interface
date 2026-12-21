@@ -141,11 +141,16 @@ def ignoreMember(parent, key: str, member):
       return True
     if not member.__name__.startswith(parent.__name__):
       return True
-    if (key == "_impl" or key == "deployinfo" or key == "version"):
+    # protobuf modules (like ntcore.protobuf and wpimath.protobuf) use google.protobuf classes,
+    # which can't be used in blocks.
+    if (key == "_impl" or key == "deployinfo" or key == "version" or key == "protobuf"):
       return True
     return False
 
   # Member is not a module.
+  if key == "WPIProto":
+    # WPIProto is the protobuf class for a wpimath class, like Pose2d.WPIProto.
+    return True
   if key.startswith("_"):
     # In general we ignore members whose names start with _, but there are some exceptions.
     # __init__ is for constructors and we don't ignore them.
