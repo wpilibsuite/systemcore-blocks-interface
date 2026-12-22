@@ -173,6 +173,27 @@ def createArgData(arg_name: str, arg_type: str, default_value: str = ''):
   arg_data[_KEY_ARGUMENT_DEFAULT_VALUE] = default_value if default_value else ''
   return arg_data
 
+def _createPWMMotorControllerComponent(class_name: str) -> component.Component:
+  """Returns the component for a subclass of wpilib.PWMMotorController. They all have the same
+  constructor and methods."""
+  return component.Component(class_name,
+    expected_constructor_arg_names=[
+      'channel',
+    ],
+    component_args=[
+      createArgData('smart_io_port', 'SYSTEMCORE_SMART_IO_PORT'),
+    ],
+     # TODO: decide which methods are common.
+    common_method_names=[
+      'get_inverted',
+      'get_throttle',
+      'get_voltage',
+      'set_inverted',
+      'set_throttle',
+      'set_voltage',
+    ],
+  )
+
 # The built-in components. Libraries that are generated from other modules, like the REV Robotics
 # example in example_libraries/rev_robotics, give JsonGenerator their own components.
 _DICT_COMPONENTS = {
@@ -308,24 +329,84 @@ _DICT_COMPONENTS = {
       'reset_yaw',
     ],
   ),
-  'wpilib.PWMSparkMax': component.Component('wpilib.PWMSparkMax',
+  'wpilib_drivers.GoBildaPinpoint': component.Component('wpilib_drivers.GoBildaPinpoint',
     expected_constructor_arg_names=[
-      'channel',
+      'port', 'device_address',
     ],
     component_args=[
-      createArgData('smart_io_port', 'SYSTEMCORE_SMART_IO_PORT'),
+      # The device address isn't included because the Pinpoint's address can't be changed, so the
+      # constructor's default value is always right.
+      createArgData('i2c_port', 'SYSTEMCORE_I2C_PORT'),
     ],
      # TODO: decide which methods are common.
     common_method_names=[
-      'get_inverted',
-      'get_throttle',
-      'get_voltage',
-      'set_inverted',
-      'set_throttle',
-      'set_voltage',
-      'stop_motor',
+      'get_device_status',
+      'get_heading',
+      'get_pose',
+      'get_x_position',
+      'get_y_position',
+      'reset_position_and_imu',
+      'set_encoder_directions',
+      'set_encoder_resolution',
+      'set_offsets',
+      'set_pose',
+      # The other methods return the values from the most recent update.
+      'update',
     ],
   ),
+  'wpilib_drivers.RevColorSensorV2': component.Component('wpilib_drivers.RevColorSensorV2',
+    expected_constructor_arg_names=[
+      'port', 'device_address',
+    ],
+    component_args=[
+      # The device address isn't included because the sensor's address can't be changed, so the
+      # constructor's default value is always right.
+      createArgData('i2c_port', 'SYSTEMCORE_I2C_PORT'),
+    ],
+     # TODO: decide which methods are common.
+    common_method_names=[
+      'get_color',
+      'get_distance',
+      'get_proximity',
+      'set_gain',
+      # The other methods return the values from the most recent update.
+      'update',
+    ],
+  ),
+  'wpilib_drivers.limelight.Limelight': component.Component('wpilib_drivers.limelight.Limelight',
+    expected_constructor_arg_names=[
+      'name',
+    ],
+    # A camera plugged into the Systemcore is chosen by its USB port.
+    component_args=[
+      createArgData('usb_port', 'SYSTEMCORE_LIMELIGHT_USB_PORT'),
+    ],
+    tooltip='Creates an interface to the camera plugged into the given USB port on Systemcore.',
+    # A Limelight that isn't plugged into the Systemcore's USB ports is chosen by its name.
+    alternative_component_args=[[
+      createArgData('name', '', "'limelight'"),
+    ]],
+     # TODO: decide which methods are common.
+    common_method_names=[
+      'get_latest_results',
+      'get_pose_estimate',
+      'is_connected',
+      'set_led_mode',
+      'set_pipeline_index',
+      'set_robot_orientation',
+    ],
+  ),
+  **{class_name: _createPWMMotorControllerComponent(class_name) for class_name in [
+    'wpilib_drivers.Koors40',
+    'wpilib_drivers.PWMSparkFlex',
+    'wpilib_drivers.PWMSparkMax',
+    'wpilib_drivers.PWMTalonFX',
+    'wpilib_drivers.PWMTalonSRX',
+    'wpilib_drivers.PWMVenom',
+    'wpilib_drivers.PWMVictorSPX',
+    'wpilib_drivers.Spark',
+    'wpilib_drivers.SparkMini',
+  ]},
 }
 
 
@@ -954,12 +1035,23 @@ class JsonGenerator:
       component = self._components[class_name]
       class_data[_KEY_IS_COMPONENT] = True
       found_constructor = False
+      constructors = []
       for constructor_data in class_data[_KEY_CONSTRUCTORS]:
         args = constructor_data[_KEY_FUNCTION_ARGS]
-        if component.matches_constructor_args(args):
-          found_constructor = True
-          constructor_data[_KEY_COMPONENT_ARGS] = component.get_component_args(args)
-          constructor_data[_KEY_IS_COMPONENT] = True
+        if not component.matches_constructor_args(args):
+          constructors.append(constructor_data)
+          continue
+        found_constructor = True
+        # The constructor is repeated for each way that its args can be filled in.
+        for i, component_args in enumerate(component.get_list_of_component_args(args)):
+          tooltip = component.get_tooltip() if i == 0 else ''
+          constructors.append({
+            **constructor_data,
+            _KEY_TOOLTIP: tooltip or constructor_data[_KEY_TOOLTIP],
+            _KEY_COMPONENT_ARGS: component_args,
+            _KEY_IS_COMPONENT: True,
+          })
+      class_data[_KEY_CONSTRUCTORS] = constructors
       if not found_constructor:
         print('ERROR: failed to find expected constructor with args named '
             f'{component.get_expected_constructor_arg_names()} for {class_name}',

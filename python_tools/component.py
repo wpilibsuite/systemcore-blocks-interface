@@ -15,11 +15,19 @@ _DEFAULT = 'defaultValue'
 _PORT_TYPE_DELIMITER = '__'
 
 class Component:
-  def __init__(self, class_name: str, expected_constructor_arg_names: [str], component_args: [], common_method_names: [str]):
+  def __init__(self, class_name: str, expected_constructor_arg_names: [str], component_args: [], common_method_names: [str],
+               alternative_component_args: [] = [], tooltip: str = ''):
+    """alternative_component_args is a list of other component_args for the same constructor. Each
+    one makes another component block, for a constructor arg that can be filled in in more than one
+    way, like a camera that is chosen by its USB port or by its name.
+
+    tooltip replaces the constructor's tooltip on the block for component_args. The blocks for
+    alternative_component_args keep the constructor's tooltip."""
     self._class_name = class_name
     self._expected_constructor_arg_names = expected_constructor_arg_names
-    self._component_args = component_args
+    self._list_of_component_args = [component_args, *alternative_component_args]
     self._common_method_names = common_method_names
+    self._tooltip = tooltip
 
   def matches_constructor_args(self, actual_args: []) -> bool:
     if len(actual_args) != len(self._expected_constructor_arg_names):
@@ -32,10 +40,14 @@ class Component:
   def get_expected_constructor_arg_names(self) -> [str]:
     return self._expected_constructor_arg_names
 
-  def get_component_args(self, actual_args: []) -> []:
-    # Make a copy of self._component_args and reconcile the component arg types
+  def get_list_of_component_args(self, actual_args: []) -> [[]]:
+    return [self._reconcile_component_args(component_args, actual_args)
+            for component_args in self._list_of_component_args]
+
+  def _reconcile_component_args(self, component_args: [], actual_args: []) -> []:
+    # Make a copy of component_args and reconcile the component arg types
     # and default values with the actual constructor args.
-    component_args = copy.deepcopy(self._component_args)
+    component_args = copy.deepcopy(component_args)
     index_a = len(actual_args) - 1
     index_c = len(component_args) - 1
     while index_a >= 0 and index_c >= 0:
@@ -70,6 +82,9 @@ class Component:
       index_c = index_c - 1
     return component_args
     
+  def get_tooltip(self) -> str:
+    return self._tooltip
+
   def get_common_method_names(self) -> [str]:
     return self._common_method_names
     

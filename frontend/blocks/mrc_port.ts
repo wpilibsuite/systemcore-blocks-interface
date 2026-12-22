@@ -122,6 +122,7 @@ const PORT = {
                 replaceTokens(Blockly.Msg.SYSTEMCORE_I2C_PORT_TOOLTIP, { portNum: portNum }));
             break;
           case PortType.SYSTEMCORE_USB_PORT:
+          case PortType.SYSTEMCORE_LIMELIGHT_USB_PORT:
             tooltipLines.push(
                 replaceTokens(Blockly.Msg.SYSTEMCORE_USB_PORT_TOOLTIP, { portNum: portNum }));
             break;
@@ -294,10 +295,16 @@ function makeKey(portTypes: PortType[], portNumbers: string[]): string {
  * Returns the port type that identifies the physical port. A SYSTEMCORE_BUILTIN_CAN_PORT is
  * one of the same CAN buses as a SYSTEMCORE_CAN_PORT, it just doesn't offer the MotionCore
  * buses, so a Spark Max and an A301 on the same bus and device id are on the same port.
+ * Similarly, a SYSTEMCORE_LIMELIGHT_USB_PORT is one of the same ports as a SYSTEMCORE_USB_PORT.
  */
 function getPhysicalPortType(portType: PortType): PortType {
-  return portType === PortType.SYSTEMCORE_BUILTIN_CAN_PORT
-      ? PortType.SYSTEMCORE_CAN_PORT : portType;
+  switch (portType) {
+    case PortType.SYSTEMCORE_BUILTIN_CAN_PORT:
+      return PortType.SYSTEMCORE_CAN_PORT;
+    case PortType.SYSTEMCORE_LIMELIGHT_USB_PORT:
+      return PortType.SYSTEMCORE_USB_PORT;
+  }
+  return portType;
 }
 
 /**
@@ -387,6 +394,10 @@ export const pythonFromBlock = function (
     } else if (block.mrcPortTypes[i] == PortType.SYSTEMCORE_BUILTIN_CAN_PORT) {
       generator.importModule('wpilib');
       code += 'wpilib.CANPort.CAN_S' + portNum + ', # ' + portLabel + '\n';
+    } else if (block.mrcPortTypes[i] == PortType.SYSTEMCORE_LIMELIGHT_USB_PORT) {
+      // Special case for a Limelight, which needs the name of the camera on the USB port.
+      generator.importModule('wpilib_drivers.limelight');
+      code += 'wpilib_drivers.limelight.Limelight.SYSTEMCORE_USB_' + portNum + ', # ' + portLabel + '\n';
     } else {
       code += portNum + ', # ' + portLabel + '\n';
     }
@@ -407,6 +418,7 @@ function createFieldDropdownForPortNumber(portType: PortType): Blockly.Field {
     case PortType.SYSTEMCORE_I2C_PORT:
       return createFieldNumberDropdown(0, 1);
     case PortType.SYSTEMCORE_USB_PORT:
+    case PortType.SYSTEMCORE_LIMELIGHT_USB_PORT:
       return createFieldNumberDropdown(0, 3);
     case PortType.EXPANSION_HUB_MOTOR_PORT:
       return createFieldNumberDropdown(0, 3);
@@ -503,6 +515,7 @@ function getLabelForPort(portType: PortType): string {
     case PortType.SYSTEMCORE_I2C_PORT:
       return VISIBLE_PORT_LABEL_I2C;
     case PortType.SYSTEMCORE_USB_PORT:
+    case PortType.SYSTEMCORE_LIMELIGHT_USB_PORT:
       return VISIBLE_PORT_LABEL_USB;
     case PortType.EXPANSION_HUB_MOTOR_PORT:
       return VISIBLE_PORT_LABEL_MOTOR;
