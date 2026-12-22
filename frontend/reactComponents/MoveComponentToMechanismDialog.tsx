@@ -156,7 +156,7 @@ export default function MoveComponentToMechanismDialog(
 
   return (
     <Antd.Modal
-      title={t('moveComponentDialog.title', { componentName: props.componentName })}
+      title={t('MOVE_COMPONENT_DIALOG.TITLE', { componentName: props.componentName })}
       open={props.isOpen}
       onCancel={props.onCancel}
       onOk={handleOk}
