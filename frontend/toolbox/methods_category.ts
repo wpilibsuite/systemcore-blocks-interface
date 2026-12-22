@@ -169,7 +169,7 @@ class MethodsCategory {
             specialInstanceMethods),
         new toolboxItems.Label(label),
         // The when block is allowed in the Robot, Mechanism, and OpMode modules. In a Robot or
-        // Mechanism, its when_ methods are called from opmode_periodic; in an OpMode, from
+        // Mechanism, its when_ methods are called from enabled_periodic; in an OpMode, from
         // periodic.
         createWhenBlock(),
         ...getBaseClassBlocks(

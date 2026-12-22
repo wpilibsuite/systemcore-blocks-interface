@@ -17,16 +17,16 @@ import {
     MODULE_NAME_WPILIB_BLOCKS,
     CLASS_NAME_MECHANISM,
     CLASS_NAME_OPMODE,
+    CLASS_NAME_ROBOT_BASE,
     TELEOP_DECORATOR_CLASS,
     AUTO_DECORATOR_CLASS,
     UTILITY_DECORATOR_CLASS,
     NAME_DECORATOR_CLASS,
     GROUP_DECORATOR_CLASS,
     ROBOT_OPMODE_START_METHOD,
-    ROBOT_OPMODE_PERIODIC_METHOD,
     ROBOT_OPMODE_END_METHOD,
     OPMODE_START_METHOD_NAME,
-    OPMODE_PERIODIC_METHOD_NAME,
+    ENABLED_PERIODIC_METHOD_NAME,
     OPMODE_END_METHOD_NAME,
     START_METHOD_NAME,
     PERIODIC_METHOD_NAME,
@@ -470,18 +470,22 @@ export class ExtendedPythonGenerator extends PythonGenerator {
             opmodeStartMethod, opmodeStartCode);
         // TODO: This is here only until WPILib makes it part of every opmode.
         this.fromModuleImportName('wpilib', 'DriverStationDisplay');
-        const opmodePeriodicMethod = ROBOT_OPMODE_PERIODIC_METHOD;
-        const opmodePeriodicCode = (
+        // WPILib calls the robot's enabled_periodic before the opmode's periodic.
+        const enabledPeriodicMethod = getInstanceMethod(CLASS_NAME_ROBOT_BASE, ENABLED_PERIODIC_METHOD_NAME);
+        if (!enabledPeriodicMethod) {
+          throw new Error(`Could not find method ${ENABLED_PERIODIC_METHOD_NAME} in class ${CLASS_NAME_ROBOT_BASE}`);
+        }
+        const enabledPeriodicCode = (
             // Generate code to call each when_ method. This goes at the top, so that the when
             // conditions are checked before anything else happens on this tick.
             this.getWhenCalls() +
             this.INDENT + 'for mechanism in self.mechanisms:\n' +
-            this.INDENT.repeat(2) + 'mechanism.opmode_periodic()\n' +
+            this.INDENT.repeat(2) + 'mechanism.enabled_periodic()\n' +
             // TODO: This is here only until WPILib makes it part of every opmode.
             this.INDENT + 'DriverStationDisplay.update_lines()\n'
         );
-        this.classMethods[opmodePeriodicMethod.functionName] = this.insertCodeIntoMethod(
-            opmodePeriodicMethod, opmodePeriodicCode) + this.getStepsCall();
+        this.classMethods[enabledPeriodicMethod.functionName] = this.insertCodeIntoMethod(
+            enabledPeriodicMethod, enabledPeriodicCode) + this.getStepsCall();
         const opmodeEndMethod = ROBOT_OPMODE_END_METHOD;
         const opmodeEndCode = (
             this.INDENT + 'for mechanism in self.mechanisms:\n' +
@@ -492,18 +496,18 @@ export class ExtendedPythonGenerator extends PythonGenerator {
       }
 
       if (this.getModuleType() === storageModule.ModuleType.MECHANISM) {
-        // Generate code to call each when_ method, at the top of opmode_periodic, so that the
+        // Generate code to call each when_ method, at the top of enabled_periodic, so that the
         // when conditions are checked before anything else happens on this tick.
         // The steps method is called after the user's code.
         const whenCalls = this.getWhenCalls();
         const stepsCall = this.getStepsCall();
         if (whenCalls || stepsCall) {
-          const opmodePeriodicMethod = getInstanceMethod(CLASS_NAME_MECHANISM, OPMODE_PERIODIC_METHOD_NAME);
-          if (!opmodePeriodicMethod) {
-            throw new Error(`Could not find method ${OPMODE_PERIODIC_METHOD_NAME} in class ${CLASS_NAME_MECHANISM}`);
+          const enabledPeriodicMethod = getInstanceMethod(CLASS_NAME_MECHANISM, ENABLED_PERIODIC_METHOD_NAME);
+          if (!enabledPeriodicMethod) {
+            throw new Error(`Could not find method ${ENABLED_PERIODIC_METHOD_NAME} in class ${CLASS_NAME_MECHANISM}`);
           }
-          this.classMethods[opmodePeriodicMethod.functionName] = this.insertCodeIntoMethod(
-              opmodePeriodicMethod, whenCalls) + stepsCall;
+          this.classMethods[enabledPeriodicMethod.functionName] = this.insertCodeIntoMethod(
+              enabledPeriodicMethod, whenCalls) + stepsCall;
         }
         // Restart the steps at the start of each opmode, since the mechanism isn't recreated.
         const stepsResetCode = this.getStepsResetCode();
@@ -526,16 +530,20 @@ export class ExtendedPythonGenerator extends PythonGenerator {
         this.classMethods[startMethod.functionName] = this.insertCodeIntoMethod(
             startMethod, this.getStepsResetCode(), OPMODE_START_METHOD_NAME);
 
-        // Add code to the periodic method to call robot.opmode_periodic. The when_ method calls
-        // go at the top, before that, so that the when conditions are checked before anything
-        // else happens on this tick.
-        const periodicMethod = getInstanceMethod(CLASS_NAME_OPMODE, PERIODIC_METHOD_NAME);
-        if (!periodicMethod) {
-          throw new Error(`Could not find method ${PERIODIC_METHOD_NAME} in class ${CLASS_NAME_OPMODE}`);
-        }
+        // Add code to the periodic method to call each when_ method. This goes at the top, so that
+        // the when conditions are checked before the rest of the opmode's code. WPILib has already
+        // called the robot's enabled_periodic.
         // The steps method is called after the user's code.
-        this.classMethods[periodicMethod.functionName] = this.insertCodeIntoMethod(
-            periodicMethod, this.getWhenCalls(), OPMODE_PERIODIC_METHOD_NAME) + this.getStepsCall();
+        const whenCalls = this.getWhenCalls();
+        const stepsCall = this.getStepsCall();
+        if (whenCalls || stepsCall) {
+          const periodicMethod = getInstanceMethod(CLASS_NAME_OPMODE, PERIODIC_METHOD_NAME);
+          if (!periodicMethod) {
+            throw new Error(`Could not find method ${PERIODIC_METHOD_NAME} in class ${CLASS_NAME_OPMODE}`);
+          }
+          this.classMethods[periodicMethod.functionName] = this.insertCodeIntoMethod(
+              periodicMethod, whenCalls) + stepsCall;
+        }
 
         // Add code to the End method to call robot.opmode_end.
         const endMethod = getInstanceMethod(CLASS_NAME_OPMODE, END_METHOD_NAME);
@@ -703,11 +711,6 @@ export class ExtendedPythonGenerator extends PythonGenerator {
    */
   shouldGenerateSuperCall(methodName: string): boolean {
     const baseClassName = this.context?.getBaseClassName();
-
-    // Special case for OpMode.periodic(), which is PeriodicOpMode's abstract method.
-    if (baseClassName == CLASS_NAME_OPMODE && methodName == PERIODIC_METHOD_NAME) {
-      return false;
-    }
 
     const baseMethods: string[] = [];
     if (baseClassName) {

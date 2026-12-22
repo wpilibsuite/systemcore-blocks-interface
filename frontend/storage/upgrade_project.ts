@@ -130,7 +130,12 @@ export async function upgradeProjectIfNecessary(
         anyModuleType, upgradeTo_0_11_0,
         noModuleTypes, noUpgrade);
   }
-  
+  if (semver.lt(projectInfo.version, '2027.1.0-beta.1')) {
+    await upgradeBlocksFiles(
+        storage, projectName,
+        isRobotOrMechanism, upgradeTo_2027_1_0,
+        noModuleTypes, noUpgrade);
+  }
 
   projectInfo.version = CURRENT_VERSION;
   await storageProject.saveProjectInfo(storage, projectName, projectInfo);
@@ -197,6 +202,12 @@ function isOpMode(moduleType: storageModule.ModuleType): boolean {
 /** Predicate: only Mechanism modules are affected. */
 function isMechanism(moduleType: storageModule.ModuleType): boolean {
   return moduleType === storageModule.ModuleType.MECHANISM;
+}
+
+/** Predicate: only Robot and Mechanism modules are affected. */
+function isRobotOrMechanism(moduleType: storageModule.ModuleType): boolean {
+  return moduleType === storageModule.ModuleType.ROBOT ||
+      moduleType === storageModule.ModuleType.MECHANISM;
 }
 
 /** Predicate: only Robot modules are affected. */
@@ -645,6 +656,28 @@ function upgradeTo_0_11_0(moduleContentText: string): string {
       }
     } else if (blockJson.type === setPythonVariableBlock.BLOCK_NAME) {
       if (setPythonVariableBlock.upgradeBlockJsonTo_0_11_0(blockJson)) {
+        changed = true;
+      }
+    }
+  };
+
+  storageModuleContent.visitAllBlockJson(parsedContent.blocks, visitBlockJson);
+
+  return changed ? JSON.stringify(parsedContent, null, 2) : moduleContentText;
+}
+
+// Upgrade from before 2027.1.0:
+// The opmode_periodic method of robots and mechanisms was replaced with enabled_periodic, which
+// WPILib calls on the robot.
+
+function upgradeTo_2027_1_0(moduleContentText: string): string {
+  const parsedContent = JSON.parse(moduleContentText);
+  let changed = false;
+
+  // Update the blocks.
+  const visitBlockJson = (blockJson: {[key: string]: any}): void => {
+    if (blockJson.type === classMethodDefBlock.BLOCK_NAME) {
+      if (classMethodDefBlock.upgradeBlockJsonTo_2027_1_0(blockJson)) {
         changed = true;
       }
     }

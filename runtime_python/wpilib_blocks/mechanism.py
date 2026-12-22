@@ -9,7 +9,7 @@ class Mechanism:
     def opmode_start(self) -> None:
         pass
 
-    def opmode_periodic(self) -> None:
+    def enabled_periodic(self) -> None:
         pass
 
     def opmode_end(self) -> None:

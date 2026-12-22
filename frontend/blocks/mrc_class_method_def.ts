@@ -18,13 +18,14 @@ import * as toolboxItems from '../toolbox/items';
 import {
     END_METHOD_NAME,
     OPMODE_END_METHOD_NAME,
-    OPMODE_PERIODIC_METHOD_NAME,
+    ENABLED_PERIODIC_METHOD_NAME,
     OPMODE_START_METHOD_NAME,
-    OPMODE_DISABLED_PERIODIC_METHOD_NAME,
+    DISABLED_PERIODIC_METHOD_NAME,
     PERIODIC_METHOD_NAME,
     START_METHOD_NAME,
     ROBOT_DRIVER_STATION_CONNECTED_METHOD_NAME,
     ROBOT_NONE_PERIODIC_METHOD_NAME,
+    ROBOT_PERIODIC_METHOD_NAME,
     getClassData,
 } from './utils/python';
 import { getModuleTypeForWorkspace } from './utils/workspaces';
@@ -51,11 +52,12 @@ const INIT_PYTHON_METHOD_NAME = '__init__';
  */
 const INHERITED_METHOD_TOOLTIP_KEYS: {[methodName: string]: string} = {
   [OPMODE_START_METHOD_NAME]: 'OPMODE_START_METHOD_TOOLTIP',
-  [OPMODE_PERIODIC_METHOD_NAME]: 'OPMODE_PERIODIC_METHOD_TOOLTIP',
+  [ENABLED_PERIODIC_METHOD_NAME]: 'ENABLED_PERIODIC_METHOD_TOOLTIP',
   [OPMODE_END_METHOD_NAME]: 'OPMODE_END_METHOD_TOOLTIP',
   [ROBOT_DRIVER_STATION_CONNECTED_METHOD_NAME]: 'DRIVER_STATION_CONNECTED_METHOD_TOOLTIP',
   [ROBOT_NONE_PERIODIC_METHOD_NAME]: 'NONE_PERIODIC_METHOD_TOOLTIP',
-  [OPMODE_DISABLED_PERIODIC_METHOD_NAME]: 'DISABLED_PERIODIC_METHOD_TOOLTIP',
+  [ROBOT_PERIODIC_METHOD_NAME]: 'ROBOT_PERIODIC_METHOD_TOOLTIP',
+  [DISABLED_PERIODIC_METHOD_NAME]: 'DISABLED_PERIODIC_METHOD_TOOLTIP',
   [START_METHOD_NAME]: 'START_METHOD_TOOLTIP',
   [PERIODIC_METHOD_NAME]: 'PERIODIC_METHOD_TOOLTIP',
   [END_METHOD_NAME]: 'END_METHOD_TOOLTIP',
@@ -164,7 +166,13 @@ const CLASS_METHOD_DEF = {
       }
       return '';
     }
-    const tooltipKey = INHERITED_METHOD_TOOLTIP_KEYS[this.getFieldValue(FIELD_METHOD_NAME)];
+    const methodName = this.getFieldValue(FIELD_METHOD_NAME);
+    // Unlike an opmode's disabled_periodic, the robot's doesn't depend on which opmode is selected.
+    if (methodName === DISABLED_PERIODIC_METHOD_NAME &&
+        getModuleTypeForWorkspace(this.workspace) === storageModule.ModuleType.ROBOT) {
+      return Blockly.Msg.ROBOT_DISABLED_PERIODIC_METHOD_TOOLTIP;
+    }
+    const tooltipKey = INHERITED_METHOD_TOOLTIP_KEYS[methodName];
     return tooltipKey ? Blockly.Msg[tooltipKey] : '';
   },
   ...NONCOPYABLE_BLOCK,
@@ -743,4 +751,19 @@ export function upgradeTo_0_4_0(workspace: Blockly.Workspace): void {
   workspace.getBlocksByType(BLOCK_NAME).forEach(block => {
     (block as ClassMethodDefBlock).upgradeTo_0_4_0();
   });
+}
+
+/**
+ * Upgrades the given mrc_class_method_def block JSON in a robot or mechanism to 2027.1.0, by
+ * renaming the inherited method opmode_periodic to enabled_periodic. A method that the user defined
+ * is left alone. Returns whether the block was changed.
+ * This function should only be called when upgrading old projects.
+ */
+export function upgradeBlockJsonTo_2027_1_0(blockJson: {[key: string]: any}): boolean {
+  if (blockJson.extraState?.canChangeSignature ||
+      blockJson.fields?.[FIELD_METHOD_NAME] !== 'opmode_periodic') {
+    return false;
+  }
+  blockJson.fields[FIELD_METHOD_NAME] = ENABLED_PERIODIC_METHOD_NAME;
+  return true;
 }
