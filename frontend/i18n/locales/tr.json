@@ -26,6 +26,8 @@
   "ADVANCED_BLOCKS": "Gelişmiş Bloklar",
   "ADVANCED_BLOCKS_WARNING": "Döngü blokları robotunuzun doğru çalışmasını engelleyebilir. Bunları kullanırsanız, her döngünün 20 ms içinde bittiğinden emin olmalısınız; aksi halde garip şeyler olabilir.",
   "APPLY": "Uygula",
+  "APP_TITLE": "WPILib Blokları",
+  "APP_TITLE_OFFLINE": "WPILib Blokları (çevrimdışı)",
   "BACK_TO_PROJECTS": "Projelere dön",
   "BLOCKLY": {
     "ADD_ITEM": "öğe ekle",

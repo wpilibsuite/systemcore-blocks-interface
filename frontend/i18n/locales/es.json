@@ -26,6 +26,8 @@
   "ADVANCED_BLOCKS": "Bloques avanzados",
   "ADVANCED_BLOCKS_WARNING": "Los bloques de bucle pueden impedir que tu robot funcione correctamente. Si los usas, debes asegurarte de que cada bucle termine en menos de 20 ms, o pueden ocurrir cosas extrañas.",
   "APPLY": "Aplicar",
+  "APP_TITLE": "Bloques WPILib",
+  "APP_TITLE_OFFLINE": "Bloques WPILib (sin conexión)",
   "BACK_TO_PROJECTS": "Volver a proyectos",
   "BLOCKLY": {
     "ADD_ITEM": "añadir elemento",
