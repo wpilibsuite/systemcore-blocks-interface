@@ -18,7 +18,7 @@ Before making a new release, make sure this all works on systemcore
 * [ ] Verified that it shows up with Teleop on the Driver Station
 * [ ] Ran Teleop and verified there were no errors
 # Libraries
-* [ ] Built the example libraries with `example_libraries/build.sh` and uploaded Blocks Demo Library from Libraries...
+* [ ] Built Blocks Demo Library in [systemcore-blocks-libraries](https://github.com/wpilibsuite/systemcore-blocks-libraries) with `tools/build.sh examples/blocks_lib_demo` and uploaded it from Libraries...
 * [ ] Verified that in the Robot, LimitSwitch and Gripper show up in Components -> + Component -> Blocks Demo Library, added a Gripper, and verified its methods show up in the toolbox
 * [ ] Verified that the Gripper block, its method blocks, and its component reference block have a spot of the library's color at the start, whose tooltip names the library and its version
 * [ ] Unchecked Components -> Gripper in the Libraries dialog and verified that Gripper disappears from + Component -> Blocks Demo Library but the Gripper already in the Robot has no warning

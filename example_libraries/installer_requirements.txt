@@ -1,3 +1,0 @@
-# Used by build.sh to download wheels for the robot. Use the same version as
-# ROBOTPY_INSTALLER_VERSION in packaging/versions.sh.
-robotpy-installer==2027.1.0b1

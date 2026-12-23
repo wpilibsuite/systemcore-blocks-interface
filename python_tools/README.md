@@ -31,11 +31,12 @@ It only needs the standard library and absl.
 ### Generating third party libraries
 
 `JsonGenerator.writeBlocksLibFiles` in json_util.py writes the `components/` and `python_data/` of
-a third party library from Python modules. The REV Robotics example library uses it, in
-example_libraries/rev_robotics/generate_python_data.py; see example_libraries/rev_robotics/README.md.
+a third party library from Python modules. The REV Robotics library in
+[systemcore-blocks-libraries](https://github.com/wpilibsuite/systemcore-blocks-libraries) uses it.
 
-It uses these modules installed with pip, using `pyproject.toml` and `setup.py`, so that libraries
-can be generated outside of this repo too.
+That repo installs these modules with pip from a release tag of this repo, using `pyproject.toml`
+and `setup.py`, so changes to `writeBlocksLibFiles`, `createArgData`, `component.Component`, or
+`getRobotPyModules` affect it the next time it updates to a new release.
 
 ### To run tests
     1. cd <your repo>/python_tools
