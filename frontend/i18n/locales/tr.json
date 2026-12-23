@@ -37,7 +37,6 @@
     "CANNOT_MOVE_MECHANISM_TO_OTHER_TAB": "Mekanizmalar başka bir sekmeye taşınamaz.",
     "CANNOT_MOVE_METHOD_OVERRIDE_TO_OTHER_TAB": "Bu yerleşik metot başka bir sekmeye taşınamaz.",
     "CANNOT_MOVE_ROBOT_COMPONENT_TO_OTHER_TAB": "Bileşenler başka bir sekmeye taşınamaz. Bu bileşeni bir mekanizmaya taşımak için \"Bu bileşeni bir mekanizmaya taşı\" düğmesine tıklayın.",
-    "CANNOT_MOVE_STEPS_TO_OTHER_TAB": "Adımlar başka bir sekmeye taşınamaz.",
     "CATEGORY": {
       "ADD_COMPONENT": "+ Bileşen",
       "ADD_MECHANISM": "+ Mekanizma",
@@ -56,7 +55,6 @@
       "MECHANISMS": "Mekanizmalar",
       "MECHANISM_METHODS": "Mekanizma Metotları",
       "METHODS": "Metotlar",
-      "MISC": "Çeşitli",
       "OBSERVABILITY": "Gözlemlenebilirlik",
       "OBSERVABILITY_TOOLTIP": "Robot çalışırken ne yaptığını görün.",
       "OPMODE_METHODS": "OpMode Metotları",
