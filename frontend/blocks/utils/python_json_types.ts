@@ -56,6 +56,11 @@ export class ClassData {
   staticMethods: FunctionData[] = [];
   enums: EnumData[] = [];
   isComponent: boolean = false;
+  /**
+   * The snake_case name that suggested names, like my_cancoder, are made from. Specified only if
+   * the one made from the class name would be wrong, like my_ca_ncoder for CANcoder.
+   */
+  defaultName?: string;
   isCommon?: boolean = false;
   hide?: boolean = false;
   /** Specified only if the class comes from a third party library. */
