@@ -15,7 +15,9 @@ if [ ! -f "control/control" ]; then
 fi
 
 PACKAGE_NAME=$(grep "^Package:" control/control | cut -d' ' -f2- | tr -d ' ')
-PACKAGE_VERSION=$(node -p "require('../package.json').version")
+# In opkg (Debian) versions, the part after a hyphen is a package revision, so 2027.1.0-beta.1
+# would sort after 2027.1.0. A tilde sorts before everything, so use 2027.1.0~beta.1 instead.
+PACKAGE_VERSION=$(node -p "require('../package.json').version.replace('-', '~')")
 
 if [ -z "$PACKAGE_NAME" ] || [ -z "$PACKAGE_VERSION" ]; then
     echo "Err: Package must be set in control/control; version is read from package.json"

@@ -28,13 +28,14 @@ export const MODULE_NAME_WPILIB_BLOCKS = 'wpilib_blocks';
 // TODO(lizlooney): Update these constants if necessary when we update wpilib.
 
 export const OPMODE_START_METHOD_NAME = 'opmode_start';
-export const OPMODE_PERIODIC_METHOD_NAME = 'opmode_periodic';
+export const ENABLED_PERIODIC_METHOD_NAME = 'enabled_periodic';
 export const OPMODE_END_METHOD_NAME = 'opmode_end';
-export const OPMODE_DISABLED_PERIODIC_METHOD_NAME = 'disabled_periodic';
+export const DISABLED_PERIODIC_METHOD_NAME = 'disabled_periodic';
 export const CLASS_NAME_ROBOT_BASE = 'wpilib.OpModeRobot';
 export const ROBOT_DRIVER_STATION_CONNECTED_METHOD_NAME = 'driver_station_connected';
 export const ROBOT_NONE_PERIODIC_METHOD_NAME = 'none_periodic';
-// opmode_start, opmode_periodic, and opmode_end do not actually existing in wpilib.OpModeRobot,
+export const ROBOT_PERIODIC_METHOD_NAME = 'robot_periodic';
+// opmode_start and opmode_end do not actually exist in wpilib.OpModeRobot,
 // so we provide FunctionData for them here:
 export const ROBOT_OPMODE_START_METHOD: FunctionData = {
   args: [{
@@ -43,16 +44,6 @@ export const ROBOT_OPMODE_START_METHOD: FunctionData = {
     type: CLASS_NAME_ROBOT_BASE
   }],
   functionName: OPMODE_START_METHOD_NAME,
-  returnType: 'None',
-  tooltip: '',
-};
-export const ROBOT_OPMODE_PERIODIC_METHOD: FunctionData = {
-  args: [{
-    defaultValue: '',
-    name: 'self',
-    type: CLASS_NAME_ROBOT_BASE
-  }],
-  functionName: OPMODE_PERIODIC_METHOD_NAME,
   returnType: 'None',
   tooltip: '',
 };
@@ -68,24 +59,25 @@ export const ROBOT_OPMODE_END_METHOD: FunctionData = {
 };
 export const ROBOT_SPECIAL_INSTANCE_METHODS: FunctionData[] = [
   ROBOT_OPMODE_START_METHOD,
-  ROBOT_OPMODE_PERIODIC_METHOD,
   ROBOT_OPMODE_END_METHOD,
 ];
 // In the toolbox, the methods in the *_PRIMARY lists are shown before the label for more methods,
 // and the methods in the *_MORE lists are shown after it, in the order they are listed.
 export const ROBOT_METHOD_NAMES_PRIMARY: string[] = [
-  OPMODE_PERIODIC_METHOD_NAME,
+  ENABLED_PERIODIC_METHOD_NAME,
 ];
 export const ROBOT_METHOD_NAMES_MORE: string[] = [
   OPMODE_START_METHOD_NAME,
   OPMODE_END_METHOD_NAME,
   ROBOT_DRIVER_STATION_CONNECTED_METHOD_NAME,
   ROBOT_NONE_PERIODIC_METHOD_NAME,
+  DISABLED_PERIODIC_METHOD_NAME,
+  ROBOT_PERIODIC_METHOD_NAME,
 ];
 
 export const CLASS_NAME_MECHANISM = MODULE_NAME_WPILIB_BLOCKS + '.Mechanism';
 export const MECHANISM_METHOD_NAMES_PRIMARY: string[] = [
-  OPMODE_PERIODIC_METHOD_NAME,
+  ENABLED_PERIODIC_METHOD_NAME,
 ];
 export const MECHANISM_METHOD_NAMES_MORE: string[] = [
   OPMODE_START_METHOD_NAME,
@@ -102,7 +94,7 @@ export const OPMODE_METHOD_NAMES_PRIMARY: string[] = [
 export const OPMODE_METHOD_NAMES_MORE: string[] = [
   START_METHOD_NAME,
   END_METHOD_NAME,
-  OPMODE_DISABLED_PERIODIC_METHOD_NAME,
+  DISABLED_PERIODIC_METHOD_NAME,
 ];
 
 

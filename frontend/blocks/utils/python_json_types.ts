@@ -172,6 +172,10 @@ export enum PortType {
   SYSTEMCORE_SMART_IO_PORT,
   SYSTEMCORE_I2C_PORT,
   SYSTEMCORE_USB_PORT,
+  // A USB port with a camera that the Systemcore processes as a Limelight. It is one of the same
+  // ports as SYSTEMCORE_USB_PORT, but wpilib_drivers.limelight.Limelight needs the name of the
+  // port, like SYSTEMCORE_USB_0, instead of the port number.
+  SYSTEMCORE_LIMELIGHT_USB_PORT,
   // Ports on other devices that can be connected to the Systemcore.
   EXPANSION_HUB_MOTOR_PORT,
   EXPANSION_HUB_SERVO_PORT,

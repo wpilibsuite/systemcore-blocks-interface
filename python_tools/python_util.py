@@ -38,8 +38,9 @@ def getFullClassName(cls: type) -> str:
   match = re.fullmatch(r"\<class \'(.+)\'>", str(cls))
   if match:
     return match.group(1)
-  # The following doesn't work for nested classes.
-  return f"{cls.__module__}.{cls.__name__}"
+  # Python enums (which RobotPy uses for its enums since 2027.1.0b1) look like <enum 'Name'>.
+  # __qualname__ includes the containing class, like OnboardIMU.MountOrientation.
+  return f"{cls.__module__}.{cls.__qualname__}"
 
 
 def _isSignature(line: str) -> bool:
@@ -141,11 +142,16 @@ def ignoreMember(parent, key: str, member):
       return True
     if not member.__name__.startswith(parent.__name__):
       return True
-    if (key == "_impl" or key == "deployinfo" or key == "version"):
+    # protobuf modules (like ntcore.protobuf and wpimath.protobuf) are for serializing values, which
+    # telemetry does for you, and they bring in google.protobuf classes that have untyped arguments.
+    if (key == "_impl" or key == "deployinfo" or key == "version" or key == "protobuf"):
       return True
     return False
 
   # Member is not a module.
+  if key == "WPIProto":
+    # WPIProto is the protobuf class for a wpimath class, like Pose2d.WPIProto.
+    return True
   if key.startswith("_"):
     # In general we ignore members whose names start with _, but there are some exceptions.
     # __init__ is for constructors and we don't ignore them.
@@ -165,6 +171,16 @@ def startsWithkUpper(s: str):
   return (
       s.startswith("k") and
       len(s) > 1 and s[1].isupper())
+
+
+def getEnumMembers(enum_cls: type) -> list[tuple[str, object]]:
+  """Returns the names and values of the members of an enum."""
+  if issubclass(enum_cls, Enum):
+    # __members__ includes aliases (like RobotDriveBase.MotorType.LEFT, which has the same value as
+    # FRONT_LEFT) and the zero value of a flag enum (like GenericHID.SupportedOutputs.NONE), which
+    # aren't in dir(enum_cls).
+    return list(enum_cls.__members__.items())
+  return inspect.getmembers(enum_cls, lambda value: type(value) == enum_cls)
 
 
 def isEnum(object):

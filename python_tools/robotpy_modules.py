@@ -13,6 +13,8 @@ import telemetry
 import tunables
 import wpilib
 import wpilib.simulation
+import wpilib_drivers
+import wpilib_drivers.limelight
 import wpimath
 import wpimath.units
 import wpinet
@@ -30,6 +32,8 @@ def getRobotPyModules() -> list:
     wpilib,
     wpilib.simulation,
     python_util.getModule('wpilib.sysid'),
+    wpilib_drivers,
+    wpilib_drivers.limelight,
     wpimath,
     wpimath.units,
     wpinet,

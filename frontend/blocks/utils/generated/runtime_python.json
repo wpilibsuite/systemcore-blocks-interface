@@ -127,7 +127,7 @@
                         }
                     ],
                     "declaringClassName": "wpilib_blocks.Mechanism",
-                    "functionName": "opmode_end",
+                    "functionName": "enabled_periodic",
                     "returnType": "None",
                     "tooltip": ""
                 },
@@ -140,7 +140,7 @@
                         }
                     ],
                     "declaringClassName": "wpilib_blocks.Mechanism",
-                    "functionName": "opmode_periodic",
+                    "functionName": "opmode_end",
                     "returnType": "None",
                     "tooltip": ""
                 },

@@ -15,6 +15,16 @@ import { CURRENT_VERSION, ProjectTooNewError } from '../frontend/storage/upgrade
 
 const PROJECT_NAME = 'MyRobot';
 
+/**
+ * Returns a version with a newer major, minor, or patch than CURRENT_VERSION. It increments the
+ * release part, since semver.inc on a prerelease like 2027.1.0-beta.1 returns its release (2027.1.0)
+ * for minor, which has the same major.minor.
+ */
+function newerVersion(release: semver.ReleaseType): string {
+  const current = semver.parse(CURRENT_VERSION)!;
+  return semver.inc(`${current.major}.${current.minor}.${current.patch}`, release)!;
+}
+
 /** Changes the version in the project's project info file, and returns the file's new content. */
 async function setProjectVersion(storage: MemoryStorage, version: string): Promise<string> {
   const projectInfoPath = storageNames.makeProjectInfoPath(PROJECT_NAME);
@@ -37,11 +47,11 @@ describe('A project from a newer version of Blocks', () => {
   test('is not loaded or changed if its minor version is newer', async () => {
     const storage = new MemoryStorage();
     await storageProject.createProject(storage, PROJECT_NAME);
-    const newerVersion = semver.inc(CURRENT_VERSION, 'minor')!;
-    const projectInfoContent = await setProjectVersion(storage, newerVersion);
+    const newerMinorVersion = newerVersion('minor');
+    const projectInfoContent = await setProjectVersion(storage, newerMinorVersion);
 
     await expect(storageProject.fetchProject(storage, PROJECT_NAME))
-        .rejects.toMatchObject({ projectName: PROJECT_NAME, projectVersion: newerVersion });
+        .rejects.toMatchObject({ projectName: PROJECT_NAME, projectVersion: newerMinorVersion });
     await expect(storageProject.fetchProject(storage, PROJECT_NAME))
         .rejects.toThrow(ProjectTooNewError);
     expect(await storage.fetchFileContentText(storageNames.makeProjectInfoPath(PROJECT_NAME)))
@@ -51,7 +61,7 @@ describe('A project from a newer version of Blocks', () => {
   test('is not loaded if its major version is newer', async () => {
     const storage = new MemoryStorage();
     await storageProject.createProject(storage, PROJECT_NAME);
-    await setProjectVersion(storage, semver.inc(CURRENT_VERSION, 'major')!);
+    await setProjectVersion(storage, newerVersion('major'));
 
     await expect(storageProject.fetchProject(storage, PROJECT_NAME))
         .rejects.toThrow(ProjectTooNewError);
@@ -60,7 +70,7 @@ describe('A project from a newer version of Blocks', () => {
   test('is loaded if only its patch version is newer', async () => {
     const storage = new MemoryStorage();
     await storageProject.createProject(storage, PROJECT_NAME);
-    await setProjectVersion(storage, semver.inc(CURRENT_VERSION, 'patch')!);
+    await setProjectVersion(storage, newerVersion('patch'));
 
     const project = await storageProject.fetchProject(storage, PROJECT_NAME);
     expect(project.projectName).toBe(PROJECT_NAME);
@@ -69,7 +79,7 @@ describe('A project from a newer version of Blocks', () => {
   test('is not created from a sample', async () => {
     const storage = new MemoryStorage();
     await storageProject.createProject(storage, PROJECT_NAME);
-    await setProjectVersion(storage, semver.inc(CURRENT_VERSION, 'minor')!);
+    await setProjectVersion(storage, newerVersion('minor'));
     const sampleFiles = await storageProject.fetchProjectFiles(storage, PROJECT_NAME);
 
     await expect(storageProject.createProjectFromSample(storage, sampleFiles, 'FromSample'))
