@@ -118,6 +118,7 @@ _KEY_ARGUMENT_DEFAULT_VALUE = 'defaultValue'
 _KEY_ALIASES = 'aliases'
 _KEY_SUBCLASSES = 'subclasses'
 _KEY_IS_COMPONENT = 'isComponent'
+_KEY_DEFAULT_NAME = 'defaultName'
 _KEY_COMPONENT_ARGS = 'componentArgs'
 _KEY_IS_COMMON = 'isCommon'
 _KEY_HIDE = 'hide'
@@ -1034,6 +1035,8 @@ class JsonGenerator:
     if class_name in self._components:
       component = self._components[class_name]
       class_data[_KEY_IS_COMPONENT] = True
+      if component.get_default_name():
+        class_data[_KEY_DEFAULT_NAME] = component.get_default_name()
       found_constructor = False
       constructors = []
       for constructor_data in class_data[_KEY_CONSTRUCTORS]:
@@ -1125,7 +1128,8 @@ class JsonGenerator:
     and enums, except the ones listed in ignore in python_toolbox.json. If add_unused_to_ignore is
     True, they are added to ignore in python_toolbox.json instead.
 
-    Each component class is written to components/<class_name>.json. The rest of the modules and
+    Each component class is written to components/<class_name>.json, or to
+    components/<default_name>.json if the component has a default name. The rest of the modules and
     classes, and the type aliases and subclasses, are written to python_data/<module_name>.json.
     Existing json files in those directories are removed first, since they are all generated.
     """
@@ -1251,7 +1255,8 @@ class JsonGenerator:
           os.remove(os.path.join(directory, filename))
     for class_data in component_classes:
       simple_class_name = class_data[_KEY_CLASS_NAME].rsplit('.', 1)[-1]
-      _writeJson(class_data, os.path.join(components_directory, f'{_toSnakeCase(simple_class_name)}.json'))
+      file_name = class_data.get(_KEY_DEFAULT_NAME) or _toSnakeCase(simple_class_name)
+      _writeJson(class_data, os.path.join(components_directory, f'{file_name}.json'))
     _writeJson(python_data, os.path.join(python_data_directory, f'{"_".join(root_module_names)}.json'))
 
 
