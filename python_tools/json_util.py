@@ -195,7 +195,7 @@ def _createPWMMotorControllerComponent(class_name: str) -> component.Component:
   )
 
 # The built-in components. Libraries that are generated from other modules, like the REV Robotics
-# example in example_libraries/rev_robotics, give JsonGenerator their own components.
+# library in the systemcore-blocks-libraries repo, give JsonGenerator their own components.
 _DICT_COMPONENTS = {
   'wpilib.AddressableLED': component.Component('wpilib.AddressableLED',
     expected_constructor_arg_names=[
@@ -1117,7 +1117,7 @@ class JsonGenerator:
 
   def writeBlocksLibFiles(self, library_directory: str, add_unused_to_ignore: bool = False):
     """Writes the modules and classes of the root modules as the files of a third party
-    .blocks_lib library (see docs/blocks_lib_format.md).
+    .blocks_lib library (see docs/blocks_lib_format.md in the systemcore-blocks-libraries repo).
 
     Only what the library uses is written: the component classes, the modules and classes listed
     in shownCategories in the library's python_toolbox.json, and the classes and enums that those

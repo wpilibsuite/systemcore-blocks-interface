@@ -121,7 +121,5 @@ After adding or changing English messages, run `status` and commit the notes it 
 - Right-to-left languages need nothing more; they work like Hebrew does. i18next knows which
   languages are right-to-left, and the Blockly editor is recreated in that direction when the
   language changes. The rest of the app stays left-to-right.
-- Third party libraries can have their own translations in `locales/<code>.json` (see
-  `docs/blocks_lib_format.md`). A library without one for the new language shows its English
-  messages.
+
 - `scripts/blocks_to_svg` finds the new locale file by itself, so it accepts `--lang is`.

@@ -2,9 +2,9 @@
 
 """The RobotPy modules that are built in to Blocks.
 
-Libraries that are generated from other modules, like the REV Robotics example in
-example_libraries/rev_robotics, give a JsonGenerator for these modules to their JsonGenerator, so that the
-names of classes from these modules are the same as in robotpy_data.json.
+Libraries that are generated from other modules, like the REV Robotics library in
+the systemcore-blocks-libraries repo, give a JsonGenerator for these modules to their JsonGenerator,
+so that the names of classes from these modules are the same as in robotpy_data.json.
 """
 
 # robotpy

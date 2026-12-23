@@ -52,6 +52,7 @@ For each PR, make sure the categories that are appropriate for your PR have been
 
 # If it changes libraries (blocks_lib)
 * [ ] Made the matching change in both `frontend/libraries/blocks_lib.ts` and `backend/blocks_lib.py`
+* [ ] Updated the [format documentation](https://github.com/wpilibsuite/systemcore-blocks-libraries/blob/main/docs/blocks_lib_format.md) in systemcore-blocks-libraries, if the format changed
 * [ ] Ran through the Libraries section of [testing_before_release_checklist.md](testing_before_release_checklist.md)
 
 # If it regenerates the WPILib JSON
