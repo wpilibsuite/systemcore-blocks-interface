@@ -55,3 +55,6 @@ __screenshots__
 
 # So that we don't end up storing the package
 *.ipk
+
+# review spreadsheets made by npm run translation-review export
+/translation-review-*.csv
