@@ -5,6 +5,7 @@
  */
 import * as Antd from 'antd';
 import * as commonStorage from '../storage/common_storage';
+import * as storageNames from '../storage/names';
 import * as storageProject from '../storage/project';
 import * as createPythonFiles from '../storage/create_python_files';
 import * as missingComponentClasses from '../blocks/utils/missing_component_classes';
@@ -85,6 +86,16 @@ export default function Header(props: HeaderProps): React.JSX.Element {
     setAllProjectNames(names);
     setNewName(props.project.projectName);
     setRenameModalOpen(true);
+  };
+
+  /**
+   * Returns true if the project can be renamed to the name that was entered. The project's current
+   * name is allowed, since it just closes the modal.
+   */
+  const isNewNameValid = (): boolean => {
+    const trimmed = newName.trim();
+    return trimmed === props.project?.projectName ||
+        (storageNames.isValidClassName(trimmed) && !allProjectNames.includes(trimmed));
   };
 
   /** Handles confirming the rename. */
@@ -449,6 +460,7 @@ export default function Header(props: HeaderProps): React.JSX.Element {
         open={renameModalOpen}
         onCancel={() => setRenameModalOpen(false)}
         onOk={handleRename}
+        okButtonProps={{ disabled: !isNewNameValid() }}
         okText={t('RENAME')}
         cancelText={t('CANCEL')}
       >

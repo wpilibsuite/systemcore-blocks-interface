@@ -22,6 +22,11 @@ interface UploadConflictDialogProps {
   storage: commonStorage.Storage;
   setAlertErrorMessage: (message: string) => void;
   onComplete: (projectName: string) => Promise<void>;
+  /**
+   * Called instead of creating a new project if preferredName isn't a valid project name, so the
+   * user can be asked for one. The files have already been given a new projectId.
+   */
+  onNewProjectNameNeeded: (files: {[fileName: string]: string}) => void;
   onCancel: () => void;
 }
 
@@ -142,6 +147,10 @@ export default function UploadConflictDialog(props: UploadConflictDialogProps): 
           info.projectId = Blockly.utils.idGenerator.genUid();
           modifiedFiles[fileName] = JSON.stringify(info, null, 2);
         }
+      }
+      if (!storageNames.isValidClassName(props.preferredName)) {
+        props.onNewProjectNameNeeded(modifiedFiles);
+        return;
       }
       const uniqueName = storageNames.makeUniqueName(props.preferredName, props.allProjectNames);
       await storageProject.uploadProjectFiles(props.storage, uniqueName, modifiedFiles);
