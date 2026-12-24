@@ -74,65 +74,161 @@
             "STACK": {
               "block": {
                 "type": "mrc_call_python_function",
-                "id": "ULx{_YQY;m{cX(5I~5s[",
+                "id": "(`6-7TPw`(rg=GD1FT8n",
                 "extraState": {
-                  "functionKind": "instance_mechanism",
+                  "functionKind": "static",
                   "returnType": "None",
                   "args": [
                     {
-                      "name": "left_throttle",
-                      "type": ""
-                    },
-                    {
-                      "name": "right_throttle",
-                      "type": ""
+                      "name": "line",
+                      "type": "str"
                     }
                   ],
-                  "actualFunctionName": "test",
-                  "methodId": "d]b=#a{(5$Uje^Kxyjjy",
-                  "mechanismId": "WtZyrOmFRU]/(dV_t^$o",
-                  "mechanismClassName": "drive_train_expansion_hub_motors.DriveTrainExpansionHubMotors"
+                  "importModule": "wpilib_blocks",
+                  "moduleOrClassName": "wpilib_blocks.DriverStationDisplay"
                 },
                 "fields": {
-                  "MECHANISM_NAME": "drive",
-                  "FUNC": "test"
+                  "MODULE_OR_CLASS": "DriverStationDisplay",
+                  "FUNC": "add_line"
                 },
                 "inputs": {
                   "ARG0": {
-                    "block": {
-                      "type": "math_single",
-                      "id": "]o7/gVU$dS0SO)pOAom%",
+                    "shadow": {
+                      "type": "text",
+                      "id": "4AB_x|wl9/$hM|?z`_q`",
                       "fields": {
-                        "OP": "NEG"
-                      },
-                      "inputs": {
-                        "NUM": {
-                          "shadow": {
-                            "type": "math_number",
-                            "id": "Alp:Ir:IHl@:v}v]ByG.",
-                            "fields": {
-                              "NUM": 9
-                            }
-                          },
-                          "block": {
-                            "type": "mrc_gamepad_analog",
-                            "id": "_[nx7QxVu;*2~h[e2E$?",
-                            "fields": {
-                              "GAMEPAD_PORT": "0",
-                              "GAMEPAD_AXIS": "1"
-                            }
+                        "TEXT": "Pressing a button makes the motor go forward at .2"
+                      }
+                    }
+                  }
+                },
+                "next": {
+                  "block": {
+                    "type": "mrc_call_python_function",
+                    "id": "%ylm1!p]ADwC2bX)[8I^",
+                    "extraState": {
+                      "functionKind": "static",
+                      "returnType": "None",
+                      "args": [
+                        {
+                          "name": "line",
+                          "type": "str"
+                        }
+                      ],
+                      "importModule": "wpilib_blocks",
+                      "moduleOrClassName": "wpilib_blocks.DriverStationDisplay"
+                    },
+                    "fields": {
+                      "MODULE_OR_CLASS": "DriverStationDisplay",
+                      "FUNC": "add_line"
+                    },
+                    "inputs": {
+                      "ARG0": {
+                        "shadow": {
+                          "type": "text",
+                          "id": "hMf[~%h]:@0RCR5_#R~=",
+                          "fields": {
+                            "TEXT": "A - Left Motor"
                           }
                         }
                       }
-                    }
-                  },
-                  "ARG1": {
-                    "block": {
-                      "type": "mrc_gamepad_analog",
-                      "id": "8Grd@!(^?{Di*E73bZ^e",
-                      "fields": {
-                        "GAMEPAD_PORT": "0",
-                        "GAMEPAD_AXIS": "3"
+                    },
+                    "next": {
+                      "block": {
+                        "type": "mrc_call_python_function",
+                        "id": "zjdwZBi9-2T)-B?$QQyx",
+                        "extraState": {
+                          "functionKind": "static",
+                          "returnType": "None",
+                          "args": [
+                            {
+                              "name": "line",
+                              "type": "str"
+                            }
+                          ],
+                          "importModule": "wpilib_blocks",
+                          "moduleOrClassName": "wpilib_blocks.DriverStationDisplay"
+                        },
+                        "fields": {
+                          "MODULE_OR_CLASS": "DriverStationDisplay",
+                          "FUNC": "add_line"
+                        },
+                        "inputs": {
+                          "ARG0": {
+                            "shadow": {
+                              "type": "text",
+                              "id": "i;JxMIh58j8R${AC!e%;",
+                              "fields": {
+                                "TEXT": "B - Right Motor"
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "mrc_call_python_function",
+                            "id": "[iA_Z%zVaHI{Ks^{VH15",
+                            "extraState": {
+                              "functionKind": "instance_mechanism",
+                              "returnType": "None",
+                              "args": [
+                                {
+                                  "name": "test_speed",
+                                  "type": ""
+                                },
+                                {
+                                  "name": "left",
+                                  "type": ""
+                                },
+                                {
+                                  "name": "right",
+                                  "type": ""
+                                }
+                              ],
+                              "actualFunctionName": "test",
+                              "methodId": "d]b=#a{(5$Uje^Kxyjjy",
+                              "mechanismId": "WtZyrOmFRU]/(dV_t^$o",
+                              "mechanismClassName": "drive_train_expansion_hub_motors.DriveTrainExpansionHubMotors"
+                            },
+                            "fields": {
+                              "MECHANISM_NAME": "drivetrain",
+                              "FUNC": "test"
+                            },
+                            "inputs": {
+                              "ARG0": {
+                                "block": {
+                                  "type": "math_number",
+                                  "id": "qPszpQ#phXzoJ(wXD39i",
+                                  "fields": {
+                                    "NUM": 0.2
+                                  }
+                                }
+                              },
+                              "ARG1": {
+                                "block": {
+                                  "type": "mrc_gamepad_boolean",
+                                  "id": "}s-LY-iEAL:#T?~AX(?p",
+                                  "fields": {
+                                    "GAMEPAD_PORT": "0",
+                                    "GAMEPAD_BUTTON": "0",
+                                    "GAMEPAD_ACTION": "IS_DOWN"
+                                  }
+                                }
+                              },
+                              "ARG2": {
+                                "block": {
+                                  "type": "mrc_gamepad_boolean",
+                                  "id": "oX*/Z%jU=84[,PLEo=^m",
+                                  "fields": {
+                                    "GAMEPAD_PORT": "0",
+                                    "GAMEPAD_BUTTON": "1",
+                                    "GAMEPAD_ACTION": "IS_DOWN"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
                       }
                     }
                   }

@@ -146,7 +146,7 @@
             "hideMechanisms": true
           },
           "inputs": {
-            "COMPONENTS": {
+            "PRIVATE_COMPONENTS": {
               "block": {
                 "type": "mrc_component",
                 "id": "qgDL0gW~zbXB(?cuKq+$",
@@ -392,186 +392,209 @@
             "returnType": "None",
             "params": [
               {
-                "name": "left_throttle",
+                "name": "test_speed",
                 "type": ""
               },
               {
-                "name": "right_throttle",
+                "name": "left",
+                "type": ""
+              },
+              {
+                "name": "right",
                 "type": ""
               }
             ]
           },
           "fields": {
             "NAME": "test",
-            "PARAM_left_throttle": "left_throttle",
-            "PARAM_right_throttle": "right_throttle"
+            "PARAM_test_speed": "test_speed",
+            "PARAM_left": "left",
+            "PARAM_right": "right"
           },
           "inputs": {
             "STACK": {
               "block": {
-                "type": "mrc_call_python_function",
-                "id": "YOmEDkI%fg:*{pWc$WJY",
+                "type": "controls_if",
+                "id": "5kzjQD7$CEkOuv,*!fBe",
                 "extraState": {
-                  "functionKind": "instance_component",
-                  "returnType": "None",
-                  "args": [
-                    {
-                      "name": "throttle",
-                      "type": "float"
-                    }
-                  ],
-                  "tooltip": "Sets the throttle.\n\n:param throttle: The throttle where -1 indicates full reverse and 1\n                 indicates full forward.\n                 @Common This is one of the commonly used methods for this class",
-                  "componentId": "qgDL0gW~zbXB(?cuKq+$",
-                  "componentName": "left_motor",
-                  "componentClassName": "wpilib.ExpansionHubMotor"
-                },
-                "fields": {
-                  "COMPONENT_NAME": "left_motor",
-                  "FUNC": "set_throttle"
+                  "hasElse": true
                 },
                 "inputs": {
-                  "ARG0": {
-                    "shadow": {
-                      "type": "math_number",
-                      "id": "@{$!.z7R(h}-A4}y+)W/",
-                      "fields": {
-                        "NUM": 0
-                      }
-                    },
+                  "IF0": {
                     "block": {
                       "type": "mrc_get_parameter",
-                      "id": "jHy`c_*iOpHn06699M?F",
+                      "id": "POR^@5U{.w6QIrFC1|TJ",
                       "fields": {
-                        "PARAMETER_NAME": "left_throttle"
+                        "PARAMETER_NAME": "left"
+                      }
+                    }
+                  },
+                  "DO0": {
+                    "block": {
+                      "type": "mrc_call_python_function",
+                      "id": "YOmEDkI%fg:*{pWc$WJY",
+                      "extraState": {
+                        "functionKind": "instance_component",
+                        "returnType": "None",
+                        "args": [
+                          {
+                            "name": "throttle",
+                            "type": "float"
+                          }
+                        ],
+                        "tooltip": "Sets the throttle.\n\n:param throttle: The throttle where -1 indicates full reverse and 1\n                 indicates full forward.\n                 @Common This is one of the commonly used methods for this class",
+                        "componentId": "qgDL0gW~zbXB(?cuKq+$",
+                        "componentName": "left_motor",
+                        "componentClassName": "wpilib.ExpansionHubMotor"
+                      },
+                      "fields": {
+                        "COMPONENT_NAME": "left_motor",
+                        "FUNC": "set_throttle"
+                      },
+                      "inputs": {
+                        "ARG0": {
+                          "shadow": {
+                            "type": "math_number",
+                            "id": "8cO2qC24|%Jp$NXM:Q7;",
+                            "fields": {
+                              "NUM": 0
+                            }
+                          },
+                          "block": {
+                            "type": "mrc_get_parameter",
+                            "id": "77]%56tdPx{hMu/[4r`#",
+                            "fields": {
+                              "PARAMETER_NAME": "test_speed"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "ELSE": {
+                    "block": {
+                      "type": "mrc_call_python_function",
+                      "id": ",P`WTNUK-q/q#^O!AWz6",
+                      "extraState": {
+                        "functionKind": "instance_component",
+                        "returnType": "None",
+                        "args": [
+                          {
+                            "name": "throttle",
+                            "type": "float"
+                          }
+                        ],
+                        "tooltip": "Sets the throttle.\n\n:param throttle: The throttle where -1 indicates full reverse and 1\n                 indicates full forward.\n                 @Common This is one of the commonly used methods for this class",
+                        "componentId": "qgDL0gW~zbXB(?cuKq+$",
+                        "componentName": "left_motor",
+                        "componentClassName": "wpilib.ExpansionHubMotor"
+                      },
+                      "fields": {
+                        "COMPONENT_NAME": "left_motor",
+                        "FUNC": "set_throttle"
+                      },
+                      "inputs": {
+                        "ARG0": {
+                          "shadow": {
+                            "type": "math_number",
+                            "id": "@{$!.z7R(h}-A4}y+)W/",
+                            "fields": {
+                              "NUM": 0
+                            }
+                          }
+                        }
                       }
                     }
                   }
                 },
                 "next": {
                   "block": {
-                    "type": "mrc_call_python_function",
-                    "id": "ydwLA607v,idF/=F-Dir",
+                    "type": "controls_if",
+                    "id": "55gv/1Oz|;Eeb2AJ[cU+",
                     "extraState": {
-                      "functionKind": "instance_component",
-                      "returnType": "None",
-                      "args": [
-                        {
-                          "name": "throttle",
-                          "type": "float"
-                        }
-                      ],
-                      "tooltip": "Sets the throttle.\n\n:param throttle: The throttle where -1 indicates full reverse and 1\n                 indicates full forward.\n                 @Common This is one of the commonly used methods for this class",
-                      "componentId": "]~aM_xV|i9L:w-AprgrQ",
-                      "componentName": "right_motor",
-                      "componentClassName": "wpilib.ExpansionHubMotor"
-                    },
-                    "fields": {
-                      "COMPONENT_NAME": "right_motor",
-                      "FUNC": "set_throttle"
+                      "hasElse": true
                     },
                     "inputs": {
-                      "ARG0": {
-                        "shadow": {
-                          "type": "math_number",
-                          "id": "@{$!.z7R(h}-A4}y+)W/",
-                          "fields": {
-                            "NUM": 0
-                          }
-                        },
+                      "IF0": {
                         "block": {
                           "type": "mrc_get_parameter",
-                          "id": "S^VahB8,|?z5=-a;$j#@",
+                          "id": "j|gkk-u(2(h9nIfAfU?r",
                           "fields": {
-                            "PARAMETER_NAME": "right_throttle"
+                            "PARAMETER_NAME": "right"
                           }
                         }
-                      }
-                    },
-                    "next": {
-                      "block": {
-                        "type": "mrc_call_python_function",
-                        "id": "MC?uGV/LEBuG)}.s+N4.",
-                        "extraState": {
-                          "functionKind": "static",
-                          "returnType": "None",
-                          "args": [
-                            {
-                              "name": "caption",
-                              "type": "str"
-                            },
-                            {
-                              "name": "data",
-                              "type": "object"
-                            }
-                          ],
-                          "importModule": "wpilib_blocks",
-                          "moduleOrClassName": "wpilib_blocks.DriverStationDisplay"
-                        },
-                        "fields": {
-                          "MODULE_OR_CLASS": "DriverStationDisplay",
-                          "FUNC": "add_data"
-                        },
-                        "inputs": {
-                          "ARG0": {
-                            "shadow": {
-                              "type": "text",
-                              "id": "G91sNu#Ls?a,p;Y(YVJ!",
-                              "fields": {
-                                "TEXT": "left_throttle"
+                      },
+                      "DO0": {
+                        "block": {
+                          "type": "mrc_call_python_function",
+                          "id": "BP(^C%E1IOXUdBLT}ZxI",
+                          "extraState": {
+                            "functionKind": "instance_component",
+                            "returnType": "None",
+                            "args": [
+                              {
+                                "name": "throttle",
+                                "type": "float"
                               }
-                            }
+                            ],
+                            "tooltip": "Sets the throttle.\n\n:param throttle: The throttle where -1 indicates full reverse and 1\n                 indicates full forward.\n                 @Common This is one of the commonly used methods for this class",
+                            "componentId": "qgDL0gW~zbXB(?cuKq+$",
+                            "componentName": "left_motor",
+                            "componentClassName": "wpilib.ExpansionHubMotor"
                           },
-                          "ARG1": {
-                            "block": {
-                              "type": "mrc_get_parameter",
-                              "id": "8Nu!i(cU-8rlH=soexG7",
-                              "fields": {
-                                "PARAMETER_NAME": "left_throttle"
+                          "fields": {
+                            "COMPONENT_NAME": "left_motor",
+                            "FUNC": "set_throttle"
+                          },
+                          "inputs": {
+                            "ARG0": {
+                              "shadow": {
+                                "type": "math_number",
+                                "id": "CX)[Rz`ebO8S]Y%`;Z4u",
+                                "fields": {
+                                  "NUM": 0
+                                }
+                              },
+                              "block": {
+                                "type": "mrc_get_parameter",
+                                "id": "0l}|=A(*B9v#yOTT?sRr",
+                                "fields": {
+                                  "PARAMETER_NAME": "test_speed"
+                                }
                               }
                             }
                           }
-                        },
-                        "next": {
-                          "block": {
-                            "type": "mrc_call_python_function",
-                            "id": "AXq,o`ivCkBY6H-XP@~~",
-                            "extraState": {
-                              "functionKind": "static",
-                              "returnType": "None",
-                              "args": [
-                                {
-                                  "name": "caption",
-                                  "type": "str"
-                                },
-                                {
-                                  "name": "data",
-                                  "type": "object"
-                                }
-                              ],
-                              "importModule": "wpilib_blocks",
-                              "moduleOrClassName": "wpilib_blocks.DriverStationDisplay"
-                            },
-                            "fields": {
-                              "MODULE_OR_CLASS": "DriverStationDisplay",
-                              "FUNC": "add_data"
-                            },
-                            "inputs": {
-                              "ARG0": {
-                                "shadow": {
-                                  "type": "text",
-                                  "id": "Bh,a,{Kyt7$EeG^Gfs3c",
-                                  "fields": {
-                                    "TEXT": "right_throttle"
-                                  }
-                                }
-                              },
-                              "ARG1": {
-                                "block": {
-                                  "type": "mrc_get_parameter",
-                                  "id": "sz)px;~BTx/UzBr9Ppo~",
-                                  "fields": {
-                                    "PARAMETER_NAME": "right_throttle"
-                                  }
+                        }
+                      },
+                      "ELSE": {
+                        "block": {
+                          "type": "mrc_call_python_function",
+                          "id": "ah%O,Nc7mO13/mNPYCMH",
+                          "extraState": {
+                            "functionKind": "instance_component",
+                            "returnType": "None",
+                            "args": [
+                              {
+                                "name": "throttle",
+                                "type": "float"
+                              }
+                            ],
+                            "tooltip": "Sets the throttle.\n\n:param throttle: The throttle where -1 indicates full reverse and 1\n                 indicates full forward.\n                 @Common This is one of the commonly used methods for this class",
+                            "componentId": "qgDL0gW~zbXB(?cuKq+$",
+                            "componentName": "left_motor",
+                            "componentClassName": "wpilib.ExpansionHubMotor"
+                          },
+                          "fields": {
+                            "COMPONENT_NAME": "left_motor",
+                            "FUNC": "set_throttle"
+                          },
+                          "inputs": {
+                            "ARG0": {
+                              "shadow": {
+                                "type": "math_number",
+                                "id": "gSDc%KuS:B:vKW9^i21W",
+                                "fields": {
+                                  "NUM": 0
                                 }
                               }
                             }
@@ -596,7 +619,8 @@
     ]
   },
   "mechanisms": [],
-  "components": [
+  "components": [],
+  "privateComponents": [
     {
       "componentId": "qgDL0gW~zbXB(?cuKq+$",
       "name": "left_motor",
@@ -622,7 +646,6 @@
       ]
     }
   ],
-  "privateComponents": [],
   "methods": [
     {
       "methodId": "CbKnw}bDV|Ky-fwW^qa]",
@@ -667,11 +690,15 @@
           "type": ""
         },
         {
-          "name": "left_throttle",
+          "name": "test_speed",
           "type": ""
         },
         {
-          "name": "right_throttle",
+          "name": "left",
+          "type": ""
+        },
+        {
+          "name": "right",
           "type": ""
         }
       ]

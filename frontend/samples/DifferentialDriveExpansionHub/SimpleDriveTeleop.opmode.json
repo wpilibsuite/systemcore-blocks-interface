@@ -94,7 +94,7 @@
                   "mechanismClassName": "drive_train301.DriveTrain301"
                 },
                 "fields": {
-                  "MECHANISM_NAME": "drive",
+                  "MECHANISM_NAME": "drivetrain",
                   "FUNC": "arcade_drive"
                 },
                 "inputs": {

@@ -44,7 +44,7 @@
                   "importModule": "drive_train_expansion_hub_motors"
                 },
                 "fields": {
-                  "NAME": "drive",
+                  "NAME": "drivetrain",
                   "TYPE": "DriveTrainExpansionHubMotors"
                 },
                 "inputs": {
@@ -92,7 +92,7 @@
     {
       "moduleId": "@wRPRE;lME64/:YT1ohe",
       "mechanismId": "WtZyrOmFRU]/(dV_t^$o",
-      "name": "drive",
+      "name": "drivetrain",
       "className": "drive_train_expansion_hub_motors.DriveTrainExpansionHubMotors"
     }
   ],
