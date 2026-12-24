@@ -31,6 +31,13 @@ type ProjectRecord = {
   name: string,
 };
 
+/** An uploaded project that can't be saved with the name of its file. */
+interface UploadToName {
+  /** The name of the file, without the extension. */
+  preferredName: string;
+  files: {[fileName: string]: string};
+}
+
 /** Modal width in pixels. */
 const MODAL_WIDTH = 800;
 
@@ -58,7 +65,6 @@ export default function ProjectManageModal(props: ProjectManageModalProps): Reac
   const { askToCreateVersion, createVersionPrompt } =
       useCreateVersionPrompt(props.setAlertErrorMessage);
   const { token } = Antd.theme.useToken();
-  const [modal, modalContextHolder] = Antd.Modal.useModal();
   const [messageApi, messageContextHolder] = Antd.message.useMessage();
   const [allProjectNames, setAllProjectNames] = React.useState<string[]>([]);
   const [allProjectRecords, setAllProjectRecords] = React.useState<ProjectRecord[]>([]);
@@ -71,6 +77,10 @@ export default function ProjectManageModal(props: ProjectManageModalProps): Reac
   const [conflictExistingName, setConflictExistingName] = React.useState('');
   const [conflictUploadedFiles, setConflictUploadedFiles] = React.useState<{[fileName: string]: string}>({});
   const [conflictPreferredName, setConflictPreferredName] = React.useState('');
+  // The upload that is waiting for the user to enter a name for the project, or null.
+  const [uploadToName, setUploadToName] = React.useState<UploadToName | null>(null);
+  const [uploadName, setUploadName] = React.useState('');
+  const [uploading, setUploading] = React.useState(false);
 
   /**
    * Makes the project the current project, and dismisses the error alert, which could be about a
@@ -299,6 +309,66 @@ export default function ProjectManageModal(props: ProjectManageModalProps): Reac
     }
   };
 
+  /** Returns an unused, valid project name that is similar to the name of an uploaded file. */
+  const suggestUploadName = (preferredName: string): string => {
+    const validName = storageNames.makeValidProjectName(preferredName);
+    const match = validName.match(/^(.+?)(\d+)$/);
+    if (match && allProjectNames.includes(validName)) {
+      // The name already ends with a number, so increment it instead of adding another one.
+      const baseName = match[1];
+      let num = parseInt(match[2], 10) + 1;
+      while (allProjectNames.includes(baseName + num)) num++;
+      return baseName + num;
+    }
+    return storageNames.makeUniqueName(validName, allProjectNames);
+  };
+
+  /** Asks the user for the name to save an uploaded project with. */
+  const openUploadNameModal = (
+      preferredName: string, files: {[fileName: string]: string}): void => {
+    setUploadName(suggestUploadName(preferredName));
+    setUploadToName({ preferredName, files });
+  };
+
+  /** Saves the uploaded files as a new project, and opens it. */
+  const uploadAsProject = async (
+      projectName: string, files: {[fileName: string]: string}): Promise<void> => {
+    if (!props.storage) return;
+    try {
+      await storageProject.uploadProjectFiles(props.storage, projectName, files);
+      await createUploadedVersion(props.storage, projectName);
+      await loadProjectNames(props.storage);
+      const project = await storageProject.fetchProject(props.storage, projectName);
+      openProject(project);
+      messageApi.success(t('UPLOAD_SUCCESS', { projectName }));
+      props.onCancel();
+    } catch (error) {
+      console.error('Error uploading file:', error);
+      props.setAlertErrorMessage(t('UPLOAD_FAILED'));
+    }
+  };
+
+  const isUploadNameValid = storageNames.isValidClassName(uploadName.trim()) &&
+      !allProjectNames.includes(uploadName.trim());
+
+  /** Handles uploading a project with the name that the user entered. */
+  const handleUploadWithName = async (): Promise<void> => {
+    if (!uploadToName || !isUploadNameValid || uploading) {
+      return;
+    }
+    setUploading(true);
+    await uploadAsProject(uploadName.trim(), uploadToName.files);
+    setUploading(false);
+    setUploadToName(null);
+  };
+
+  /** Returns the message that says why the uploaded project needs a different name. */
+  const getUploadNameMessage = (preferredName: string): string => {
+    return storageNames.isValidClassName(preferredName) ?
+      t('PROJECT_NAME_EXISTS', { projectName: preferredName }) :
+      t('INVALID_CLASS_NAME', { name: preferredName });
+  };
+
   /** Handles uploading a previously downloaded project file. */
   const handleUpload = (): void => {
     const input = document.createElement('input');
@@ -348,61 +418,13 @@ export default function ProjectManageModal(props: ProjectManageModalProps): Reac
             }
           }
 
-          // No projectId conflict — proceed with name-based conflict resolution.
-          const existingProjectNames = allProjectNames;
-          const match = preferredName.match(/^(.+?)(\d+)$/);
-          let uploadProjectName: string;
-          if (match && existingProjectNames.includes(preferredName)) {
-            const baseName = match[1];
-            let num = parseInt(match[2], 10) + 1;
-            while (existingProjectNames.includes(baseName + num)) num++;
-            uploadProjectName = baseName + num;
+          // No projectId conflict. Ask for a name if the file name isn't a valid name (for example,
+          // because the browser added ' (1)' to it) or is the name of an existing project.
+          if (!storageNames.isValidClassName(preferredName) ||
+              allProjectNames.includes(preferredName)) {
+            openUploadNameModal(preferredName, uploadedFiles);
           } else {
-            uploadProjectName = storageNames.makeUniqueName(preferredName, existingProjectNames);
-          }
-
-          const doUpload = async (name: string) => {
-            if (!props.storage) return;
-            await storageProject.uploadProjectFiles(props.storage, name, uploadedFiles);
-            await createUploadedVersion(props.storage, name);
-            await loadProjectNames(props.storage);
-            const project = await storageProject.fetchProject(props.storage, name);
-            openProject(project);
-            messageApi.success(t('UPLOAD_SUCCESS', { projectName: name }));
-            props.onCancel();
-          };
-
-          if (existingProjectNames.includes(preferredName)) {
-            let inputValue = uploadProjectName;
-            modal.confirm({
-              title: t('PROJECT_NAME_CONFLICT'),
-              content: (
-                <div>
-                  <p>{t('PROJECT_NAME_EXISTS', { projectName: preferredName })}</p>
-                  <Antd.Input
-                    defaultValue={uploadProjectName}
-                    onChange={(e) => { inputValue = e.target.value.replace(/ /g, '_'); }}
-                  />
-                </div>
-              ),
-              okText: t('UPLOAD'),
-              cancelText: t('CANCEL'),
-              onOk: async () => {
-                try {
-                  await doUpload(inputValue);
-                } catch (error) {
-                  console.error('Error uploading file:', error);
-                  props.setAlertErrorMessage(t('UPLOAD_FAILED'));
-                }
-              },
-            });
-          } else {
-            try {
-              await doUpload(uploadProjectName);
-            } catch (error) {
-              console.error('Error uploading file:', error);
-              props.setAlertErrorMessage(t('UPLOAD_FAILED'));
-            }
+            await uploadAsProject(preferredName, uploadedFiles);
           }
         };
         reader.onerror = () => {
@@ -438,7 +460,6 @@ export default function ProjectManageModal(props: ProjectManageModalProps): Reac
 
   return (
     <>
-      {modalContextHolder}
       {messageContextHolder}
       {createVersionPrompt}
       {conflictOpen && props.storage && (
@@ -451,9 +472,42 @@ export default function ProjectManageModal(props: ProjectManageModalProps): Reac
           storage={props.storage}
           setAlertErrorMessage={props.setAlertErrorMessage}
           onComplete={handleConflictComplete}
+          onNewProjectNameNeeded={(files) => {
+            setConflictOpen(false);
+            openUploadNameModal(conflictPreferredName, files);
+          }}
           onCancel={() => setConflictOpen(false)}
         />
       )}
+      <Antd.Modal
+        title={uploadToName && storageNames.isValidClassName(uploadToName.preferredName) ?
+          t('PROJECT_NAME_CONFLICT') : t('UPLOAD_PROJECT')}
+        open={uploadToName !== null}
+        onCancel={() => setUploadToName(null)}
+        onOk={handleUploadWithName}
+        okText={t('UPLOAD')}
+        okButtonProps={{ disabled: !isUploadNameValid }}
+        cancelText={t('CANCEL')}
+        confirmLoading={uploading}
+      >
+        {uploadToName && (
+          <>
+            <Antd.Alert
+              title={getUploadNameMessage(uploadToName.preferredName)}
+              type="warning"
+              showIcon
+              style={getAlertStyle()}
+            />
+            <ProjectNameComponent
+              newItemName={uploadName}
+              setNewItemName={setUploadName}
+              onAddNewItem={handleUploadWithName}
+              projectNames={allProjectNames}
+            />
+          </>
+        )}
+      </Antd.Modal>
+
       <Antd.Modal
         title={getRenameModalTitle()}
         open={renameModalOpen}
