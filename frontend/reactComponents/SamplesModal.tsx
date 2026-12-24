@@ -62,6 +62,7 @@ type TagFilterMode = 'AND' | 'OR';
  */
 export default function SamplesModal(props: SamplesModalProps): React.JSX.Element {
   const {t, i18n} = I18Next.useTranslation();
+  const { token } = Antd.theme.useToken();
   // The descriptions and tags of library samples are translated here, so that searching and
   // filtering use the text that is shown.
   const samples = React.useMemo<samplesRegistry.Sample[]>(
@@ -240,37 +241,52 @@ export default function SamplesModal(props: SamplesModalProps): React.JSX.Elemen
   const renderSampleList = (): React.JSX.Element => (
     <>
       {renderFilters()}
-      <Antd.List
-        dataSource={filteredSamples}
-        locale={{ emptyText: t('SAMPLES.NO_SAMPLES_FOUND') }}
-        renderItem={(sample) => (
-          <Antd.List.Item
-            onClick={() => handleSelectSample(sample)}
-            style={{ cursor: 'pointer' }}
-          >
-            <Antd.List.Item.Meta
-              title={
-                <Antd.Space size={8}>
-                  {sample.sampleName}
-                  {renderLibraryTag(sample)}
-                </Antd.Space>
-              }
-              description={
-                <>
-                  <div>{sample.description}</div>
-                  {sample.tags.length > 0 && (
-                    <Antd.Space size={[0, 4]} wrap style={{ marginTop: 4 }}>
-                      {sample.tags.map((tag) => (
-                        <Antd.Tag key={tag}>{tag}</Antd.Tag>
-                      ))}
-                    </Antd.Space>
-                  )}
-                </>
-              }
-            />
-          </Antd.List.Item>
-        )}
-      />
+      {filteredSamples.length === 0 ? (
+        <Antd.Empty
+          image={Antd.Empty.PRESENTED_IMAGE_SIMPLE}
+          description={t('SAMPLES.NO_SAMPLES_FOUND')}
+        />
+      ) : (
+        // Listy only lays out the items, so each one is laid out here. It isn't virtual, since
+        // there are only a few samples and the list scrolls with the dialog's body. Its padding
+        // is moved into each item so that the whole row can be clicked.
+        <Antd.Listy<samplesRegistry.Sample>
+          items={filteredSamples}
+          // Samples from different libraries can have the same name.
+          rowKey={(sample) => `${sample.library?.metadata.name ?? ''}/${sample.sampleName}`}
+          virtual={false}
+          styles={{ item: { padding: 0 } }}
+          itemRender={(sample) => (
+            <div
+              role="button"
+              tabIndex={0}
+              onClick={() => handleSelectSample(sample)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  handleSelectSample(sample);
+                }
+              }}
+              style={{ padding: '12px 0', cursor: 'pointer' }}
+            >
+              <Antd.Space size={8} style={{ marginBottom: 4 }}>
+                {sample.sampleName}
+                {renderLibraryTag(sample)}
+              </Antd.Space>
+              <div style={{ color: token.colorTextDescription }}>
+                <div>{sample.description}</div>
+                {sample.tags.length > 0 && (
+                  <Antd.Space size={[0, 4]} wrap style={{ marginTop: 4 }}>
+                    {sample.tags.map((tag) => (
+                      <Antd.Tag key={tag}>{tag}</Antd.Tag>
+                    ))}
+                  </Antd.Space>
+                )}
+              </div>
+            </div>
+          )}
+        />
+      )}
     </>
   );
 
