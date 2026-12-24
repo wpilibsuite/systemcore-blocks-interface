@@ -1,0 +1,102 @@
+{
+  "moduleType": "robot",
+  "moduleId": "hEXHQ^=#y;S!]%3|P{E]",
+  "blocks": {
+    "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+        {
+          "type": "mrc_mechanism_component_holder",
+          "id": "L,5.Yo9)1acwf(.PQ}rq",
+          "x": 10,
+          "y": 10,
+          "deletable": false,
+          "editable": false,
+          "extraState": {
+            "hidePrivateComponents": true
+          },
+          "inputs": {
+            "MECHANISMS": {
+              "block": {
+                "type": "mrc_mechanism",
+                "id": "WtZyrOmFRU]/(dV_t^$o",
+                "extraState": {
+                  "mechanismModuleId": "@wRPRE;lME64/:YT1ohe",
+                  "mechanismId": "WtZyrOmFRU]/(dV_t^$o",
+                  "parameters": [
+                    {
+                      "name": "expansion_hub_motor",
+                      "type": "SYSTEMCORE_USB_PORT__EXPANSION_HUB_MOTOR_PORT",
+                      "defaultValue": "",
+                      "componentId": "qgDL0gW~zbXB(?cuKq+$",
+                      "componentName": "left_motor",
+                      "componentArgsIndex": 0
+                    },
+                    {
+                      "name": "expansion_hub_motor",
+                      "type": "SYSTEMCORE_USB_PORT__EXPANSION_HUB_MOTOR_PORT",
+                      "defaultValue": "",
+                      "componentId": "]~aM_xV|i9L:w-AprgrQ",
+                      "componentName": "right_motor",
+                      "componentArgsIndex": 0
+                    }
+                  ],
+                  "importModule": "drive_train_expansion_hub_motors"
+                },
+                "fields": {
+                  "NAME": "drive",
+                  "TYPE": "DriveTrainExpansionHubMotors"
+                },
+                "inputs": {
+                  "ARG0": {
+                    "shadow": {
+                      "type": "mrc_port",
+                      "id": "H!h0ivx+Lv@|=v*%LARa",
+                      "extraState": {
+                        "portTypes": [
+                          "SYSTEMCORE_USB_PORT",
+                          "EXPANSION_HUB_MOTOR_PORT"
+                        ]
+                      },
+                      "fields": {
+                        "PORT_NUM_0": "0",
+                        "PORT_NUM_1": "0"
+                      }
+                    }
+                  },
+                  "ARG1": {
+                    "shadow": {
+                      "type": "mrc_port",
+                      "id": "m333#x;?rBJ$$3VlEwLU",
+                      "extraState": {
+                        "portTypes": [
+                          "SYSTEMCORE_USB_PORT",
+                          "EXPANSION_HUB_MOTOR_PORT"
+                        ]
+                      },
+                      "fields": {
+                        "PORT_NUM_0": "0",
+                        "PORT_NUM_1": "1"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "mechanisms": [
+    {
+      "moduleId": "@wRPRE;lME64/:YT1ohe",
+      "mechanismId": "WtZyrOmFRU]/(dV_t^$o",
+      "name": "drive",
+      "className": "drive_train_expansion_hub_motors.DriveTrainExpansionHubMotors"
+    }
+  ],
+  "components": [],
+  "privateComponents": [],
+  "methods": []
+}
