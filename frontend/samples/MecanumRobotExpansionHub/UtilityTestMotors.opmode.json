@@ -1,0 +1,263 @@
+{
+  "moduleType": "opmode",
+  "moduleId": "wi97xR[OoV;!N+kq@a|c",
+  "blocks": {
+    "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+        {
+          "type": "mrc_opmode_details",
+          "id": "dS4@0|e]ao/?I`+@??V(",
+          "x": 10,
+          "y": 10,
+          "deletable": false,
+          "fields": {
+            "TYPE": "Utility",
+            "ENABLED": true,
+            "NAME": "",
+            "GROUP": "",
+            "DESCRIPTION": ""
+          },
+          "inputs": {
+            "FOREGROUND_COLOR": {
+              "shadow": {
+                "type": "mrc_get_python_variable",
+                "id": "`W2$=,f|Y:|{4HPt+Hp1",
+                "extraState": {
+                  "varKind": "class",
+                  "moduleOrClassName": "wpiutil.Color",
+                  "varType": "wpiutil.Color",
+                  "importModule": "wpiutil"
+                },
+                "fields": {
+                  "MODULE_OR_CLASS": "Color",
+                  "VAR": "WHITE"
+                }
+              }
+            },
+            "BACKGROUND_COLOR": {
+              "shadow": {
+                "type": "mrc_get_python_variable",
+                "id": "MG7hl*]!=BR,4o)Q.5aX",
+                "extraState": {
+                  "varKind": "class",
+                  "moduleOrClassName": "wpiutil.Color",
+                  "varType": "wpiutil.Color",
+                  "importModule": "wpiutil"
+                },
+                "fields": {
+                  "MODULE_OR_CLASS": "Color",
+                  "VAR": "BLACK"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "mrc_class_method_def",
+          "id": "!$,]/zvI~u/gV0:LV^Kr",
+          "x": 10,
+          "y": 210,
+          "editable": false,
+          "extraState": {
+            "methodId": "!$,]/zvI~u/gV0:LV^Kr",
+            "canChangeSignature": false,
+            "canBeCalledWithinClass": false,
+            "canBeCalledOutsideClass": false,
+            "returnType": "None",
+            "params": []
+          },
+          "fields": {
+            "NAME": "periodic"
+          },
+          "inputs": {
+            "STACK": {
+              "block": {
+                "type": "mrc_call_python_function",
+                "id": "OxdS#iQhpx%G{]i4{f^p",
+                "extraState": {
+                  "functionKind": "static",
+                  "returnType": "None",
+                  "args": [
+                    {
+                      "name": "line",
+                      "type": "str"
+                    }
+                  ],
+                  "importModule": "wpilib_blocks",
+                  "moduleOrClassName": "wpilib_blocks.DriverStationDisplay"
+                },
+                "fields": {
+                  "MODULE_OR_CLASS": "DriverStationDisplay",
+                  "FUNC": "add_line"
+                },
+                "inputs": {
+                  "ARG0": {
+                    "shadow": {
+                      "type": "text",
+                      "id": "z_~tz6$PoQ1HqZ@T0A+A",
+                      "fields": {
+                        "TEXT": "Use the triggers for the front motors"
+                      }
+                    }
+                  }
+                },
+                "next": {
+                  "block": {
+                    "type": "mrc_call_python_function",
+                    "id": "4kYbsAn`rEnF-s`vKb?}",
+                    "extraState": {
+                      "functionKind": "static",
+                      "returnType": "None",
+                      "args": [
+                        {
+                          "name": "line",
+                          "type": "str"
+                        }
+                      ],
+                      "importModule": "wpilib_blocks",
+                      "moduleOrClassName": "wpilib_blocks.DriverStationDisplay"
+                    },
+                    "fields": {
+                      "MODULE_OR_CLASS": "DriverStationDisplay",
+                      "FUNC": "add_line"
+                    },
+                    "inputs": {
+                      "ARG0": {
+                        "shadow": {
+                          "type": "text",
+                          "id": "Ox-t^-tyH_Gw=lpY*|Wq",
+                          "fields": {
+                            "TEXT": "Use the sticks up and down for the back motors"
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "mrc_call_python_function",
+                        "id": "ULx{_YQY;m{cX(5I~5s[",
+                        "extraState": {
+                          "functionKind": "instance_mechanism",
+                          "returnType": "None",
+                          "args": [
+                            {
+                              "name": "front_left_throttle",
+                              "type": ""
+                            },
+                            {
+                              "name": "front_right_throttle",
+                              "type": ""
+                            },
+                            {
+                              "name": "back_left_throttle",
+                              "type": ""
+                            },
+                            {
+                              "name": "back_right_throttle",
+                              "type": ""
+                            }
+                          ],
+                          "actualFunctionName": "test",
+                          "methodId": "d]b=#a{(5$Uje^Kxyjjy",
+                          "mechanismId": "WtZyrOmFRU]/(dV_t^$o",
+                          "mechanismClassName": "drive_train_expansion_hub_motors.DriveTrainExpansionHubMotors"
+                        },
+                        "fields": {
+                          "MECHANISM_NAME": "drivetrain",
+                          "FUNC": "test"
+                        },
+                        "inputs": {
+                          "ARG0": {
+                            "block": {
+                              "type": "mrc_gamepad_analog",
+                              "id": "LY$BVn%E*b2W@J,lDrmZ",
+                              "fields": {
+                                "GAMEPAD_PORT": "0",
+                                "GAMEPAD_AXIS": "4"
+                              }
+                            }
+                          },
+                          "ARG1": {
+                            "block": {
+                              "type": "mrc_gamepad_analog",
+                              "id": "3[gL1B`[l.(oIrhoLMYO",
+                              "fields": {
+                                "GAMEPAD_PORT": "0",
+                                "GAMEPAD_AXIS": "5"
+                              }
+                            }
+                          },
+                          "ARG2": {
+                            "block": {
+                              "type": "math_single",
+                              "id": "]o7/gVU$dS0SO)pOAom%",
+                              "fields": {
+                                "OP": "NEG"
+                              },
+                              "inputs": {
+                                "NUM": {
+                                  "shadow": {
+                                    "type": "math_number",
+                                    "id": "Alp:Ir:IHl@:v}v]ByG.",
+                                    "fields": {
+                                      "NUM": 9
+                                    }
+                                  },
+                                  "block": {
+                                    "type": "mrc_gamepad_analog",
+                                    "id": "_[nx7QxVu;*2~h[e2E$?",
+                                    "fields": {
+                                      "GAMEPAD_PORT": "0",
+                                      "GAMEPAD_AXIS": "1"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "ARG3": {
+                            "block": {
+                              "type": "math_single",
+                              "id": "BOoytS`)Y$?|nLN[N-Vt",
+                              "fields": {
+                                "OP": "NEG"
+                              },
+                              "inputs": {
+                                "NUM": {
+                                  "shadow": {
+                                    "type": "math_number",
+                                    "id": "Alp:Ir:IHl@:v}v]ByG.",
+                                    "fields": {
+                                      "NUM": 9
+                                    }
+                                  },
+                                  "block": {
+                                    "type": "mrc_gamepad_analog",
+                                    "id": "7C$uRWV(y[P,z{02YI~$",
+                                    "fields": {
+                                      "GAMEPAD_PORT": "0",
+                                      "GAMEPAD_AXIS": "3"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "mechanisms": [],
+  "components": [],
+  "privateComponents": [],
+  "methods": []
+}

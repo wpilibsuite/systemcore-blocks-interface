@@ -1,33 +1,13 @@
 {
   "moduleType": "robot",
-  "moduleId": "[Ns_(CUq(rM4H0CjZx24",
+  "moduleId": "hEXHQ^=#y;S!]%3|P{E]",
   "blocks": {
     "blocks": {
       "languageVersion": 0,
       "blocks": [
         {
-          "type": "mrc_class_method_def",
-          "id": "Sw}VeT;Msw9dmKQ9%N$,",
-          "x": 10,
-          "y": 150,
-          "deletable": false,
-          "editable": false,
-          "extraState": {
-            "methodId": "Sw}VeT;Msw9dmKQ9%N$,",
-            "canChangeSignature": false,
-            "canBeCalledWithinClass": false,
-            "canBeCalledOutsideClass": false,
-            "returnType": "None",
-            "params": [],
-            "pythonMethodName": "__init__"
-          },
-          "fields": {
-            "NAME": "init"
-          }
-        },
-        {
           "type": "mrc_mechanism_component_holder",
-          "id": "aUcPsyoX(i!]y3qp+#Zs",
+          "id": "L,5.Yo9)1acwf(.PQ}rq",
           "x": 10,
           "y": 10,
           "deletable": false,
@@ -39,16 +19,16 @@
             "MECHANISMS": {
               "block": {
                 "type": "mrc_mechanism",
-                "id": "l+x,DSm~vop!Msns`Q~h",
+                "id": "WtZyrOmFRU]/(dV_t^$o",
                 "extraState": {
-                  "mechanismModuleId": "Q:KNII-UbYdCU)TKTjHv",
-                  "mechanismId": "l+x,DSm~vop!Msns`Q~h",
+                  "mechanismModuleId": "@wRPRE;lME64/:YT1ohe",
+                  "mechanismId": "WtZyrOmFRU]/(dV_t^$o",
                   "parameters": [
                     {
                       "name": "expansion_hub_motor",
                       "type": "SYSTEMCORE_USB_PORT__EXPANSION_HUB_MOTOR_PORT",
                       "defaultValue": "",
-                      "componentId": "L=[.Zwa0m-wsjV3_V$H-",
+                      "componentId": "qgDL0gW~zbXB(?cuKq+$",
                       "componentName": "front_left_motor",
                       "componentArgsIndex": 0
                     },
@@ -56,7 +36,7 @@
                       "name": "expansion_hub_motor",
                       "type": "SYSTEMCORE_USB_PORT__EXPANSION_HUB_MOTOR_PORT",
                       "defaultValue": "",
-                      "componentId": "vWgSIOFxo!Yr0)~cYNL]",
+                      "componentId": "]~aM_xV|i9L:w-AprgrQ",
                       "componentName": "front_right_motor",
                       "componentArgsIndex": 0
                     },
@@ -64,30 +44,30 @@
                       "name": "expansion_hub_motor",
                       "type": "SYSTEMCORE_USB_PORT__EXPANSION_HUB_MOTOR_PORT",
                       "defaultValue": "",
-                      "componentId": "8QYP);O=X8hi1P*thE@-",
-                      "componentName": "rear_left_motor",
+                      "componentId": "VgxNS?~l${Q[5oZ^071/",
+                      "componentName": "back_left_motor",
                       "componentArgsIndex": 0
                     },
                     {
                       "name": "expansion_hub_motor",
                       "type": "SYSTEMCORE_USB_PORT__EXPANSION_HUB_MOTOR_PORT",
                       "defaultValue": "",
-                      "componentId": "X:x-zpSPSgeZv28MQ96e",
-                      "componentName": "rear_right_motor",
+                      "componentId": "r+80wt3S_Vap]nH9F.w/",
+                      "componentName": "back_right_motor",
                       "componentArgsIndex": 0
                     }
                   ],
-                  "importModule": "mecanum_drive"
+                  "importModule": "drive_train_expansion_hub_motors"
                 },
                 "fields": {
-                  "NAME": "my_mecanum_drive",
-                  "TYPE": "MecanumDrive"
+                  "NAME": "drivetrain",
+                  "TYPE": "DriveTrainExpansionHubMotors"
                 },
                 "inputs": {
                   "ARG0": {
-                    "block": {
+                    "shadow": {
                       "type": "mrc_port",
-                      "id": "u/Bj9d2Xqo{^dB-56Vq%",
+                      "id": "H!h0ivx+Lv@|=v*%LARa",
                       "extraState": {
                         "portTypes": [
                           "SYSTEMCORE_USB_PORT",
@@ -95,17 +75,15 @@
                         ]
                       },
                       "fields": {
-                        "TYPE_0": "usb",
                         "PORT_NUM_0": "0",
-                        "TYPE_1": "motor",
                         "PORT_NUM_1": "0"
                       }
                     }
                   },
                   "ARG1": {
-                    "block": {
+                    "shadow": {
                       "type": "mrc_port",
-                      "id": "a*p]Lu`Yt?iS4Fy[Ly;8",
+                      "id": "m333#x;?rBJ$$3VlEwLU",
                       "extraState": {
                         "portTypes": [
                           "SYSTEMCORE_USB_PORT",
@@ -113,17 +91,15 @@
                         ]
                       },
                       "fields": {
-                        "TYPE_0": "usb",
                         "PORT_NUM_0": "0",
-                        "TYPE_1": "motor",
                         "PORT_NUM_1": "1"
                       }
                     }
                   },
                   "ARG2": {
-                    "block": {
+                    "shadow": {
                       "type": "mrc_port",
-                      "id": "uF%$Z]6|gvJcZGy5YdTm",
+                      "id": "s:eb%n-5`}f^Zzr/)@fs",
                       "extraState": {
                         "portTypes": [
                           "SYSTEMCORE_USB_PORT",
@@ -131,17 +107,15 @@
                         ]
                       },
                       "fields": {
-                        "TYPE_0": "usb",
                         "PORT_NUM_0": "0",
-                        "TYPE_1": "motor",
                         "PORT_NUM_1": "2"
                       }
                     }
                   },
                   "ARG3": {
-                    "block": {
+                    "shadow": {
                       "type": "mrc_port",
-                      "id": "8PWW3)mq=yA7K]=VkAXM",
+                      "id": "{NpA!vg7Zrl:frQ^zad?",
                       "extraState": {
                         "portTypes": [
                           "SYSTEMCORE_USB_PORT",
@@ -149,9 +123,7 @@
                         ]
                       },
                       "fields": {
-                        "TYPE_0": "usb",
                         "PORT_NUM_0": "0",
-                        "TYPE_1": "motor",
                         "PORT_NUM_1": "3"
                       }
                     }
@@ -166,14 +138,13 @@
   },
   "mechanisms": [
     {
-      "moduleId": "Q:KNII-UbYdCU)TKTjHv",
-      "mechanismId": "l+x,DSm~vop!Msns`Q~h",
-      "name": "my_mecanum_drive",
-      "className": "mecanum_drive.MecanumDrive"
+      "moduleId": "@wRPRE;lME64/:YT1ohe",
+      "mechanismId": "WtZyrOmFRU]/(dV_t^$o",
+      "name": "drivetrain",
+      "className": "drive_train_expansion_hub_motors.DriveTrainExpansionHubMotors"
     }
   ],
   "components": [],
   "privateComponents": [],
-  "events": [],
   "methods": []
 }
