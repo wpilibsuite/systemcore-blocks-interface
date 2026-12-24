@@ -127,6 +127,12 @@ export default function ProjectManageModal(props: ProjectManageModalProps): Reac
     }
   };
 
+  /** Returns true if the name is a valid project name that isn't already used. */
+  const isAvailableProjectName = (projectName: string): boolean => {
+    return storageNames.isValidClassName(projectName.trim()) &&
+        !allProjectNames.includes(projectName.trim());
+  };
+
   /** Handles renaming a project. */
   const handleRename = async (origProjectName: string, newProjectName: string): Promise<void> => {
     if (!props.storage) {
@@ -348,12 +354,9 @@ export default function ProjectManageModal(props: ProjectManageModalProps): Reac
     }
   };
 
-  const isUploadNameValid = storageNames.isValidClassName(uploadName.trim()) &&
-      !allProjectNames.includes(uploadName.trim());
-
   /** Handles uploading a project with the name that the user entered. */
   const handleUploadWithName = async (): Promise<void> => {
-    if (!uploadToName || !isUploadNameValid || uploading) {
+    if (!uploadToName || !isAvailableProjectName(uploadName) || uploading) {
       return;
     }
     setUploading(true);
@@ -486,7 +489,7 @@ export default function ProjectManageModal(props: ProjectManageModalProps): Reac
         onCancel={() => setUploadToName(null)}
         onOk={handleUploadWithName}
         okText={t('UPLOAD')}
-        okButtonProps={{ disabled: !isUploadNameValid }}
+        okButtonProps={{ disabled: !isAvailableProjectName(uploadName) }}
         cancelText={t('CANCEL')}
         confirmLoading={uploading}
       >
@@ -514,10 +517,11 @@ export default function ProjectManageModal(props: ProjectManageModalProps): Reac
         onCancel={() => setRenameModalOpen(false)}
         onOk={() => {
           if (currentRecord) {
-            handleRename(currentRecord.name, name);
+            handleRename(currentRecord.name, name.trim());
           }
         }}
         okText={t('RENAME')}
+        okButtonProps={{ disabled: !isAvailableProjectName(name) }}
         cancelText={t('CANCEL')}
       >
         {currentRecord && (
@@ -526,7 +530,7 @@ export default function ProjectManageModal(props: ProjectManageModalProps): Reac
             setNewItemName={setName}
             onAddNewItem={() => {
               if (currentRecord) {
-                handleRename(currentRecord.name, name);
+                handleRename(currentRecord.name, name.trim());
               }
             }}
             projectNames={allProjectNames}
@@ -540,10 +544,11 @@ export default function ProjectManageModal(props: ProjectManageModalProps): Reac
         onCancel={() => setCopyModalOpen(false)}
         onOk={() => {
           if (currentRecord) {
-            handleCopy(currentRecord.name, name);
+            handleCopy(currentRecord.name, name.trim());
           }
         }}
         okText={t('COPY')}
+        okButtonProps={{ disabled: !isAvailableProjectName(name) }}
         cancelText={t('CANCEL')}
       >
         {currentRecord && (
@@ -552,7 +557,7 @@ export default function ProjectManageModal(props: ProjectManageModalProps): Reac
             setNewItemName={setName}
             onAddNewItem={() => {
               if (currentRecord) {
-                handleCopy(currentRecord.name, name);
+                handleCopy(currentRecord.name, name.trim());
               }
             }}
             projectNames={allProjectNames}
