@@ -280,6 +280,7 @@ const CLASS_METHOD_DEF = {
     
     // Update all mrc_get_parameter blocks to recheck validity
     checkParameterBlocks(this.getInputTargetBlock(INPUT_STACK));
+    checkParameterBlocks(this.getInputTargetBlock(INPUT_RETURN));
   },
   decompose: function (this: ClassMethodDefBlock, workspace: Blockly.Workspace) {
     const parameterNames: string[] = [];
@@ -297,16 +298,19 @@ const CLASS_METHOD_DEF = {
     }
   },
   mrcRenameParameter: function (this: ClassMethodDefBlock, oldName: string, newName: string) {
-    const nextBlock = this.getInputTargetBlock(INPUT_STACK);
-    if (nextBlock) {
-      findConnectedBlocksOfType(nextBlock, MRC_GET_PARAMETER_BLOCK_NAME).forEach((block) => {
+    [INPUT_STACK, INPUT_RETURN].forEach((inputName) => {
+      const targetBlock = this.getInputTargetBlock(inputName);
+      if (!targetBlock) {
+        return;
+      }
+      findConnectedBlocksOfType(targetBlock, MRC_GET_PARAMETER_BLOCK_NAME).forEach((block) => {
         // TODO(lizlooney): add methods getParameterName and setParameterName to GetParameterBlock
         // in mrc_get_parameter.ts and call them here.
         if (block.getFieldValue('PARAMETER_NAME') === oldName) {
           block.setFieldValue(newName, 'PARAMETER_NAME');
         }
       });
-    }
+    });
   },
   mrcUpdateParams: function (this: ClassMethodDefBlock) {
     if (this.mrcParameters.length > 0) {
