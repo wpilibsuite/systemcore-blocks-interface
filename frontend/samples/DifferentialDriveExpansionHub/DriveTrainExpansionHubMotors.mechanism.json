@@ -538,12 +538,12 @@
                               }
                             ],
                             "tooltip": "Sets the throttle.\n\n:param throttle: The throttle where -1 indicates full reverse and 1\n                 indicates full forward.\n                 @Common This is one of the commonly used methods for this class",
-                            "componentId": "qgDL0gW~zbXB(?cuKq+$",
-                            "componentName": "left_motor",
+                            "componentId": "]~aM_xV|i9L:w-AprgrQ",
+                            "componentName": "right_motor",
                             "componentClassName": "wpilib.ExpansionHubMotor"
                           },
                           "fields": {
-                            "COMPONENT_NAME": "left_motor",
+                            "COMPONENT_NAME": "right_motor",
                             "FUNC": "set_throttle"
                           },
                           "inputs": {
@@ -580,12 +580,12 @@
                               }
                             ],
                             "tooltip": "Sets the throttle.\n\n:param throttle: The throttle where -1 indicates full reverse and 1\n                 indicates full forward.\n                 @Common This is one of the commonly used methods for this class",
-                            "componentId": "qgDL0gW~zbXB(?cuKq+$",
-                            "componentName": "left_motor",
+                            "componentId": "]~aM_xV|i9L:w-AprgrQ",
+                            "componentName": "right_motor",
                             "componentClassName": "wpilib.ExpansionHubMotor"
                           },
                           "fields": {
-                            "COMPONENT_NAME": "left_motor",
+                            "COMPONENT_NAME": "right_motor",
                             "FUNC": "set_throttle"
                           },
                           "inputs": {
