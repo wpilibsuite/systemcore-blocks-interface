@@ -263,10 +263,22 @@ export function unescapeFromEditing(text) {
 
 /**
  * The columns of a review spreadsheet (see makeReviewRows), in order. The last one holds a hash of
- * the English text and the translation when the file was exported (see hashMessage), so that an
- * old file can't undo a translation that changed after it was exported.
+ * the English text and the translation when the file was exported (see makeExportedHash), so that
+ * an old file can't undo a translation that changed after it was exported.
  */
 export const CSV_COLUMNS = ['key', 'english', 'translation', 'reviewed', 'exported_hash'];
+
+/**
+ * Returns the value of the exported_hash column for a message: its hash (see hashMessage) with an
+ * h in front of it. Without the h, a spreadsheet program would read some hashes as numbers and
+ * change them (09875e89 would become 9.87E+92, and 00637392 would become 637392).
+ * @param {unknown} englishText
+ * @param {unknown} translation
+ * @returns {string}
+ */
+function makeExportedHash(englishText, translation) {
+  return `h${hashMessage(englishText, translation)}`;
+}
 
 /** The values of the reviewed column, in lowercase, that mark a row as reviewed. */
 export const REVIEWED_VALUES = ['x', 'yes', 'y', 'true', '1', '\u2713', '\u2714'];
@@ -400,7 +412,7 @@ export function makeReviewRows(english, translations, reviewed) {
     ...Object.keys(translations).filter((key) => keySet.has(key)).map((key) => {
       const englishText = getEnglishText(key, english);
       return [key, String(englishText), String(translations[key]), '',
-        hashMessage(englishText, translations[key])];
+        makeExportedHash(englishText, translations[key])];
     }),
   ];
 }
@@ -409,7 +421,8 @@ export function makeReviewRows(english, translations, reviewed) {
  * Applies a review spreadsheet (see makeReviewRows) to a language. Each row whose reviewed column
  * has one of REVIEWED_VALUES (like "x" or "yes") is marked as reviewed, with the translation in
  * its translation column, which may have been edited. Rows whose reviewed column has one of
- * NOT_REVIEWED_VALUES (like nothing or "FALSE") are left as they are, and empty rows are skipped.
+ * NOT_REVIEWED_VALUES (like nothing or "FALSE") are left as they are. Rows that are empty, or have
+ * only one of NOT_REVIEWED_VALUES in the reviewed column, are skipped.
  *
  * Nothing is applied if any row has a problem: a key that isn't a translated message, a key that
  * is in the file twice, a reviewed column with another value, English text or a translation that
@@ -445,10 +458,13 @@ export function applyReviewRows(english, messages, reviewed, rows) {
   const changes = [];
   for (const [i, row] of rows.slice(1).entries()) {
     const rowNumber = i + 2;
-    if (isEmptyRow(row)) {
+    const cell = (name) => row[columns[name]] ?? '';
+    const reviewedValue = cell('reviewed').trim().toLowerCase();
+    // Google Sheets saves a blank row with an unticked checkbox as ",,,FALSE,".
+    if (NOT_REVIEWED_VALUES.includes(reviewedValue) &&
+        isEmptyRow(row.toSpliced(columns.reviewed, 1))) {
       continue;
     }
-    const cell = (name) => row[columns[name]] ?? '';
     const key = cell('key').trim();
     if (!translatedKeys.has(key)) {
       result.problems.push(`Row ${rowNumber}: ${key || '(no key)'} isn't a translated message.`);
@@ -459,7 +475,6 @@ export function applyReviewRows(english, messages, reviewed, rows) {
       continue;
     }
     seen.add(key);
-    const reviewedValue = cell('reviewed').trim().toLowerCase();
     if (NOT_REVIEWED_VALUES.includes(reviewedValue)) {
       result.skipped.push(key);
       continue;
@@ -477,7 +492,7 @@ export function applyReviewRows(english, messages, reviewed, rows) {
           'review it in a new export.');
       continue;
     }
-    const currentHash = hashMessage(getEnglishText(key, english), translations[key]);
+    const currentHash = makeExportedHash(getEnglishText(key, english), translations[key]);
     if (cell('exported_hash').trim() !== currentHash) {
       result.problems.push(`Row ${rowNumber}: the translation of ${key} has changed in the ` +
           'locale file since this file was exported, maybe by someone else\'s review, so saving ' +

@@ -21,9 +21,9 @@
 //                        a file that already exists.
 //   import <lang> <file> Reads a CSV file made by export, saved as UTF-8, back in. Each row with
 //                        x (or yes, true, or a check mark) in its reviewed column is saved with
-//                        its translation, which may have been edited, and marked reviewed. Nothing is saved if any row has a problem,
-//                        like a translation without the same placeholders as the English text.
-//                        Then shows its status.
+//                        its translation, which may have been edited, and marked reviewed. Nothing
+//                        is saved if any row has a problem, like a translation without the same
+//                        placeholders as the English text. Then shows its status.
 //
 // Each language's review file is frontend/i18n/review/<lang>.json (see review.mjs). A message
 // needs review again when its English text or its translation changes.

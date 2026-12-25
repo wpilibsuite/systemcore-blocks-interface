@@ -215,7 +215,22 @@ describe('translation review', () => {
       'BLOCKLY.TOOLTIP.START_STEPS', 'BLOCKLY.TOOLTIP.STOP_STEPS',
     ]);
     expect(rows[2]).toEqual(['ITEMS_two', '{{count}} items', 'שני פריטים', '',
-      hashMessage('{{count}} items', 'שני פריטים')]);
+      `h${hashMessage('{{count}} items', 'שני פריטים')}`]);
+  });
+
+  test('a spreadsheet program cannot read an exported hash as a number', () => {
+    // A spreadsheet program would change this hash to 9.87E+92.
+    const english = {NOT_FOUND: 'Attributions file not found.'};
+    const spanish = {NOT_FOUND: 'Archivo de atribuciones no encontrado.'};
+    expect(hashMessage(english.NOT_FOUND, spanish.NOT_FOUND)).toBe('09875e89');
+    const rows = parseCsv(formatCsv(makeReviewRows(english, spanish, {})));
+    expect(rows[1][4]).toBe('h09875e89');
+    rows[1][3] = 'x';
+    const result = applyReviewRows(english, spanish, {}, rows);
+    expect(result.problems).toEqual([]);
+    expect(result.accepted).toEqual(['NOT_FOUND']);
+    // The review file has the hash without the h.
+    expect(result.reviewed).toEqual({NOT_FOUND: '09875e89'});
   });
 
   const HEBREW_FILE = {
@@ -239,8 +254,8 @@ describe('translation review', () => {
     row('BLOCKLY.START_STEPS')[3] = 'TRUE';
     // Google Sheets saves an unticked checkbox as FALSE.
     row('BLOCKLY.TOOLTIP.START_STEPS')[3] = 'FALSE';
-    // A blank row is skipped.
-    rows.splice(2, 0, ['', '', '', '', '']);
+    // Blank rows are skipped, also with an unticked checkbox.
+    rows.splice(2, 0, ['', '', '', '', ''], ['', '', '', 'FALSE', '']);
     const result = applyReviewRows(ENGLISH, HEBREW_FILE, {}, rows);
     expect(result.problems).toEqual([]);
     expect(result.accepted).toEqual(['OK']);
@@ -279,14 +294,17 @@ describe('translation review', () => {
     row('JUMP')[3] = 'x';
     row('BLOCKLY.TOOLTIP.START_STEPS')[3] = 'maybe';
     rows.push(['NO_SUCH_KEY', 'x', 'x', 'x', 'x']);
+    // A row without a key isn't blank if it's marked reviewed.
+    rows.push(['', '', '', 'TRUE', '']);
     const result = applyReviewRows(english, file, {}, rows);
     expect(result.messages).toBe(file);
     expect(result.reviewed).toEqual({});
-    expect(result.problems).toHaveLength(4);
+    expect(result.problems).toHaveLength(5);
     expect(result.problems.find((p) => p.includes('START_STEPS:'))).toContain('"maybe"');
     expect(result.problems.some((p) => p.includes('English text'))).toBe(true);
     expect(result.problems.some((p) => p.includes('placeholders'))).toBe(true);
     expect(result.problems.some((p) => p.includes('NO_SUCH_KEY'))).toBe(true);
+    expect(result.problems.some((p) => p.includes('(no key)'))).toBe(true);
     expect(applyReviewRows(english, file, {}, [...rows.slice(0, 2), rows[1]]).problems[0])
         .toContain('more than once');
     expect(applyReviewRows(english, file, {}, [['key', 'translation']]).problems[0])
