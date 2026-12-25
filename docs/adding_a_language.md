@@ -107,6 +107,38 @@ that doesn't can't be accepted, only modified or skipped, and a modified one isn
 placeholders are right. In plural forms (keys ending in `_one`, `_other`, and so on) `{{count}}`
 can be left out or added, since some languages need that.
 
+### Reviewing in a spreadsheet
+
+To review in a spreadsheet instead, for example when more than one person is reviewing at the same
+time, export the messages that need review to a CSV file:
+
+```bash
+npm run translation-review export is
+```
+
+This writes `translation-review-is.csv` (give a file name after the language code to write it
+somewhere else; a file that already exists isn't replaced). Open it in a spreadsheet program such
+as Excel or Google Sheets. For each message that is right, put `x` (or `yes`, `true`, or a check
+mark) in its `reviewed` column. To fix a translation, edit it in the `translation` column and mark
+it reviewed too. Leave `reviewed` empty (or `no`, `false`) for messages that still need review.
+Other columns, like one for notes, can be added and are ignored. Don't change the `key`, `english`,
+or `exported_hash` columns.
+
+Save it as **CSV UTF-8** (in Excel, File > Save As > CSV UTF-8; Excel's semicolon-separated CSV
+works too) and import it:
+
+```bash
+npm run translation-review import is translation-review-is.csv
+```
+
+Each row marked reviewed is saved in `is.json` and marked as reviewed. The placeholders are checked
+as above. If any row has a problem, nothing is saved and every problem is listed with its row
+number, so it can be fixed and imported again. Problems include a translation without the right
+placeholders, a `reviewed` value that isn't one of the ones above, and a message whose English text
+or translation has changed since the file was exported (for example, by someone else's import).
+Such a row has to be reviewed again in a new export, so that an old file can't undo a newer
+translation.
+
 The changes to `is.json` and its review file go in the same PR. Who reviewed them is in the git
 history. Only a native speaker should review translations.
 

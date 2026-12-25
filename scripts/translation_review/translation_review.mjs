@@ -2,8 +2,8 @@
 
 // Keeps track of which translations have been reviewed by a native speaker.
 //
-// Usage: node scripts/translation_review/translation_review.mjs <lang> | status [<lang>...]
-//    or: npm run translation-review <lang> | status [<lang>...]
+// Usage: node scripts/translation_review/translation_review.mjs <command>
+//    or: npm run translation-review <command>
 //
 //   <lang>               Goes through the messages in <lang> that need review, one at a time. For
 //                        each, press a to accept it (mark it reviewed), m to modify the
@@ -13,6 +13,17 @@
 //                        reviewed and how many need review. Adds a __TODO__ note to the locale
 //                        file of a language that has messages that need review, and removes it
 //                        from one that doesn't.
+//   export <lang> [<file>]
+//                        Writes the messages in <lang> that need review to a CSV file (by default
+//                        translation-review-<lang>.csv), with the columns key, english,
+//                        translation, reviewed, and exported_hash, so that they can be reviewed
+//                        in a spreadsheet, by more than one person at a time. It doesn't replace
+//                        a file that already exists.
+//   import <lang> <file> Reads a CSV file made by export, saved as UTF-8, back in. Each row with
+//                        x (or yes, true, or a check mark) in its reviewed column is saved with
+//                        its translation, which may have been edited, and marked reviewed. Nothing
+//                        is saved if any row has a problem, like a translation without the same
+//                        placeholders as the English text. Then shows its status.
 //
 // Each language's review file is frontend/i18n/review/<lang>.json (see review.mjs). A message
 // needs review again when its English text or its translation changes.
@@ -25,14 +36,18 @@ import readline from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import {
   SOURCE_LANGUAGE,
+  applyReviewRows,
   NOTE_KEY,
   escapeForEditing,
   flattenMessages,
+  formatCsv,
   formatLocaleFile,
   getEnglishText,
   getPlaceholderProblem,
   getReviewStatus,
+  makeReviewRows,
   markReviewed,
+  parseCsv,
   setMessage,
   unescapeFromEditing,
   updateNote,
@@ -42,11 +57,18 @@ const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
 const LOCALES_DIR = path.join(ROOT_DIR, 'frontend/i18n/locales');
 const REVIEW_DIR = path.join(ROOT_DIR, 'frontend/i18n/review');
 
-const USAGE = `Usage: npm run translation-review <lang> | status [<lang>...]
+const USAGE = `Usage: npm run translation-review <lang>
+   or: npm run translation-review status [<lang>...]
+   or: npm run translation-review export <lang> [<file>]
+   or: npm run translation-review import <lang> <file>
 
-  <lang>               Goes through the messages in <lang> that need review, one at a time, to
-                       accept, modify, or skip each one.
-  status [<lang>...]   How many messages need review. Adds or removes the __TODO__ notes.`;
+  <lang>                  Goes through the messages in <lang> that need review, one at a time,
+                          to accept, modify, or skip each one.
+  status [<lang>...]      How many messages need review. Adds or removes the __TODO__ notes.
+  export <lang> [<file>]  Writes the messages in <lang> that need review to a CSV file, to review
+                          in a spreadsheet. The file is translation-review-<lang>.csv by default.
+  import <lang> <file>    Saves the rows of the CSV file that have x in their reviewed column,
+                          and marks them reviewed.`;
 
 function fail(message) {
   console.error(message);
@@ -277,6 +299,65 @@ async function review(code) {
   printSummary(code, counts);
 }
 
+function exportCsv(code, file = `translation-review-${code}.csv`) {
+  checkLanguage(code);
+  const {english, translations, reviewed} = load(code);
+  const rows = makeReviewRows(english, translations, reviewed);
+  if (rows.length === 1) {
+    console.log(`No messages in ${code}.json need review.`);
+    return;
+  }
+  if (fs.existsSync(file)) {
+    fail(`${file} already exists, and it may have someone's review in it, so it wasn't ` +
+        'replaced. Import it first, or give another file name after the language code.');
+  }
+  fs.writeFileSync(file, formatCsv(rows));
+  console.log(`Wrote ${count(rows.length - 1, 'message')} that need review to ${file}. ` +
+      'Review them in a spreadsheet, put x in the reviewed column of each one that is right ' +
+      'or that you fixed, save it as "CSV UTF-8", and then run:\n' +
+      `    npm run translation-review import ${code} ${file}`);
+}
+
+function importCsv(code, file) {
+  checkLanguage(code);
+  if (!fs.existsSync(file)) {
+    fail(`There is no file ${file}.`);
+  }
+  let text;
+  try {
+    text = new TextDecoder('utf-8', {fatal: true}).decode(fs.readFileSync(file));
+  } catch {
+    fail(`${file} isn't saved as UTF-8, so its letters can't be read correctly. Save it again ` +
+        'as "CSV UTF-8" (in Excel, File > Save As > CSV UTF-8) and import it again.');
+  }
+  let rows;
+  try {
+    rows = parseCsv(text);
+  } catch (error) {
+    fail(`${file} isn't a CSV file that can be read: ${error.message}`);
+  }
+  const {english, reviewed} = load(code);
+  const messages = readJson(localeFile(code));
+  const result = applyReviewRows(english, messages, reviewed, rows);
+  if (result.problems.length) {
+    fail(`Nothing was saved, because ${file} has ` +
+        `${result.problems.length === 1 ? 'a problem' : 'problems'}:\n` +
+        result.problems.map((problem) => `  ${problem}`).join('\n'));
+  }
+  if (result.messages !== messages) {
+    fs.writeFileSync(localeFile(code), formatLocaleFile(result.messages));
+  }
+  if (result.reviewed !== reviewed) {
+    fs.mkdirSync(REVIEW_DIR, {recursive: true});
+    fs.writeFileSync(reviewFile(code), JSON.stringify(result.reviewed, null, 2) + '\n');
+  }
+  printSummary(code, {
+    accepted: result.accepted.length,
+    modified: result.modified.length,
+    skipped: result.skipped.length,
+  });
+}
+
 function printSummary(code, counts) {
   console.log(`Accepted ${counts.accepted}, modified ${counts.modified}, ` +
       `and skipped ${counts.skipped} of the messages in ${code}.json.`);
@@ -286,6 +367,10 @@ function printSummary(code, counts) {
 const args = process.argv.slice(2);
 if (args[0] === 'status') {
   status(args.slice(1));
+} else if (args[0] === 'export' && (args.length === 2 || args.length === 3)) {
+  exportCsv(args[1], args[2]);
+} else if (args[0] === 'import' && args.length === 3) {
+  importCsv(args[1], args[2]);
 } else if (args.length === 1 && !args[0].startsWith('-')) {
   await review(args[0]);
 } else {

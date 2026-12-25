@@ -7,8 +7,10 @@
  */
 import { describe, expect, test } from 'vitest';
 import {
+  applyReviewRows,
   escapeForEditing,
   flattenMessages,
+  formatCsv,
   getEnglishText,
   getPlaceholderProblem,
   getPlaceholders,
@@ -16,6 +18,8 @@ import {
   hashMessage,
   markReviewed,
   makeNote,
+  makeReviewRows,
+  parseCsv,
   setMessage,
   unescapeFromEditing,
   updateNote,
@@ -167,5 +171,143 @@ describe('translation review', () => {
     expect(escaped).not.toContain('\n');
     expect(escaped).toBe('First line\\nC:\\\\path\\\\n');
     expect(unescapeFromEditing(escaped)).toBe(text);
+  });
+
+  test('CSV files keep commas, quotes, and newlines in their cells', () => {
+    const rows = [
+      ['key', 'english', 'translation', 'reviewed'],
+      ['A', 'Say "hi", then go.', 'Önce "merhaba" de, sonra git.', ''],
+      ['B', 'First line\nSecond line', 'İlk satır\nİkinci satır', 'x'],
+    ];
+    const text = formatCsv(rows);
+    expect(text.startsWith('\ufeff')).toBe(true);
+    expect(parseCsv(text)).toEqual(rows);
+    // A spreadsheet program may save it without quotes, with \n line endings, or without the
+    // byte order mark, and may leave empty rows at the end.
+    expect(parseCsv('key,english\nA,"x, y"\n\n,,\n')).toEqual([['key', 'english'], ['A', 'x, y']]);
+    expect(parseCsv('a,,c\r\n')).toEqual([['a', '', 'c']]);
+    expect(() => parseCsv('a,"b')).toThrow();
+    // Excel uses semicolons in languages with a decimal comma.
+    expect(parseCsv('key;english\r\nA;"1,5; 2"\r\n')).toEqual([['key', 'english'], ['A', '1,5; 2']]);
+    // A program that changes every line ending also changes the ones inside a cell.
+    expect(parseCsv('"a\r\nb",c\r\n')).toEqual([['a\nb', 'c']]);
+    // Empty rows in the middle are kept, so that row numbers stay right.
+    expect(parseCsv('a\n,,\nb\n')).toEqual([['a'], ['', '', ''], ['b']]);
+  });
+
+  test('values that look like formulas are escaped in CSV files', () => {
+    const rows = [['+ Component', '=SUM(A1)', '-1', '@me', "'quoted", 'plain']];
+    const text = formatCsv(rows);
+    expect(text).toContain(`"'+ Component"`);
+    expect(text).toContain(`"'=SUM(A1)"`);
+    expect(text).toContain(`"'quoted"`);
+    expect(parseCsv(text)).toEqual(rows);
+    // A spreadsheet program may take the ' off when it saves the file.
+    expect(parseCsv('+ Component,x\n')).toEqual([['+ Component', 'x']]);
+  });
+
+  test('the review spreadsheet has the messages that need review', () => {
+    const reviewed = markReviewed(ENGLISH, HEBREW, {}, 'OK');
+    const rows = makeReviewRows(ENGLISH, HEBREW, reviewed);
+    expect(rows[0]).toEqual(['key', 'english', 'translation', 'reviewed', 'exported_hash']);
+    expect(rows.map((row) => row[0]).slice(1)).toEqual([
+      'ITEMS_one', 'ITEMS_two', 'ITEMS_other', 'BLOCKLY.START_STEPS',
+      'BLOCKLY.TOOLTIP.START_STEPS', 'BLOCKLY.TOOLTIP.STOP_STEPS',
+    ]);
+    expect(rows[2]).toEqual(['ITEMS_two', '{{count}} items', 'שני פריטים', '',
+      `h${hashMessage('{{count}} items', 'שני פריטים')}`]);
+  });
+
+  test('a spreadsheet program cannot read an exported hash as a number', () => {
+    // A spreadsheet program would change this hash to 9.87E+92.
+    const english = {NOT_FOUND: 'Attributions file not found.'};
+    const spanish = {NOT_FOUND: 'Archivo de atribuciones no encontrado.'};
+    expect(hashMessage(english.NOT_FOUND, spanish.NOT_FOUND)).toBe('09875e89');
+    const rows = parseCsv(formatCsv(makeReviewRows(english, spanish, {})));
+    expect(rows[1][4]).toBe('h09875e89');
+    rows[1][3] = 'x';
+    const result = applyReviewRows(english, spanish, {}, rows);
+    expect(result.problems).toEqual([]);
+    expect(result.accepted).toEqual(['NOT_FOUND']);
+    // The review file has the hash without the h.
+    expect(result.reviewed).toEqual({NOT_FOUND: '09875e89'});
+  });
+
+  const HEBREW_FILE = {
+    __TODO__: 'These strings need review.',
+    OK: 'אישור',
+    BLOCKLY: {
+      START_STEPS: 'התחל צעדים',
+      TOOLTIP: {START_STEPS: 'מתחיל את הצעדים.', STOP_STEPS: 'עוצר את הצעדים.'},
+    },
+  };
+
+  /** Returns the rows of an exported review spreadsheet, as they are read back in. */
+  const exportRows = (english: typeof ENGLISH, file: typeof HEBREW_FILE) =>
+    parseCsv(formatCsv(makeReviewRows(english, flattenMessages(file), {})));
+
+  test('importing saves and marks only the rows marked reviewed', () => {
+    const rows = exportRows(ENGLISH, HEBREW_FILE);
+    const row = (key: string) => rows.find((r) => r[0] === key)!;
+    row('OK')[3] = 'x';
+    row('BLOCKLY.START_STEPS')[2] = 'התחלת צעדים';
+    row('BLOCKLY.START_STEPS')[3] = 'TRUE';
+    // Google Sheets saves an unticked checkbox as FALSE.
+    row('BLOCKLY.TOOLTIP.START_STEPS')[3] = 'FALSE';
+    // Blank rows are skipped, also with an unticked checkbox.
+    rows.splice(2, 0, ['', '', '', '', ''], ['', '', '', 'FALSE', '']);
+    const result = applyReviewRows(ENGLISH, HEBREW_FILE, {}, rows);
+    expect(result.problems).toEqual([]);
+    expect(result.accepted).toEqual(['OK']);
+    expect(result.modified).toEqual(['BLOCKLY.START_STEPS']);
+    expect(result.skipped).toEqual(['BLOCKLY.TOOLTIP.START_STEPS', 'BLOCKLY.TOOLTIP.STOP_STEPS']);
+    expect(flattenMessages(result.messages)['BLOCKLY.START_STEPS']).toBe('התחלת צעדים');
+    expect(HEBREW_FILE.BLOCKLY.START_STEPS).toBe('התחל צעדים');
+    const status = getReviewStatus(ENGLISH, flattenMessages(result.messages), result.reviewed);
+    expect(status.reviewed).toEqual(['OK', 'BLOCKLY.START_STEPS']);
+  });
+
+  test('an old spreadsheet cannot undo a translation that changed after it was exported', () => {
+    const rowsA = exportRows(ENGLISH, HEBREW_FILE);
+    const rowsB = exportRows(ENGLISH, HEBREW_FILE);
+    rowsA[1][2] = 'בסדר';
+    rowsA[1][3] = 'x';
+    const afterA = applyReviewRows(ENGLISH, HEBREW_FILE, {}, rowsA);
+    expect(afterA.modified).toEqual(['OK']);
+    rowsB[1][3] = 'x';
+    const afterB = applyReviewRows(ENGLISH, afterA.messages, afterA.reviewed, rowsB);
+    expect(afterB.problems).toHaveLength(1);
+    expect(afterB.problems[0]).toContain('changed in the locale file');
+    expect(afterB.messages).toBe(afterA.messages);
+  });
+
+  test('importing saves nothing if any row has a problem', () => {
+    const english = {...ENGLISH, JUMP: 'Jump to {{step}}.'};
+    const file = {...HEBREW_FILE, JUMP: 'קפוץ אל {{step}}.'};
+    const rows = exportRows(english, file);
+    const row = (key: string) => rows.find((r) => r[0] === key)!;
+    rows[0] = rows[0].map((name) => name.toUpperCase()).concat(['Notes']);
+    row('OK')[3] = 'x';
+    row('BLOCKLY.START_STEPS')[1] = 'start the steps';
+    row('BLOCKLY.START_STEPS')[3] = 'x';
+    row('JUMP')[2] = 'קפוץ';
+    row('JUMP')[3] = 'x';
+    row('BLOCKLY.TOOLTIP.START_STEPS')[3] = 'maybe';
+    rows.push(['NO_SUCH_KEY', 'x', 'x', 'x', 'x']);
+    // A row without a key isn't blank if it's marked reviewed.
+    rows.push(['', '', '', 'TRUE', '']);
+    const result = applyReviewRows(english, file, {}, rows);
+    expect(result.messages).toBe(file);
+    expect(result.reviewed).toEqual({});
+    expect(result.problems).toHaveLength(5);
+    expect(result.problems.find((p) => p.includes('START_STEPS:'))).toContain('"maybe"');
+    expect(result.problems.some((p) => p.includes('English text'))).toBe(true);
+    expect(result.problems.some((p) => p.includes('placeholders'))).toBe(true);
+    expect(result.problems.some((p) => p.includes('NO_SUCH_KEY'))).toBe(true);
+    expect(result.problems.some((p) => p.includes('(no key)'))).toBe(true);
+    expect(applyReviewRows(english, file, {}, [...rows.slice(0, 2), rows[1]]).problems[0])
+        .toContain('more than once');
+    expect(applyReviewRows(english, file, {}, [['key', 'translation']]).problems[0])
+        .toContain('english, reviewed, exported_hash');
   });
 });
