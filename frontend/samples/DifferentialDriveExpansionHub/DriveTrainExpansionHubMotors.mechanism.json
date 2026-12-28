@@ -1,0 +1,707 @@
+{
+  "moduleType": "mechanism",
+  "moduleId": "@wRPRE;lME64/:YT1ohe",
+  "blocks": {
+    "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+        {
+          "type": "mrc_class_method_def",
+          "id": "W18vJ8M-D4b$cdajA^8F",
+          "x": 10,
+          "y": 170,
+          "deletable": false,
+          "editable": false,
+          "extraState": {
+            "methodId": "W18vJ8M-D4b$cdajA^8F",
+            "canChangeSignature": false,
+            "canBeCalledWithinClass": false,
+            "canBeCalledOutsideClass": false,
+            "returnType": "None",
+            "params": [],
+            "pythonMethodName": "__init__"
+          },
+          "fields": {
+            "NAME": "init"
+          },
+          "inputs": {
+            "STACK": {
+              "block": {
+                "type": "mrc_call_python_function",
+                "id": "HByUkT:QYX5.8M|P_a6}",
+                "extraState": {
+                  "functionKind": "instance_component",
+                  "returnType": "None",
+                  "args": [
+                    {
+                      "name": "reversed",
+                      "type": "bool"
+                    }
+                  ],
+                  "tooltip": "Sets if the motor and encoder should be reversed.\n\n:param reversed: True to reverse the motor and encoder, false otherwise",
+                  "componentId": "qgDL0gW~zbXB(?cuKq+$",
+                  "componentName": "left_motor",
+                  "componentClassName": "wpilib.ExpansionHubMotor"
+                },
+                "fields": {
+                  "COMPONENT_NAME": "left_motor",
+                  "FUNC": "set_reversed"
+                },
+                "inputs": {
+                  "ARG0": {
+                    "shadow": {
+                      "type": "logic_boolean",
+                      "id": "f!(**MLk^9px:/44M)kL",
+                      "fields": {
+                        "BOOL": "TRUE"
+                      }
+                    }
+                  }
+                },
+                "next": {
+                  "block": {
+                    "type": "variables_set",
+                    "id": "46.~rlD$PnXq`NrpfIDI",
+                    "fields": {
+                      "VAR": {
+                        "id": "|*duh-~Nd`ZRBqrU(qoD"
+                      }
+                    },
+                    "inputs": {
+                      "VALUE": {
+                        "block": {
+                          "type": "mrc_call_python_function",
+                          "id": "t3[W/Lc]KlBL]vIqSaMM",
+                          "extraState": {
+                            "functionKind": "constructor",
+                            "returnType": "wpilib.DifferentialDrive",
+                            "args": [
+                              {
+                                "name": "left_motor",
+                                "type": "wpilib.MotorController"
+                              },
+                              {
+                                "name": "right_motor",
+                                "type": "wpilib.MotorController"
+                              }
+                            ],
+                            "tooltip": "Construct a DifferentialDrive.\n\nTo pass multiple motors per side, use CAN motor controller followers or\nPWMMotorController::AddFollower(). If a motor needs to be inverted, do so\nbefore passing it in.\n\n:param left_motor:  Left motor.\n:param right_motor: Right motor.",
+                            "importModule": "wpilib",
+                            "moduleOrClassName": "wpilib.DifferentialDrive"
+                          },
+                          "fields": {
+                            "MODULE_OR_CLASS": "DifferentialDrive"
+                          },
+                          "inputs": {
+                            "ARG0": {
+                              "block": {
+                                "type": "mrc_component_reference",
+                                "id": "Io|RUF:5ncG|hfk1a:@k",
+                                "extraState": {
+                                  "componentId": "qgDL0gW~zbXB(?cuKq+$",
+                                  "mechanismId": "",
+                                  "componentName": "left_motor",
+                                  "componentClassName": "wpilib.ExpansionHubMotor"
+                                },
+                                "fields": {
+                                  "COMPONENT_NAME": "left_motor",
+                                  "COMPONENT_CLASS_NAME": "ExpansionHubMotor"
+                                }
+                              }
+                            },
+                            "ARG1": {
+                              "block": {
+                                "type": "mrc_component_reference",
+                                "id": "4eH]r$g#Gh{=/_O^PG$r",
+                                "extraState": {
+                                  "componentId": "]~aM_xV|i9L:w-AprgrQ",
+                                  "mechanismId": "",
+                                  "componentName": "right_motor",
+                                  "componentClassName": "wpilib.ExpansionHubMotor"
+                                },
+                                "fields": {
+                                  "COMPONENT_NAME": "right_motor",
+                                  "COMPONENT_CLASS_NAME": "ExpansionHubMotor"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "mrc_mechanism_component_holder",
+          "id": "5bV0iJk6NJfn/8|`/q?9",
+          "x": 10,
+          "y": 10,
+          "deletable": false,
+          "editable": false,
+          "extraState": {
+            "hideMechanisms": true
+          },
+          "inputs": {
+            "PRIVATE_COMPONENTS": {
+              "block": {
+                "type": "mrc_component",
+                "id": "qgDL0gW~zbXB(?cuKq+$",
+                "extraState": {
+                  "componentId": "qgDL0gW~zbXB(?cuKq+$",
+                  "params": [
+                    {
+                      "name": "expansion_hub_motor",
+                      "type": "SYSTEMCORE_USB_PORT__EXPANSION_HUB_MOTOR_PORT",
+                      "defaultValue": ""
+                    }
+                  ],
+                  "importModule": "wpilib",
+                  "className": "wpilib.ExpansionHubMotor",
+                  "tooltip": "Constructs a motor at the requested channel on a specific USB port.\n\n:param usb_id:  The USB port ID the hub is connected to\n:param channel: The motor channel"
+                },
+                "fields": {
+                  "NAME": "left_motor",
+                  "TYPE": "ExpansionHubMotor"
+                },
+                "next": {
+                  "block": {
+                    "type": "mrc_component",
+                    "id": "]~aM_xV|i9L:w-AprgrQ",
+                    "extraState": {
+                      "componentId": "]~aM_xV|i9L:w-AprgrQ",
+                      "params": [
+                        {
+                          "name": "expansion_hub_motor",
+                          "type": "SYSTEMCORE_USB_PORT__EXPANSION_HUB_MOTOR_PORT",
+                          "defaultValue": ""
+                        }
+                      ],
+                      "importModule": "wpilib",
+                      "className": "wpilib.ExpansionHubMotor",
+                      "tooltip": "Constructs a motor at the requested channel on a specific USB port.\n\n:param usb_id:  The USB port ID the hub is connected to\n:param channel: The motor channel"
+                    },
+                    "fields": {
+                      "NAME": "right_motor",
+                      "TYPE": "ExpansionHubMotor"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "mrc_class_method_def",
+          "id": "CbKnw}bDV|Ky-fwW^qa]",
+          "x": 10,
+          "y": 410,
+          "extraState": {
+            "methodId": "CbKnw}bDV|Ky-fwW^qa]",
+            "canChangeSignature": true,
+            "canBeCalledWithinClass": true,
+            "canBeCalledOutsideClass": true,
+            "returnType": "None",
+            "params": [
+              {
+                "name": "forward",
+                "type": ""
+              },
+              {
+                "name": "left",
+                "type": ""
+              }
+            ]
+          },
+          "fields": {
+            "NAME": "arcade_drive",
+            "PARAM_forward": "forward",
+            "PARAM_left": "left"
+          },
+          "inputs": {
+            "STACK": {
+              "block": {
+                "type": "mrc_call_python_function",
+                "id": "939?0Z~:!;`NdFpfb6gg",
+                "extraState": {
+                  "functionKind": "instance_variable",
+                  "returnType": "None",
+                  "args": [
+                    {
+                      "name": "x_velocity",
+                      "type": "float"
+                    },
+                    {
+                      "name": "z_rotation",
+                      "type": "float"
+                    },
+                    {
+                      "name": "square_inputs",
+                      "type": "bool"
+                    }
+                  ],
+                  "tooltip": "Arcade drive method for differential drive platform.\n\nNote: Some drivers may prefer inverted rotation controls. This can be done\nby negating the value passed for rotation.\n\n:param x_velocity:    The velocity at which the robot should drive along the X\n                      axis [-1.0..1.0]. Forward is positive.\n:param z_rotation:    The rotation rate of the robot around the Z axis\n                      [-1.0..1.0]. Counterclockwise is positive.\n:param square_inputs: If set, decreases the input sensitivity at low\n                      velocities.\n                      @Common This is one of the commonly used methods for this class",
+                  "moduleOrClassName": "wpilib.DifferentialDrive"
+                },
+                "fields": {
+                  "VAR": {
+                    "id": "|*duh-~Nd`ZRBqrU(qoD"
+                  },
+                  "FUNC": "arcade_drive"
+                },
+                "inputs": {
+                  "ARG0": {
+                    "shadow": {
+                      "type": "math_number",
+                      "id": "__mt!!I4=ukB`gs@IcaR",
+                      "fields": {
+                        "NUM": 0
+                      }
+                    },
+                    "block": {
+                      "type": "mrc_get_parameter",
+                      "id": "gp=jVTySu9c.)z_(/3+F",
+                      "fields": {
+                        "PARAMETER_NAME": "forward"
+                      }
+                    }
+                  },
+                  "ARG1": {
+                    "shadow": {
+                      "type": "math_number",
+                      "id": "2.,xeF%%I,_e(CgFyS=I",
+                      "fields": {
+                        "NUM": 0
+                      }
+                    },
+                    "block": {
+                      "type": "mrc_get_parameter",
+                      "id": "Uqn/OID`NnKC{%7jPKI=",
+                      "fields": {
+                        "PARAMETER_NAME": "left"
+                      }
+                    }
+                  },
+                  "ARG2": {
+                    "shadow": {
+                      "type": "logic_boolean",
+                      "id": "uh1i{Af,i4y?(jY/jE`*",
+                      "fields": {
+                        "BOOL": "TRUE"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "mrc_class_method_def",
+          "id": "XnGBCaYKK:XY6r;A)t|~",
+          "x": 10,
+          "y": 610,
+          "extraState": {
+            "methodId": "XnGBCaYKK:XY6r;A)t|~",
+            "canChangeSignature": true,
+            "canBeCalledWithinClass": true,
+            "canBeCalledOutsideClass": true,
+            "returnType": "None",
+            "params": []
+          },
+          "fields": {
+            "NAME": "stop"
+          },
+          "inputs": {
+            "STACK": {
+              "block": {
+                "type": "mrc_call_python_function",
+                "id": "{G{Ini3:)=7pZOFDh?E,",
+                "extraState": {
+                  "functionKind": "instance_variable",
+                  "returnType": "None",
+                  "args": [
+                    {
+                      "name": "x_velocity",
+                      "type": "float"
+                    },
+                    {
+                      "name": "z_rotation",
+                      "type": "float"
+                    },
+                    {
+                      "name": "square_inputs",
+                      "type": "bool"
+                    }
+                  ],
+                  "tooltip": "Arcade drive method for differential drive platform.\n\nNote: Some drivers may prefer inverted rotation controls. This can be done\nby negating the value passed for rotation.\n\n:param x_velocity:    The velocity at which the robot should drive along the X\n                      axis [-1.0..1.0]. Forward is positive.\n:param z_rotation:    The rotation rate of the robot around the Z axis\n                      [-1.0..1.0]. Counterclockwise is positive.\n:param square_inputs: If set, decreases the input sensitivity at low\n                      velocities.\n                      @Common This is one of the commonly used methods for this class",
+                  "moduleOrClassName": "wpilib.DifferentialDrive"
+                },
+                "fields": {
+                  "VAR": {
+                    "id": "|*duh-~Nd`ZRBqrU(qoD"
+                  },
+                  "FUNC": "arcade_drive"
+                },
+                "inputs": {
+                  "ARG0": {
+                    "shadow": {
+                      "type": "math_number",
+                      "id": "2*;jZwvu`[8l!|ux@#o:",
+                      "fields": {
+                        "NUM": 0
+                      }
+                    }
+                  },
+                  "ARG1": {
+                    "shadow": {
+                      "type": "math_number",
+                      "id": "XWz2hKCTL0$k:O.D}}Z%",
+                      "fields": {
+                        "NUM": 0
+                      }
+                    }
+                  },
+                  "ARG2": {
+                    "shadow": {
+                      "type": "logic_boolean",
+                      "id": "ME;FDm{Q2;.dFDw5$N89",
+                      "fields": {
+                        "BOOL": "TRUE"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "mrc_class_method_def",
+          "id": "d]b=#a{(5$Uje^Kxyjjy",
+          "x": 10,
+          "y": 810,
+          "extraState": {
+            "methodId": "d]b=#a{(5$Uje^Kxyjjy",
+            "canChangeSignature": true,
+            "canBeCalledWithinClass": true,
+            "canBeCalledOutsideClass": true,
+            "returnType": "None",
+            "params": [
+              {
+                "name": "test_speed",
+                "type": ""
+              },
+              {
+                "name": "left",
+                "type": ""
+              },
+              {
+                "name": "right",
+                "type": ""
+              }
+            ]
+          },
+          "fields": {
+            "NAME": "test",
+            "PARAM_test_speed": "test_speed",
+            "PARAM_left": "left",
+            "PARAM_right": "right"
+          },
+          "inputs": {
+            "STACK": {
+              "block": {
+                "type": "controls_if",
+                "id": "5kzjQD7$CEkOuv,*!fBe",
+                "extraState": {
+                  "hasElse": true
+                },
+                "inputs": {
+                  "IF0": {
+                    "block": {
+                      "type": "mrc_get_parameter",
+                      "id": "POR^@5U{.w6QIrFC1|TJ",
+                      "fields": {
+                        "PARAMETER_NAME": "left"
+                      }
+                    }
+                  },
+                  "DO0": {
+                    "block": {
+                      "type": "mrc_call_python_function",
+                      "id": "YOmEDkI%fg:*{pWc$WJY",
+                      "extraState": {
+                        "functionKind": "instance_component",
+                        "returnType": "None",
+                        "args": [
+                          {
+                            "name": "throttle",
+                            "type": "float"
+                          }
+                        ],
+                        "tooltip": "Sets the throttle.\n\n:param throttle: The throttle where -1 indicates full reverse and 1\n                 indicates full forward.\n                 @Common This is one of the commonly used methods for this class",
+                        "componentId": "qgDL0gW~zbXB(?cuKq+$",
+                        "componentName": "left_motor",
+                        "componentClassName": "wpilib.ExpansionHubMotor"
+                      },
+                      "fields": {
+                        "COMPONENT_NAME": "left_motor",
+                        "FUNC": "set_throttle"
+                      },
+                      "inputs": {
+                        "ARG0": {
+                          "shadow": {
+                            "type": "math_number",
+                            "id": "8cO2qC24|%Jp$NXM:Q7;",
+                            "fields": {
+                              "NUM": 0
+                            }
+                          },
+                          "block": {
+                            "type": "mrc_get_parameter",
+                            "id": "77]%56tdPx{hMu/[4r`#",
+                            "fields": {
+                              "PARAMETER_NAME": "test_speed"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "ELSE": {
+                    "block": {
+                      "type": "mrc_call_python_function",
+                      "id": ",P`WTNUK-q/q#^O!AWz6",
+                      "extraState": {
+                        "functionKind": "instance_component",
+                        "returnType": "None",
+                        "args": [
+                          {
+                            "name": "throttle",
+                            "type": "float"
+                          }
+                        ],
+                        "tooltip": "Sets the throttle.\n\n:param throttle: The throttle where -1 indicates full reverse and 1\n                 indicates full forward.\n                 @Common This is one of the commonly used methods for this class",
+                        "componentId": "qgDL0gW~zbXB(?cuKq+$",
+                        "componentName": "left_motor",
+                        "componentClassName": "wpilib.ExpansionHubMotor"
+                      },
+                      "fields": {
+                        "COMPONENT_NAME": "left_motor",
+                        "FUNC": "set_throttle"
+                      },
+                      "inputs": {
+                        "ARG0": {
+                          "shadow": {
+                            "type": "math_number",
+                            "id": "@{$!.z7R(h}-A4}y+)W/",
+                            "fields": {
+                              "NUM": 0
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "next": {
+                  "block": {
+                    "type": "controls_if",
+                    "id": "55gv/1Oz|;Eeb2AJ[cU+",
+                    "extraState": {
+                      "hasElse": true
+                    },
+                    "inputs": {
+                      "IF0": {
+                        "block": {
+                          "type": "mrc_get_parameter",
+                          "id": "j|gkk-u(2(h9nIfAfU?r",
+                          "fields": {
+                            "PARAMETER_NAME": "right"
+                          }
+                        }
+                      },
+                      "DO0": {
+                        "block": {
+                          "type": "mrc_call_python_function",
+                          "id": "BP(^C%E1IOXUdBLT}ZxI",
+                          "extraState": {
+                            "functionKind": "instance_component",
+                            "returnType": "None",
+                            "args": [
+                              {
+                                "name": "throttle",
+                                "type": "float"
+                              }
+                            ],
+                            "tooltip": "Sets the throttle.\n\n:param throttle: The throttle where -1 indicates full reverse and 1\n                 indicates full forward.\n                 @Common This is one of the commonly used methods for this class",
+                            "componentId": "]~aM_xV|i9L:w-AprgrQ",
+                            "componentName": "right_motor",
+                            "componentClassName": "wpilib.ExpansionHubMotor"
+                          },
+                          "fields": {
+                            "COMPONENT_NAME": "right_motor",
+                            "FUNC": "set_throttle"
+                          },
+                          "inputs": {
+                            "ARG0": {
+                              "shadow": {
+                                "type": "math_number",
+                                "id": "CX)[Rz`ebO8S]Y%`;Z4u",
+                                "fields": {
+                                  "NUM": 0
+                                }
+                              },
+                              "block": {
+                                "type": "mrc_get_parameter",
+                                "id": "0l}|=A(*B9v#yOTT?sRr",
+                                "fields": {
+                                  "PARAMETER_NAME": "test_speed"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "ELSE": {
+                        "block": {
+                          "type": "mrc_call_python_function",
+                          "id": "ah%O,Nc7mO13/mNPYCMH",
+                          "extraState": {
+                            "functionKind": "instance_component",
+                            "returnType": "None",
+                            "args": [
+                              {
+                                "name": "throttle",
+                                "type": "float"
+                              }
+                            ],
+                            "tooltip": "Sets the throttle.\n\n:param throttle: The throttle where -1 indicates full reverse and 1\n                 indicates full forward.\n                 @Common This is one of the commonly used methods for this class",
+                            "componentId": "]~aM_xV|i9L:w-AprgrQ",
+                            "componentName": "right_motor",
+                            "componentClassName": "wpilib.ExpansionHubMotor"
+                          },
+                          "fields": {
+                            "COMPONENT_NAME": "right_motor",
+                            "FUNC": "set_throttle"
+                          },
+                          "inputs": {
+                            "ARG0": {
+                              "shadow": {
+                                "type": "math_number",
+                                "id": "gSDc%KuS:B:vKW9^i21W",
+                                "fields": {
+                                  "NUM": 0
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "variables": [
+      {
+        "name": "my_differential_drive",
+        "id": "|*duh-~Nd`ZRBqrU(qoD",
+        "type": "wpilib.DifferentialDrive"
+      }
+    ]
+  },
+  "mechanisms": [],
+  "components": [],
+  "privateComponents": [
+    {
+      "componentId": "qgDL0gW~zbXB(?cuKq+$",
+      "name": "left_motor",
+      "className": "wpilib.ExpansionHubMotor",
+      "args": [
+        {
+          "name": "expansion_hub_motor",
+          "type": "SYSTEMCORE_USB_PORT__EXPANSION_HUB_MOTOR_PORT",
+          "defaultValue": ""
+        }
+      ]
+    },
+    {
+      "componentId": "]~aM_xV|i9L:w-AprgrQ",
+      "name": "right_motor",
+      "className": "wpilib.ExpansionHubMotor",
+      "args": [
+        {
+          "name": "expansion_hub_motor",
+          "type": "SYSTEMCORE_USB_PORT__EXPANSION_HUB_MOTOR_PORT",
+          "defaultValue": ""
+        }
+      ]
+    }
+  ],
+  "methods": [
+    {
+      "methodId": "CbKnw}bDV|Ky-fwW^qa]",
+      "visibleName": "arcade_drive",
+      "pythonName": "arcade_drive",
+      "returnType": "None",
+      "args": [
+        {
+          "name": "self",
+          "type": ""
+        },
+        {
+          "name": "forward",
+          "type": ""
+        },
+        {
+          "name": "left",
+          "type": ""
+        }
+      ]
+    },
+    {
+      "methodId": "XnGBCaYKK:XY6r;A)t|~",
+      "visibleName": "stop",
+      "pythonName": "stop",
+      "returnType": "None",
+      "args": [
+        {
+          "name": "self",
+          "type": ""
+        }
+      ]
+    },
+    {
+      "methodId": "d]b=#a{(5$Uje^Kxyjjy",
+      "visibleName": "test",
+      "pythonName": "test",
+      "returnType": "None",
+      "args": [
+        {
+          "name": "self",
+          "type": ""
+        },
+        {
+          "name": "test_speed",
+          "type": ""
+        },
+        {
+          "name": "left",
+          "type": ""
+        },
+        {
+          "name": "right",
+          "type": ""
+        }
+      ]
+    }
+  ]
+}
