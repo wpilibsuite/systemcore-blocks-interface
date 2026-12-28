@@ -184,7 +184,9 @@ def _createPWMMotorControllerComponent(class_name: str) -> component.Component:
     component_args=[
       createArgData('smart_io_port', 'SYSTEMCORE_SMART_IO_PORT'),
     ],
-     # TODO: decide which methods are common.
+    # TODO: Remove common_method_names when common PWMMotorController methods
+    # have doc strings with @Common markers. The methods named here may not
+    # actually be the common ones.
     common_method_names=[
       'get_inverted',
       'get_throttle',
@@ -205,12 +207,6 @@ _DICT_COMPONENTS = {
     component_args=[
       createArgData('smart_io_port', 'SYSTEMCORE_SMART_IO_PORT'),
     ],
-     # TODO: decide which methods are common.
-    common_method_names=[
-      'set_color_order',
-      'set_length',
-      'set_start',
-    ],
   ),
   'wpilib.AnalogEncoder': component.Component('wpilib.AnalogEncoder',
     expected_constructor_arg_names=[
@@ -222,11 +218,6 @@ _DICT_COMPONENTS = {
       createArgData('full_range', '', '1.0'),
       createArgData('expected_zero', '', '0.0'),
     ],
-     # TODO: decide which methods are common.
-    common_method_names=[
-      'get',
-      'set_inverted',
-    ],
   ),
   'wpilib.AnalogPotentiometer': component.Component('wpilib.AnalogPotentiometer',
     expected_constructor_arg_names=[
@@ -237,10 +228,6 @@ _DICT_COMPONENTS = {
       createArgData('full_range', ''),
       createArgData('offset', ''),
     ],
-     # TODO: decide which methods are common.
-    common_method_names=[
-      'get'
-    ],
   ),
   'wpilib.DigitalInput': component.Component('wpilib.DigitalInput',
     expected_constructor_arg_names=[
@@ -248,10 +235,6 @@ _DICT_COMPONENTS = {
     ],
     component_args=[
       createArgData('smart_io_port', 'SYSTEMCORE_SMART_IO_PORT'),
-    ],
-     # TODO: decide which methods are common.
-    common_method_names=[
-      'get',
     ],
   ),
   'wpilib.DutyCycleEncoder': component.Component('wpilib.DutyCycleEncoder',
@@ -264,7 +247,9 @@ _DICT_COMPONENTS = {
       createArgData('full_range', '', '1'),
       createArgData('expected_zero', '', '0'),
     ],
-     # TODO: decide which methods are common.
+    # TODO: Remove common_method_names when common DutyCycleEncoder methods
+    # have doc strings with @Common markers. The methods named here may not
+    # actually be the common ones.
     common_method_names=[
       'get',
       'is_connected',
@@ -278,18 +263,6 @@ _DICT_COMPONENTS = {
     component_args=[
       createArgData('expansion_hub_motor', 'SYSTEMCORE_USB_PORT__EXPANSION_HUB_MOTOR_PORT'),
     ],
-     # TODO: decide which methods are common.
-    common_method_names=[
-      'get_encoder_position',
-      'get_encoder_velocity',
-      'is_hub_connected',
-      'reset_encoder',
-      'set_enabled',
-      'set_position_setpoint',
-      'set_reversed',
-      'set_throttle',
-      'set_velocity_setpoint',
-    ],
   ),
   'wpilib.ExpansionHubServo': component.Component('wpilib.ExpansionHubServo',
     expected_constructor_arg_names=[
@@ -298,15 +271,6 @@ _DICT_COMPONENTS = {
     component_args=[
       createArgData('expansion_hub_servo', 'SYSTEMCORE_USB_PORT__EXPANSION_HUB_SERVO_PORT'),
     ],
-     # TODO: decide which methods are common.
-    common_method_names=[
-      'is_hub_connected',
-      'set_angle',
-      'set_angle_range',
-      'set_enabled',
-      'set_position',
-      'set_reversed',
-    ],
   ),
   'wpilib.OnboardIMU': component.Component('wpilib.OnboardIMU',
     expected_constructor_arg_names=[
@@ -314,20 +278,6 @@ _DICT_COMPONENTS = {
     ],
     component_args=[
       createArgData('mount_orientation', ''),
-    ],
-     # TODO: decide which methods are common.
-    common_method_names=[
-      'get_accel_x',
-      'get_accel_y',
-      'get_accel_z',
-      'get_angle_x',
-      'get_angle_y',
-      'get_angle_z',
-      'get_gyro_rate_x',
-      'get_gyro_rate_y',
-      'get_gyro_rate_z',
-      'get_yaw',
-      'reset_yaw',
     ],
   ),
   'wpilib_drivers.GoBildaPinpoint': component.Component('wpilib_drivers.GoBildaPinpoint',
@@ -339,7 +289,9 @@ _DICT_COMPONENTS = {
       # constructor's default value is always right.
       createArgData('i2c_port', 'SYSTEMCORE_I2C_PORT'),
     ],
-     # TODO: decide which methods are common.
+    # TODO: Remove common_method_names when common GoBildaPinpoint methods
+    # have doc strings with @Common markers. The methods named here may not
+    # actually be the common ones.
     common_method_names=[
       'get_device_status',
       'get_heading',
@@ -364,7 +316,9 @@ _DICT_COMPONENTS = {
       # constructor's default value is always right.
       createArgData('i2c_port', 'SYSTEMCORE_I2C_PORT'),
     ],
-     # TODO: decide which methods are common.
+    # TODO: Remove common_method_names when common RevColorSensorV2 methods
+    # have doc strings with @Common markers. The methods named here may not
+    # actually be the common ones.
     common_method_names=[
       'get_color',
       'get_distance',
@@ -387,7 +341,9 @@ _DICT_COMPONENTS = {
     alternative_component_args=[[
       createArgData('name', '', "'limelight'"),
     ]],
-     # TODO: decide which methods are common.
+    # TODO: Remove common_method_names when common Limelight methods
+    # have doc strings with @Common markers. The methods named here may not
+    # actually be the common ones.
     common_method_names=[
       'get_latest_results',
       'get_pose_estimate',
@@ -1028,7 +984,7 @@ class JsonGenerator:
     blocks will use."""
     # TODO(lizlooney): Replace _DICT_COMPONENTS and the following temporary fake
     # code with code that looks at doc string and/or parameter type aliases to
-    # tell whether this is a component and what the args are.
+    # tell whether class_data represents a component and what the args are.
 
     class_name = class_data[_KEY_CLASS_NAME]
 
@@ -1059,16 +1015,30 @@ class JsonGenerator:
         print('ERROR: failed to find expected constructor with args named '
             f'{component.get_expected_constructor_arg_names()} for {class_name}',
             file=sys.stderr)
-      common_method_names = dict.fromkeys(component.get_common_method_names(), False)
-      for function_data in class_data[_KEY_INSTANCE_METHODS]:
-        method_name = function_data[_KEY_FUNCTION_NAME]
-        if method_name in common_method_names:
-          function_data[_KEY_IS_COMMON] = True
-          # Mark this method as found so we can report ones that weren't found below.
-          common_method_names[method_name] = True
-      for method_name, found in common_method_names.items():
-        if not common_method_names[method_name]:
-          print(f'ERROR: failed to find expected method named {method_name} in {class_name}',
+      common_method_names = [
+          function_data[_KEY_FUNCTION_NAME]
+          for function_data in class_data[_KEY_INSTANCE_METHODS]
+          if function_data.get(_KEY_IS_COMMON, False)
+      ]
+      if len(common_method_names) == 0:
+        common_method_names = component.get_common_method_names()
+        if len(common_method_names) == 0:
+          print(f'ERROR: {class_name} has no methods marked common and ' +
+              'no hardcoded common method names.',
+              file=sys.stderr)
+        else:
+          print(f'WARNING: {class_name} has no methods marked common. ' +
+              'Using hardcoded common method names.',
+              file=sys.stderr)
+          for function_data in class_data[_KEY_INSTANCE_METHODS]:
+            method_name = function_data[_KEY_FUNCTION_NAME]
+            if method_name in common_method_names:
+              function_data[_KEY_IS_COMMON] = True
+      else:
+        if len(component.get_common_method_names()) > 0:
+          print(f'WARNING: {class_name} has {len(common_method_names)} ' +
+              'methods marked common: {common_method_names}. Hardcoded ' +
+              'common method names will not be used.',
               file=sys.stderr)
 
   def _processClasses(self):

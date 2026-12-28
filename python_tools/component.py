@@ -15,9 +15,11 @@ _DEFAULT = 'defaultValue'
 _PORT_TYPE_DELIMITER = '__'
 
 class Component:
-  def __init__(self, class_name: str, expected_constructor_arg_names: [str], component_args: [], common_method_names: [str],
-               alternative_component_args: [] = [], tooltip: str = '',
-               default_name: str = ''):
+  def __init__(self, class_name: str, expected_constructor_arg_names: [str], component_args: [],
+      common_method_names: [str] = [],
+      alternative_component_args: [] = [],
+      tooltip: str = '',
+      default_name: str = ''):
     """alternative_component_args is a list of other component_args for the same constructor. Each
     one makes another component block, for a constructor arg that can be filled in in more than one
     way, like a camera that is chosen by its USB port or by its name.
