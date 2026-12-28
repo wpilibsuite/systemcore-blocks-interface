@@ -9,6 +9,9 @@ import { setInstalledLibraries } from '../frontend/libraries/library_registry';
 import { buildLibraryTree } from '../frontend/libraries/library_tree';
 import { addPythonDataToolboxes } from '../frontend/libraries/python_data_toolboxes';
 import * as python from '../frontend/blocks/utils/python';
+import { getAllPossibleComponents } from '../frontend/blocks/mrc_component';
+import { varNameForType } from '../frontend/blocks/utils/variable';
+import { ModuleType } from '../frontend/storage/module';
 import * as samplesRegistry from '../frontend/samples/samples_registry';
 import { getLibraryToolbox } from '../frontend/toolbox/library_toolbox';
 import * as robotPyToolbox from '../frontend/toolbox/robotpy_toolbox';
@@ -282,6 +285,36 @@ describe('normalizeComponentClass', () => {
         [{ name: 'smart_io_port', type: 'SYSTEMCORE_SMART_IO_PORT', defaultValue: '' }]);
     expect(classData.instanceMethods[0].tooltip).toBe('');
     expect(classData.instanceMethods[0].args[0].defaultValue).toBe('');
+  });
+});
+
+describe('component default name', () => {
+  const getSuggestedNames = async (component: any): Promise<string[]> => {
+    const library = await blocksLib.parseBlocksLib(
+        await makeLib({ ...await validEntries(), 'components/sensor.json': component }));
+    setInstalledLibraries([library]);
+    try {
+      const classData = python.getClassData(component.className)!;
+      const [block] = getAllPossibleComponents(ModuleType.ROBOT, true, [classData]) as any[];
+      return [block.fields.NAME, varNameForType(component.className)];
+    } finally {
+      setInstalledLibraries([]);
+    }
+  };
+  const component = {
+    ...COMPONENT,
+    className: 'demo_pkg.CANcoder',
+    instanceMethods: [],
+  };
+
+  test('is used for the suggested names', async () => {
+    expect(await getSuggestedNames({ ...component, defaultName: 'cancoder' }))
+        .toEqual(['my_cancoder', 'my_cancoder']);
+  });
+
+  test('is made from the class name if it is left out', async () => {
+    expect(await getSuggestedNames(component)).toEqual(['my_ca_ncoder', 'my_ca_ncoder']);
+    expect(await getSuggestedNames(COMPONENT)).toEqual(['my_sensor', 'my_sensor']);
   });
 });
 

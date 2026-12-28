@@ -16,18 +16,24 @@ _PORT_TYPE_DELIMITER = '__'
 
 class Component:
   def __init__(self, class_name: str, expected_constructor_arg_names: [str], component_args: [], common_method_names: [str],
-               alternative_component_args: [] = [], tooltip: str = ''):
+               alternative_component_args: [] = [], tooltip: str = '',
+               default_name: str = ''):
     """alternative_component_args is a list of other component_args for the same constructor. Each
     one makes another component block, for a constructor arg that can be filled in in more than one
     way, like a camera that is chosen by its USB port or by its name.
 
     tooltip replaces the constructor's tooltip on the block for component_args. The blocks for
-    alternative_component_args keep the constructor's tooltip."""
+    alternative_component_args keep the constructor's tooltip.
+
+    default_name is the snake_case name that Blocks makes suggested names from, like cancoder for
+    my_cancoder. It is only needed if the one made from the class name would be wrong, like
+    ca_ncoder for CANcoder."""
     self._class_name = class_name
     self._expected_constructor_arg_names = expected_constructor_arg_names
     self._list_of_component_args = [component_args, *alternative_component_args]
     self._common_method_names = common_method_names
     self._tooltip = tooltip
+    self._default_name = default_name
 
   def matches_constructor_args(self, actual_args: []) -> bool:
     if len(actual_args) != len(self._expected_constructor_arg_names):
@@ -87,4 +93,7 @@ class Component:
 
   def get_common_method_names(self) -> [str]:
     return self._common_method_names
+
+  def get_default_name(self) -> str:
+    return self._default_name
     

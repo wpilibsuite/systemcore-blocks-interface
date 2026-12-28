@@ -4,8 +4,9 @@
  * @author lizlooney@google.com (Liz Looney)
  */
 
-import { getAlias, simpleClassName } from './python';
+import { getAlias, getClassData, simpleClassName } from './python';
 import { pascalCaseToSnakeCase } from '../../storage/names';
+import { ClassData } from './python_json_types';
 import * as toolboxItems from '../../toolbox/items';
 
 
@@ -69,10 +70,18 @@ export function varNameForType(type: string): string {
   // If the type has a dot, it is an object and we should provide a variable
   // block for this type.
   if (type.includes('.')) {
-    return 'my_' + pascalCaseToSnakeCase(simpleClassName(type));
+    return defaultNameForClass(type, getClassData(type));
   }
   // Otherwise, we don't provide a variable block for this type.
   return ''
+}
+
+/**
+ * Returns the suggested name for an object of the given class, like my_digital_input. It is made from
+ * the class data's defaultName, if it has one, or else from the class name.
+ */
+export function defaultNameForClass(className: string, classData: ClassData | null): string {
+  return 'my_' + (classData?.defaultName || pascalCaseToSnakeCase(simpleClassName(className)));
 }
 
 /** Returns a reasonable name for a label of a self argument of a block that calls an instance method. */

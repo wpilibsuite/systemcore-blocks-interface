@@ -20,12 +20,11 @@ import {
     classNameToShowOnBlocks,
     componentClasses,
     getAllowedTypesForSetCheck,
-    getClassData,
-    simpleClassName } from './utils/python';
+    getClassData } from './utils/python';
+import { defaultNameForClass } from './utils/variable';
 import { makeLegalName } from './utils/validator';
 import * as toolboxItems from '../toolbox/items';
 import * as storageModule from '../storage/module';
-import * as storageNames from '../storage/names';
 import * as storageModuleContent from '../storage/module_content';
 import { NONCOPYABLE_BLOCK } from './noncopyable_block';
 import { NONDISABLEABLE_BLOCK } from './nondisableable_block';
@@ -507,7 +506,7 @@ export function getAllPossibleComponents(
   // Iterate through the component classes, which are the built-in ones unless classes from a third
   // party library are given, and add definition blocks.
   classes.forEach(classData => {
-    const componentName = 'my_' + storageNames.pascalCaseToSnakeCase(simpleClassName(classData.className));
+    const componentName = defaultNameForClass(classData.className, classData);
 
     // Only a component in the robot has inputs for its args, so outside the robot two
     // constructors that take the same kinds of args produce blocks that look exactly alike.
