@@ -12,6 +12,7 @@ import * as storageModule from './module';
 import * as storageModuleContent from './module_content';
 import * as storageNames from './names';
 import * as userSettings from './user_settings';
+import { makeZipBlobUrl } from './zip';
 import {
   upgradeProjectIfNecessary, checkProjectVersionIsNotTooNew, CURRENT_VERSION,
 } from './upgrade_project';
@@ -667,12 +668,7 @@ export async function downloadProject(
  */
 export async function makeProjectBlobUrl(
     files: {[fileName: string]: string}): Promise<string> {
-  const zip = new JSZip();
-  for (const fileName in files) {
-    zip.file(fileName, files[fileName]);
-  }
-  const content = await zip.generateAsync({ type: "blob" });
-  return URL.createObjectURL(content);
+  return makeZipBlobUrl(Object.entries(files));
 }
 
 export async function uploadProject(

@@ -16,7 +16,7 @@ import { ModuleContent, parseModuleContentText } from './module_content';
 import { Project } from './project';
 import { pascalCaseToSnakeCase } from './names';
 import { createUsageReport } from './usage_report';
-import JSZip from 'jszip';
+import { makeZipBlobUrl } from './zip';
 
 /** Result of Python code generation for a single module */
 interface ModulePythonResult {
@@ -188,12 +188,5 @@ export async function producePythonProjectBlob(project: Project, storage: Storag
     throw new Error('No Python files were generated successfully');
   }
 
-  const zip = new JSZip();
-  for (const [filename, pythonCode] of pythonFilesMap) {
-    zip.file(filename, pythonCode);
-  }
-
-  const content = await zip.generateAsync({ type: "blob" });
-  const blobUrl = URL.createObjectURL(content);
-  return blobUrl;
+  return makeZipBlobUrl(pythonFilesMap);
 }
