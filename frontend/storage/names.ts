@@ -47,6 +47,9 @@ export const CLASS_NAME_ROBOT = 'Robot';
 // The class name of the OpMode module that is created automatically when a new project is created.
 export const CLASS_NAME_TELEOP = 'Teleop';
 
+// The project name that is suggested when no valid name can be made from the original name.
+const DEFAULT_PROJECT_NAME = 'MyProject';
+
 // The extension of all JSON files is .json.
 const JSON_FILE_EXTENSION = '.json';
 
@@ -99,6 +102,29 @@ const REGEX_MODULE_FILE_NAME = '^(' + REGEX_CLASS_NAME_PART + ')' +
  */
 export function isValidClassName(name: string): boolean {
   return new RegExp(REGEX_CLASS_NAME).test(name);
+}
+
+/**
+ * Returns a valid project name that is similar to the given name, which might not be valid. For
+ * example, it returns MyRobot1 for 'my-robot (1)'.
+ */
+export function makeValidProjectName(name: string): string {
+  if (isValidClassName(name)) {
+    return name;
+  }
+  const validName = name
+      // Remove the accents from letters.
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      // Remove the other characters that aren't allowed, and capitalize each word between them.
+      .split(/[^A-Za-z0-9_]+/)
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+      .join('')
+      // Remove anything before the first letter.
+      .replace(/^[^A-Za-z]+/, '');
+  if (!validName) {
+    return DEFAULT_PROJECT_NAME;
+  }
+  return validName.charAt(0).toUpperCase() + validName.slice(1);
 }
 
 /**
